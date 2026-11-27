@@ -372,7 +372,7 @@ button.sm {
 /* Stats Cards */
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -391,6 +391,220 @@ button.sm {
 .stat.stat-pending { border-left-color: #f59e0b; }
 .stat.stat-ongoing { border-left-color: #3b82f6; }
 .stat.stat-done { border-left-color: #10b981; }
+.stat.stat-overdue { border-left-color: #ef4444; background: #fffcfc; cursor: pointer; transition: all 0.2s ease; }
+.stat.stat-overdue:hover { border-color: #dc2626; box-shadow: 0 4px 14px rgba(239,68,68,0.22); transform: translateY(-2px); }
+
+/* =========================================================================
+   ENGINEERING REAL-TIME ALARM & OVERDUE NOTIFICATION SYSTEM
+   ========================================================================= */
+.alarm-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+}
+.alarm-status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alarm-bell-icon {
+  font-size: 18px;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.alarm-bell-icon.ringing {
+  animation: bellRing 1.2s infinite ease-in-out;
+}
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  20%, 60% { transform: rotate(14deg) scale(1.15); }
+  40%, 80% { transform: rotate(-14deg) scale(1.15); }
+}
+.alarm-summary-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #334155;
+  transition: all 0.3s ease;
+}
+.alarm-summary-pill.has-overdue {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  animation: pulseOverdueLight 2s infinite ease-in-out;
+}
+@keyframes pulseOverdueLight {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+.alarm-summary-pill.has-new {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+.alarm-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-alarm-toggle, .btn-alarm-test {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #1e293b;
+  transition: all 0.2s ease;
+}
+.btn-alarm-toggle:hover, .btn-alarm-test:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+.btn-alarm-toggle.muted {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+/* Alert Banners */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  animation: slideDownFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes slideDownFade {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.alert-banner.banner-overdue {
+  background: linear-gradient(135deg, #fff1f2 0%, #fee2e2 100%);
+  border: 1.5px solid #ef4444;
+  color: #991b1b;
+}
+.alert-banner.banner-new {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border: 1.5px solid #22c55e;
+  color: #14532d;
+}
+.alert-banner-icon {
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.alert-banner-content {
+  flex: 1;
+  min-width: 0;
+}
+.alert-banner-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.alert-banner-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.95;
+}
+.alert-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-banner-action {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: #dc2626;
+  color: white;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-banner-action:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+.btn-banner-action.success {
+  background: #16a34a;
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
+}
+.btn-banner-action.success:hover {
+  background: #15803d;
+}
+.btn-banner-dismiss {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: opacity 0.2s ease;
+}
+.btn-banner-dismiss:hover {
+  opacity: 1;
+  background: rgba(0,0,0,0.06);
+}
+.pill-overdue-tag {
+  display: inline-block;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #f87171;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-top: 3px;
+  animation: pulseOverdueBox 2s infinite ease-in-out;
+  white-space: nowrap;
+}
+@keyframes pulseOverdueBox {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+}
+.pill-new-tag {
+  display: inline-block;
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+  animation: pulseNewBox 2.5s infinite ease-in-out;
+  white-space: nowrap;
+}
+@keyframes pulseNewBox {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.05); }
+}
+
 .stat span {
   display: block;
   color: var(--muted);
@@ -1518,6 +1732,55 @@ footer {
     <h2>Engineering Job Order Monitoring</h2>
     <p class="sub">Centralized engineering management hub to receive, prioritize, track, and update all plant maintenance job orders.</p>
 
+    <!-- Engineering Live Alarm & Notification Banner -->
+    <div id="engrAlarmContainer" class="no-print" style="margin-bottom: 16px;">
+      <div class="alarm-controls-bar">
+        <div class="alarm-status-left">
+          <span class="alarm-bell-icon" id="alarmBellIcon">🔔</span>
+          <span style="font-weight: 700; color: #1e293b; font-size: 13.5px;">Engineering Alarm System:</span>
+          <span id="alarmStatusSummary" class="alarm-summary-pill">Checking...</span>
+        </div>
+        <div class="alarm-actions-right">
+          <button type="button" id="btnToggleAlarmSound" class="btn-alarm-toggle" title="I-toggle ang Tunog ng Alarm">
+            <span id="alarmSoundIcon">🔊</span> <span id="alarmSoundText">Alarm Sound: ON</span>
+          </button>
+          <button type="button" id="btnTestAlarmSound" class="btn-alarm-test" title="Subukan ang tunog ng chime">
+            <span>🎵</span> Test Sound
+          </button>
+        </div>
+      </div>
+
+      <!-- Overdue Banner (Visible when overdue jobs exist) -->
+      <div id="bannerOverdueAlert" class="alert-banner banner-overdue" style="display: none;">
+        <div class="alert-banner-icon">⚠️</div>
+        <div class="alert-banner-content">
+          <div class="alert-banner-title">OVERDUE JOB ORDERS DETECTED!</div>
+          <div class="alert-banner-desc" id="bannerOverdueText">May mga Job Order na lumampas na sa Target Completion Date.</div>
+        </div>
+        <div class="alert-banner-actions">
+          <button type="button" class="btn-banner-action" id="btnFilterOverdueNow">
+            <span>🔍</span> Filter Overdue Jobs
+          </button>
+          <button type="button" class="btn-banner-dismiss" id="btnDismissOverdueAlert" title="Itago muna">✕</button>
+        </div>
+      </div>
+
+      <!-- New Request Banner (Visible when new request arrives) -->
+      <div id="bannerNewRequestAlert" class="alert-banner banner-new" style="display: none;">
+        <div class="alert-banner-icon">🔔</div>
+        <div class="alert-banner-content">
+          <div class="alert-banner-title">BAGONG JOB ORDER REQUEST PUMASOK!</div>
+          <div class="alert-banner-desc" id="bannerNewRequestText">May bagong Job Order mula sa Department.</div>
+        </div>
+        <div class="alert-banner-actions">
+          <button type="button" class="btn-banner-action success" id="btnViewNewJobNow">
+            <span>👁️</span> Tingnan ang Request
+          </button>
+          <button type="button" class="btn-banner-dismiss" id="btnDismissNewAlert" title="Acknowledge">✕</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Stats summary -->
     <div class="stats">
       <div class="stat stat-total">
@@ -1535,6 +1798,10 @@ footer {
       <div class="stat stat-done">
         <span>Completed / Done</span>
         <strong id="doneCount">0</strong>
+      </div>
+      <div class="stat stat-overdue" id="statCardOverdue" title="Click to view Overdue Job Orders only">
+        <span style="color:#b91c1c;">⚠️ Overdue</span>
+        <strong id="overdueCount" style="color:#dc2626;">0</strong>
       </div>
     </div>
 
@@ -1555,6 +1822,7 @@ footer {
         <label for="filterStatus">Status</label>
         <select id="filterStatus">
           <option value="">All Statuses</option>
+          <option value="Overdue" style="font-weight: 700; color: #dc2626;">⚠️ Overdue Only</option>
           <option value="Pending">Pending</option>
           <option value="Ongoing">Ongoing</option>
           <option value="Done">Done</option>
@@ -2862,12 +3130,209 @@ function setSyncStatus(state) {
 }
 
 // Initial Local Storage Load
+// =========================================================================
+// ENGINEERING REAL-TIME ALARM & OVERDUE SYSTEM (Web Audio API Synthesizer)
+// =========================================================================
+let audioCtx = null;
+let engrAlarmSoundEnabled = localStorage.getItem('mhc_engr_alarm_sound') !== 'false';
+let knownJobIds = new Set();
+let newlyArrivedIds = new Set();
+let isFirstDataLoad = true;
+let overdueBannerDismissed = false;
+let newAlertBannerDismissed = false;
+let lastOverdueAlarmTime = 0;
+let latestNewJob = null;
+
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) audioCtx = new AudioContextClass();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+['click', 'keydown', 'pointerdown', 'touchstart'].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }, { once: true, passive: true });
+});
+
+function isAlarmSoundEnabled() {
+  return engrAlarmSoundEnabled;
+}
+
+function setAlarmSoundEnabled(enabled) {
+  engrAlarmSoundEnabled = !!enabled;
+  localStorage.setItem('mhc_engr_alarm_sound', engrAlarmSoundEnabled ? 'true' : 'false');
+  updateAlarmToggleUI();
+}
+
+function updateAlarmToggleUI() {
+  const btn = $('btnToggleAlarmSound');
+  const icon = $('alarmSoundIcon');
+  const text = $('alarmSoundText');
+  if (!btn) return;
+  if (engrAlarmSoundEnabled) {
+    btn.classList.remove('muted');
+    if (icon) icon.textContent = '🔊';
+    if (text) text.textContent = 'Alarm Sound: ON';
+  } else {
+    btn.classList.add('muted');
+    if (icon) icon.textContent = '🔇';
+    if (text) text.textContent = 'Alarm Sound: MUTED';
+  }
+}
+
+function playNewRequestChime() {
+  if (!isAlarmSoundEnabled()) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(659.25, now);
+    gain1.gain.setValueAtTime(0.28, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.35);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(880.0, now + 0.16);
+    gain2.gain.setValueAtTime(0.32, now + 0.16);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.70);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.16);
+    osc2.stop(now + 0.70);
+  } catch (err) {
+    console.warn('[MHC Alarm] Audio error:', err);
+  }
+}
+
+function playOverdueAlarmTone() {
+  if (!isAlarmSoundEnabled()) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(440.0, now);
+    gain1.gain.setValueAtTime(0.30, now);
+    gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.22);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(554.37, now + 0.24);
+    gain2.gain.setValueAtTime(0.35, now + 0.24);
+    gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.58);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.24);
+    osc2.stop(now + 0.58);
+  } catch (err) {
+    console.warn('[MHC Alarm] Audio error:', err);
+  }
+}
+
+function isJobOverdue(j) {
+  if (!j || j.status === 'Done' || j.status === 'Done with concern' || j.status === 'Cancelled' || j.deletedBy) return false;
+  if (j.targetDate) {
+    const target = new Date(j.targetDate + 'T23:59:59');
+    if (!isNaN(target.getTime()) && target.getTime() < Date.now()) return true;
+  }
+  return false;
+}
+
+function getDaysOverdue(j) {
+  if (!j || !j.targetDate) return 0;
+  const target = new Date(j.targetDate + 'T23:59:59');
+  if (isNaN(target.getTime())) return 0;
+  const diff = Date.now() - target.getTime();
+  return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+}
+
+function triggerNewRequestAlarm(newJobs) {
+  if (!Array.isArray(newJobs) || newJobs.length === 0) return;
+  const newest = newJobs[0];
+  latestNewJob = newest;
+  newJobs.forEach(j => {
+    if (j && (j.id || j.jobNo)) {
+      newlyArrivedIds.add(j.id || j.jobNo);
+      knownJobIds.add(j.id || j.jobNo);
+    }
+  });
+  newAlertBannerDismissed = false;
+  const banner = $('bannerNewRequestAlert');
+  const text = $('bannerNewRequestText');
+  if (banner) {
+    banner.style.display = 'flex';
+    if (text) {
+      text.innerHTML = `<strong>${esc(newest.jobNo)}</strong> mula sa <strong>${esc(newest.department)}</strong> (Requested by: <b>${esc(newest.requester)}</b> - Area: <b>${esc(newest.area)}</b>): "${esc(newest.details).slice(0, 90)}..."`;
+    }
+  }
+  playNewRequestChime();
+  toast('🔔 BAGONG REQUEST: ' + newest.jobNo + ' mula sa ' + newest.department);
+  if (typeof render === "function") render();
+}
+
+function updateAlarmStatusUI(overdueCount) {
+  const summaryEl = $('alarmStatusSummary');
+  const bellEl = $('alarmBellIcon');
+  const overdueBanner = $('bannerOverdueAlert');
+  const overdueText = $('bannerOverdueText');
+  if (overdueCount > 0) {
+    if (summaryEl) {
+      summaryEl.textContent = `${overdueCount} Overdue Alert!`;
+      summaryEl.className = 'alarm-summary-pill has-overdue';
+    }
+    if (bellEl) bellEl.classList.add('ringing');
+    if (overdueBanner && !overdueBannerDismissed) {
+      overdueBanner.style.display = 'flex';
+      if (overdueText) {
+        overdueText.textContent = `May ${overdueCount} active Job Order(s) na lumampas na sa Target Completion Date. Paki-aksyunan agad.`;
+      }
+    }
+    const now = Date.now();
+    if (now - lastOverdueAlarmTime > 15 * 60 * 1000) {
+      lastOverdueAlarmTime = now;
+      playOverdueAlarmTone();
+    }
+  } else {
+    if (summaryEl) {
+      summaryEl.textContent = '0 Overdue • System Normal';
+      summaryEl.className = 'alarm-summary-pill';
+    }
+    if (bellEl) bellEl.classList.remove('ringing');
+    if (overdueBanner) overdueBanner.style.display = 'none';
+  }
+  updateAlarmToggleUI();
+}
+
 function loadLocalStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) jobs = parsed;
+      if (Array.isArray(parsed)) {
+        jobs = parsed;
+        jobs.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
+      }
     }
   } catch (e) {
     jobs = [];
@@ -2884,6 +3349,12 @@ async function fetchCloudData(silent = false) {
         .select('*')
         .order('created_at', { ascending: false });
       if (!error && Array.isArray(data)) {
+        if (!isFirstDataLoad) {
+          const brandNew = data.filter(j => j && (j.id || j.jobNo) && !knownJobIds.has(j.id || j.jobNo) && j.status === 'Pending' && !j.deletedBy);
+          if (brandNew.length > 0) triggerNewRequestAlarm(brandNew);
+        }
+        data.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
+        isFirstDataLoad = false;
         jobs = data;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
         setSyncStatus('online');
@@ -2914,7 +3385,14 @@ async function fetchCloudData(silent = false) {
           jobMap.set(key, { ...local, ...j });
         }
       });
-      jobs = Array.from(jobMap.values());
+      const updatedList = Array.from(jobMap.values());
+      if (!isFirstDataLoad) {
+        const brandNew = updatedList.filter(j => j && (j.id || j.jobNo) && !knownJobIds.has(j.id || j.jobNo) && j.status === 'Pending' && !j.deletedBy);
+        if (brandNew.length > 0) triggerNewRequestAlarm(brandNew);
+      }
+      updatedList.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
+      isFirstDataLoad = false;
+      jobs = updatedList;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
       setSyncStatus('online');
       if (!silent) toast('Synchronized with local server.');
@@ -3158,6 +3636,7 @@ $('requestForm').addEventListener('submit', async e => {
   };
 
   jobs.unshift(job);
+  triggerNewRequestAlarm([job]);
   await syncToCloud(false);
   $('requestForm').reset();
 
@@ -3341,7 +3820,7 @@ function renderDepartmentDashboard() {
 
   $('departmentJobsBody').innerHTML = activeOwn.map(j => `
     <tr>
-      <td><b style="color: #1e3a8a;">${esc(j.jobNo)}</b></td>
+      <td><b style="color: #1e3a8a;">${esc(j.jobNo)}</b>${newlyArrivedIds.has(j.id || j.jobNo) ? '<span class="pill-new-tag">✨ Bago</span>' : ''}</td>
       <td>${esc(j.requester)}</td>
       <td><b>${esc(j.area)}</b>${j.equipment ? '<br><span class="small">🏷️ ' + esc(j.equipment) + '</span>' : ''}</td>
       <td style="min-width: 340px; max-width: 520px; word-break: break-word; line-height: 1.45;">
@@ -3410,10 +3889,13 @@ function render() {
 
   // Active records counts for top stats cards
   const allActive = jobs.filter(j => j.status !== 'Cancelled' && !j.deletedBy);
+  const overdueJobs = allActive.filter(isJobOverdue);
   $('totalCount').textContent = allActive.length;
   $('newCount').textContent = allActive.filter(j => j.status === 'Pending').length;
   $('ongoingCount').textContent = allActive.filter(j => j.status === 'Ongoing').length;
   $('doneCount').textContent = allActive.filter(j => j.status === 'Done' || j.status === 'Done with concern').length;
+  if ($('overdueCount')) $('overdueCount').textContent = overdueJobs.length;
+  updateAlarmStatusUI(overdueJobs.length);
 
   const matchesFilter = j => {
     let pMatch = true;
@@ -3431,7 +3913,7 @@ function render() {
     }
 
     return (!dept || j.department === dept) &&
-           (!status || j.status === status) &&
+           (status === 'Overdue' ? isJobOverdue(j) : (!status || j.status === status)) &&
            pMatch &&
            (!q || [j.jobNo, j.department, j.requester, j.area, j.equipment, j.details, j.problemCauses, j.receivedBy, j.actionTaken, j.priority, j.deletedBy, j.deletionReason].join(' ').toLowerCase().includes(q));
   };
@@ -3459,7 +3941,7 @@ function render() {
         </div>` : ''}
         ${j.actionTaken ? '<div class="small" style="color:#059669; margin-top: 4px;"><b>Action:</b> ' + esc(j.actionTaken) + '</div>' : ''}
       </td>
-      <td style="white-space: nowrap;">${esc(j.requestedAt)}</td>
+      <td style="white-space: nowrap;">${esc(j.requestedAt)}${isJobOverdue(j) ? `<br><span class="pill-overdue-tag">⚠️ Overdue (${getDaysOverdue(j)}d)</span>` : ''}</td>
       <td>
         ${j.receivedBy ? '<b>' + esc(j.receivedBy) + '</b><br><span class="small">' + esc(j.receivedAt) + '</span>' : '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}
       </td>
@@ -4157,6 +4639,58 @@ if (supabaseClient) {
   } catch (e) {
     console.warn('[MHC] Realtime subscription error:', e);
   }
+}
+
+// Setup Alarm UI Event Handlers
+if ($('btnToggleAlarmSound')) {
+  $('btnToggleAlarmSound').addEventListener('click', () => {
+    setAlarmSoundEnabled(!isAlarmSoundEnabled());
+    toast(isAlarmSoundEnabled() ? '🔊 Tunog ng Alarm: Naka-ON' : '🔇 Tunog ng Alarm: Naka-OFF (Muted)');
+  });
+}
+if ($('btnTestAlarmSound')) {
+  $('btnTestAlarmSound').addEventListener('click', () => {
+    getAudioContext();
+    playNewRequestChime();
+    setTimeout(playOverdueAlarmTone, 800);
+    toast('🔔 Test sound: New Request chime followed by Overdue alarm.');
+  });
+}
+if ($('btnFilterOverdueNow')) {
+  $('btnFilterOverdueNow').addEventListener('click', () => {
+    $('filterStatus').value = 'Overdue';
+    render();
+    $('engineering').scrollIntoView({ behavior: 'smooth' });
+  });
+}
+if ($('statCardOverdue')) {
+  $('statCardOverdue').addEventListener('click', () => {
+    $('filterStatus').value = 'Overdue';
+    render();
+    $('engineering').scrollIntoView({ behavior: 'smooth' });
+  });
+}
+if ($('btnViewNewJobNow')) {
+  $('btnViewNewJobNow').addEventListener('click', () => {
+    if (latestNewJob) {
+      $('searchText').value = latestNewJob.jobNo;
+      $('filterStatus').value = '';
+      render();
+      $('engineering').scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+if ($('btnDismissOverdueAlert')) {
+  $('btnDismissOverdueAlert').addEventListener('click', () => {
+    overdueBannerDismissed = true;
+    if ($('bannerOverdueAlert')) $('bannerOverdueAlert').style.display = 'none';
+  });
+}
+if ($('btnDismissNewAlert')) {
+  $('btnDismissNewAlert').addEventListener('click', () => {
+    newAlertBannerDismissed = true;
+    if ($('bannerNewRequestAlert')) $('bannerNewRequestAlert').style.display = 'none';
+  });
 }
 
 // Startup Initialization
