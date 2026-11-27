@@ -1427,6 +1427,9 @@ footer {
           <select id="department" required>
             <option value="">-- Select department --</option>
             <option value="Admin">Admin</option>
+            <option value="Admin-IT">Admin-IT</option>
+            <option value="Admin-HR">Admin-HR</option>
+            <option value="BOSH">BOSH</option>
             <option value="Basic-RKD">Basic-RKD</option>
             <option value="Basic-Clean">Basic-Clean</option>
             <option value="Further">Further</option>
@@ -1545,7 +1548,7 @@ footer {
         <label for="filterDept">Department</label>
         <select id="filterDept">
           <option value="">All Departments</option>
-          <option>Admin</option><option>Basic-RKD</option><option>Basic-Clean</option><option>Further</option><option>Blast</option><option>Warehouse</option><option>Quality</option><option>Utility</option><option>Canteen</option><option>SMFI</option><option>Others</option>
+          <option>Admin</option><option>Admin-IT</option><option>Admin-HR</option><option>BOSH</option><option>Basic-RKD</option><option>Basic-Clean</option><option>Further</option><option>Blast</option><option>Warehouse</option><option>Quality</option><option>Utility</option><option>Canteen</option><option>SMFI</option><option>Others</option>
         </select>
       </div>
       <div>
@@ -1669,7 +1672,7 @@ footer {
         <label for="departmentView">Choose Your Department</label>
         <select id="departmentView">
           <option value="">-- Select department --</option>
-          <option>Admin</option><option>Basic-RKD</option><option>Basic-Clean</option><option>Further</option><option>Blast</option><option>Warehouse</option><option>Quality</option><option>Utility</option><option>Canteen</option><option>SMFI</option><option>Others</option>
+          <option>Admin</option><option>Admin-IT</option><option>Admin-HR</option><option>BOSH</option><option>Basic-RKD</option><option>Basic-Clean</option><option>Further</option><option>Blast</option><option>Warehouse</option><option>Quality</option><option>Utility</option><option>Canteen</option><option>SMFI</option><option>Others</option>
         </select>
       </div>
       <div style="padding-bottom: 10px;">
@@ -2438,6 +2441,9 @@ window.fillCreds = function(username, pass) {
 // Unique 4-digit Security PINs per Department
 const DEPT_SECURITY_PINS = {
   'Admin': '1001',
+  'Admin-IT': '1002',
+  'Admin-HR': '1003',
+  'BOSH': '1004',
   'Basic-RKD': '2001',
   'Basic-Clean': '2002',
   'Further': '3001',
@@ -2756,6 +2762,9 @@ function renderStatusBadge(j) {
 
 const slug = {
   Admin: 'ADMIN',
+  'Admin-IT': 'ADMIN-IT',
+  'Admin-HR': 'ADMIN-HR',
+  BOSH: 'BOSH',
   'Basic-RKD': 'BASIC-RKD',
   'Basic-Clean': 'BASIC-CLEAN',
   Further: 'FURTHER',
@@ -2778,7 +2787,7 @@ const STATUS_COLORS = {
   Cancelled: '#94a3b8'
 };
 
-const DEPTS = ['Admin', 'Basic-RKD', 'Basic-Clean', 'Further', 'Blast', 'Warehouse', 'Quality', 'Utility', 'Canteen', 'SMFI', 'Others'];
+const DEPTS = ['Admin', 'Admin-IT', 'Admin-HR', 'BOSH', 'Basic-RKD', 'Basic-Clean', 'Further', 'Blast', 'Warehouse', 'Quality', 'Utility', 'Canteen', 'SMFI', 'Others'];
 
 // Utility: Toast notification
 function toast(msg) {
@@ -3261,7 +3270,7 @@ $('deptPinForm').addEventListener('submit', e => {
   const expectedPin = DEPT_SECURITY_PINS[dept];
   const alertEl = $('deptPinAlert');
 
-  if (enteredPin === expectedPin || enteredPin === MASTER_OVERRIDE_PIN) {
+  if (enteredPin === expectedPin || enteredPin === MASTER_OVERRIDE_PIN || (dept.startsWith('Admin') && enteredPin === '1001')) {
     unlockedDepartments.add(dept);
     saveSessionAuth();
     closeDeptPinModal(false);
