@@ -86,7 +86,11 @@ Buksan ang browser sa: `http://localhost:3000`
 
 ## ✨ Features
 - **Department Request Form:** May auto-generated JO tracking numbers (hal. `MHC-JO-ADMIN-001`, `MHC-JO-BLAST-002`).
-- **Engineering Dashboard:** Real-time KPI counters (Pending, Ongoing, Done), SVG department charts, multi-parameter filtering, and quick updates.
+- **Engineering Multi-Sheet Monitoring:**
+  - 🛠️ **Maintenance & Repair Monitoring Sheet:** Streamlined master work sheet para sa technicians kung saan madaling makita ang listahan ng trabaho, assigned crew, action taken, materials, at 1-click interactive real-time status switcher.
+  - 📥 **Receiving & Prioritization Desk:** Nakalaan para sa tumatanggap ng mga kahilingan, acceptance date, assessment notes, at pagtatakda ng nararapat na priority level (Priority #1 24h, #2 5d, #3 1mo).
+  - 📋 **Master List (All Job Orders):** Buong audit view na may kumpletong kasaysayan ng lahat ng Job Orders.
+- **Hiwalay na Receiving vs Repair Workflow:** Sa modal at tables, inihiwalay ang pag-receive (tumanggap, petsa, priority) sa mismong pagsasagawa ng repair (gawa, pyesa, sanitation handover) para sa mas malinis na pananagutan.
 - **Department Dashboard:** Binibigyang-daan ang bawat departamento na ma-monitor ang status ng kanilang mga sariling request na may 4-digit PIN verification.
 - **Official PDF Export (MHC-ENG-JO-01):** 1-click generation ng official printable job order slip na may 3-card authentication signature boxes.
 - **Bi-Directional Cloud Sync:** Nagsi-sync sa pagitan ng browser `localStorage` at ng cloud backend `data/job-orders.json` bawat 15 segundo nang hindi nawawala ang data kahit offline.
