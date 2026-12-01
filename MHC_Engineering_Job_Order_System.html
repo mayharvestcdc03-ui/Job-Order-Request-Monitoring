@@ -1711,6 +1711,69 @@ footer {
   background-color: #f8fafc;
 }
 
+/* Engineering New Request Real-time Notification Enhancements */
+.tab-notif-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  margin-left: 6px;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+  animation: newPulseBadge 1.4s ease-in-out infinite;
+}
+.pill-new-request {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  margin-top: 3px;
+  animation: newPulseBadge 1.4s ease-in-out infinite;
+}
+@keyframes newPulseBadge {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.07); opacity: 0.85; }
+}
+.btn-desktop-notif {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid #0284c7;
+  background: #e0f2fe;
+  color: #0369a1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+.btn-desktop-notif:hover {
+  background: #bae6fd;
+}
+.btn-desktop-notif.enabled {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+.btn-desktop-notif.denied {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
 </style>
 </head>
 <body>
@@ -1866,7 +1929,7 @@ footer {
       <span>📝</span> Department Request Form
     </button>
     <button class="tab" data-tab="engineering">
-      <span>⚙️</span> Engineering Dashboard
+      <span>⚙️</span> Engineering Dashboard <span id="engrTabNewBadge" class="tab-notif-badge" style="display: none;">0</span>
     </button>
     <button class="tab" data-tab="departmentDashboard">
       <span>🏢</span> Department Dashboard
@@ -1992,11 +2055,14 @@ footer {
           <span id="alarmStatusSummary" class="alarm-summary-pill">Checking...</span>
         </div>
         <div class="alarm-actions-right">
+          <button type="button" id="btnEnableDesktopNotif" class="btn-desktop-notif" title="I-on ang Windows / Browser Desktop Popup Notification kapag may bagong request">
+            <span id="desktopNotifIcon">🔔</span> <span id="desktopNotifText">Enable Desktop Alerts</span>
+          </button>
           <button type="button" id="btnToggleAlarmSound" class="btn-alarm-toggle" title="I-toggle ang Tunog ng Alarm">
             <span id="alarmSoundIcon">🔊</span> <span id="alarmSoundText">Alarm Sound: ON</span>
           </button>
-          <button type="button" id="btnTestAlarmSound" class="btn-alarm-test" title="Subukan ang tunog ng chime">
-            <span>🎵</span> Test Sound
+          <button type="button" id="btnTestAlarmSound" class="btn-alarm-test" title="Subukan ang tunog at desktop notification">
+            <span>🎵</span> Test Alert
           </button>
         </div>
       </div>
@@ -2020,14 +2086,17 @@ footer {
       <div id="bannerNewRequestAlert" class="alert-banner banner-new" style="display: none;">
         <div class="alert-banner-icon">🔔</div>
         <div class="alert-banner-content">
-          <div class="alert-banner-title">BAGONG JOB ORDER REQUEST PUMASOK!</div>
+          <div class="alert-banner-title" id="bannerNewRequestTitle">BAGONG JOB ORDER REQUEST PUMASOK!</div>
           <div class="alert-banner-desc" id="bannerNewRequestText">May bagong Job Order mula sa Department.</div>
         </div>
         <div class="alert-banner-actions">
+          <button type="button" class="btn-banner-action" id="btnReceiveNewJobNow" style="background:#0284c7; color:#fff; border-color:#0284c7;">
+            <span>📥</span> Receive / Prioritize Agad
+          </button>
           <button type="button" class="btn-banner-action success" id="btnViewNewJobNow">
             <span>👁️</span> Tingnan ang Request
           </button>
-          <button type="button" class="btn-banner-dismiss" id="btnDismissNewAlert" title="Acknowledge">✕</button>
+          <button type="button" class="btn-banner-dismiss" id="btnDismissNewAlert" title="Acknowledge / Clear Alert">✕</button>
         </div>
       </div>
     </div>
@@ -3532,6 +3601,164 @@ let overdueBannerDismissed = false;
 let newAlertBannerDismissed = false;
 let lastOverdueAlarmTime = 0;
 let latestNewJob = null;
+let originalDocTitle = document.title || 'MHC Engineering Job Order Monitoring';
+let titleFlashTimer = null;
+let newRequestRepeatTimer = null;
+
+function isDesktopNotifSupported() {
+  return typeof window !== 'undefined' && 'Notification' in window;
+}
+
+function updateDesktopNotifUI() {
+  const btn = $('btnEnableDesktopNotif');
+  const icon = $('desktopNotifIcon');
+  const text = $('desktopNotifText');
+  if (!btn) return;
+  if (!isDesktopNotifSupported()) {
+    btn.style.display = 'none';
+    return;
+  }
+  btn.classList.remove('enabled', 'denied');
+  if (Notification.permission === 'granted') {
+    btn.classList.add('enabled');
+    if (icon) icon.textContent = '🔔';
+    if (text) text.textContent = 'Desktop Alerts: ON';
+  } else if (Notification.permission === 'denied') {
+    btn.classList.add('denied');
+    if (icon) icon.textContent = '🚫';
+    if (text) text.textContent = 'Desktop Alerts: Blocked';
+  } else {
+    if (icon) icon.textContent = '🔔';
+    if (text) text.textContent = 'Enable Desktop Alerts';
+  }
+}
+
+async function requestDesktopNotifPermission() {
+  if (!isDesktopNotifSupported()) {
+    toast('Hindi sinusuportahan ng browser na ito ang Desktop Notifications.');
+    return false;
+  }
+  if (Notification.permission === 'granted') {
+    toast('✅ Naka-ON na ang Windows / Browser Desktop Alerts!');
+    updateDesktopNotifUI();
+    return true;
+  }
+  if (Notification.permission === 'denied') {
+    toast('🚫 Naka-block ang notifications sa browser settings. I-click ang lock icon sa address bar para i-Allow.');
+    updateDesktopNotifUI();
+    return false;
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    updateDesktopNotifUI();
+    if (perm === 'granted') {
+      toast('✅ Activated! Makakatanggap na ang Engineering ng Desktop Popup Alert kahit naka-minimize ang browser.');
+      try {
+        new Notification('🔔 MHC Engineering Alerts Activated', {
+          body: 'Makakatanggap ka na ng real-time notification tuwing may bagong Job Order Request.',
+          tag: 'mhc-jo-activated'
+        });
+      } catch (_) {}
+      return true;
+    } else {
+      toast('ℹ️ Hindi pinayagan ang Desktop Notifications.');
+      return false;
+    }
+  } catch (err) {
+    console.warn('[MHC Notif] Permission request failed:', err);
+    return false;
+  }
+}
+
+function sendDesktopNotification(newJobs) {
+  if (!isDesktopNotifSupported() || Notification.permission !== 'granted') return;
+  if (!Array.isArray(newJobs) || newJobs.length === 0) return;
+  const newest = newJobs[0];
+  const extraCount = newJobs.length > 1 ? ` (+${newJobs.length - 1} pa)` : '';
+  const title = `🔔 BAGONG JOB ORDER REQUEST${extraCount}: ${newest.jobNo || ''}`;
+  const body = `Dept: ${newest.department || '--'} | By: ${newest.requester || '--'}\nArea: ${newest.area || '--'}${newest.equipment ? ' (' + newest.equipment + ')' : ''}\n${String(newest.details || '').slice(0, 120)}`;
+  try {
+    const n = new Notification(title, {
+      body,
+      tag: 'mhc-new-jo-' + (newest.id || newest.jobNo || Date.now()),
+      requireInteraction: true
+    });
+    n.onclick = () => {
+      window.focus();
+      if (currentSessionUser && currentSessionUser.role === 'engineering') {
+        switchTab('engineering');
+        if (newest && (newest.id || newest.jobNo)) {
+          openReceivingModal(newest.id || newest.jobNo);
+        }
+      }
+      n.close();
+    };
+  } catch (err) {
+    console.warn('[MHC Notif] Desktop notification error:', err);
+  }
+}
+
+function startTitleFlash(count, latestJobNo) {
+  stopTitleFlash();
+  let toggle = false;
+  titleFlashTimer = setInterval(() => {
+    toggle = !toggle;
+    document.title = toggle
+      ? `🔔 (${count}) BAGONG REQUEST! ${latestJobNo || ''}`
+      : `⚠️ Engineering Action Needed — MHC JO`;
+  }, 1200);
+}
+
+function stopTitleFlash() {
+  if (titleFlashTimer) {
+    clearInterval(titleFlashTimer);
+    titleFlashTimer = null;
+  }
+  document.title = originalDocTitle;
+}
+
+function stopNewRequestRepeatChime() {
+  if (newRequestRepeatTimer) {
+    clearInterval(newRequestRepeatTimer);
+    newRequestRepeatTimer = null;
+  }
+}
+
+function updateNewRequestBadgeUI() {
+  const count = newlyArrivedIds.size;
+  const tabBadge = $('engrTabNewBadge');
+  if (tabBadge) {
+    if (count > 0) {
+      tabBadge.textContent = count;
+      tabBadge.style.display = 'inline-flex';
+    } else {
+      tabBadge.style.display = 'none';
+    }
+  }
+  const titleEl = $('bannerNewRequestTitle');
+  if (titleEl) {
+    titleEl.textContent = count > 1
+      ? `BAGONG JOB ORDER REQUEST PUMASOK! (${count} Bagong Request)`
+      : 'BAGONG JOB ORDER REQUEST PUMASOK!';
+  }
+  if (count === 0) {
+    stopTitleFlash();
+    stopNewRequestRepeatChime();
+  }
+}
+
+function acknowledgeNewRequestAlert(jobId = null) {
+  if (jobId) {
+    newlyArrivedIds.delete(jobId);
+  } else {
+    newlyArrivedIds.clear();
+  }
+  if (newlyArrivedIds.size === 0) {
+    newAlertBannerDismissed = true;
+    if ($('bannerNewRequestAlert')) $('bannerNewRequestAlert').style.display = 'none';
+  }
+  updateNewRequestBadgeUI();
+}
 
 function getAudioContext() {
   if (!audioCtx) {
@@ -3582,27 +3809,23 @@ function playNewRequestChime() {
     const ctx = getAudioContext();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc1 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(659.25, now);
-    gain1.gain.setValueAtTime(0.28, now);
-    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
-    osc1.start(now);
-    osc1.stop(now + 0.35);
-
-    const osc2 = ctx.createOscillator();
-    const gain2 = ctx.createGain();
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(880.0, now + 0.16);
-    gain2.gain.setValueAtTime(0.32, now + 0.16);
-    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.70);
-    osc2.connect(gain2);
-    gain2.connect(ctx.destination);
-    osc2.start(now + 0.16);
-    osc2.stop(now + 0.70);
+    const notes = [
+      { freq: 659.25, start: 0, dur: 0.25, gain: 0.34 },
+      { freq: 880.0, start: 0.14, dur: 0.28, gain: 0.38 },
+      { freq: 1046.5, start: 0.30, dur: 0.45, gain: 0.36 }
+    ];
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n.freq, now + n.start);
+      gain.gain.setValueAtTime(n.gain, now + n.start);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.start);
+      osc.stop(now + n.start + n.dur);
+    });
   } catch (err) {
     console.warn('[MHC Alarm] Audio error:', err);
   }
@@ -3673,10 +3896,26 @@ function triggerNewRequestAlarm(newJobs) {
   if (banner) {
     banner.style.display = 'flex';
     if (text) {
-      text.innerHTML = `<strong>${esc(newest.jobNo)}</strong> mula sa <strong>${esc(newest.department)}</strong> (Requested by: <b>${esc(newest.requester)}</b> - Area: <b>${esc(newest.area)}</b>): "${esc(newest.details).slice(0, 90)}..."`;
+      text.innerHTML = `<strong>${esc(newest.jobNo)}</strong> mula sa <strong>${esc(newest.department)}</strong> (Requested by: <b>${esc(newest.requester)}</b> - Area: <b>${esc(newest.area)}</b>): "${esc(newest.details).slice(0, 110)}${String(newest.details || '').length > 110 ? '...' : ''}"`;
     }
   }
+  updateNewRequestBadgeUI();
+  startTitleFlash(newlyArrivedIds.size, newest.jobNo);
   playNewRequestChime();
+  sendDesktopNotification(newJobs);
+
+  // Repeat gentle chime reminder every 45s while unacknowledged (max 5 reminders)
+  stopNewRequestRepeatChime();
+  let repeatCount = 0;
+  newRequestRepeatTimer = setInterval(() => {
+    if (newlyArrivedIds.size === 0 || newAlertBannerDismissed || repeatCount >= 5) {
+      stopNewRequestRepeatChime();
+      return;
+    }
+    repeatCount++;
+    playNewRequestChime();
+  }, 45000);
+
   toast('🔔 BAGONG REQUEST: ' + newest.jobNo + ' mula sa ' + newest.department);
   if (typeof render === "function") render();
 }
@@ -4453,6 +4692,7 @@ function render() {
         <tr class="${rowCls}">
           <td>
             <b style="color: #1e3a8a; font-size: 13.5px; cursor: pointer;" onclick="openRepairModal('${j.id}')" title="I-click para mag-update ng status at repair activity">${esc(j.jobNo)}</b>
+            ${newlyArrivedIds.has(j.id || j.jobNo) ? `<br><span class="pill-new-request">🆕 NEW REQUEST</span>` : ''}
             ${isJobOverdue(j) ? `<br><span class="pill-overdue-tag">⚠️ Overdue (${getDaysOverdue(j)}d)</span>` : ''}
             <div class="small" style="color:#64748b; margin-top:2px;">📅 ${esc(j.requestedAt || '')}</div>
           </td>
@@ -4562,7 +4802,10 @@ function render() {
       const isPrioAssigned = !!j.priority;
       return `
         <tr>
-          <td><b style="color: #1e3a8a; font-size: 13.5px; cursor: pointer;" onclick="openReceivingModal('${j.id}')">${esc(j.jobNo)}</b></td>
+          <td>
+            <b style="color: #1e3a8a; font-size: 13.5px; cursor: pointer;" onclick="openReceivingModal('${j.id}')">${esc(j.jobNo)}</b>
+            ${newlyArrivedIds.has(j.id || j.jobNo) ? `<br><span class="pill-new-request">🆕 NEW REQUEST</span>` : ''}
+          </td>
           <td><span class="pill" style="font-weight: 700;">${esc(j.department)}</span></td>
           <td><b>${esc(j.requester)}</b><div class="small" style="color:#64748b;">📍 ${esc(j.area)}</div></td>
           <td style="white-space: nowrap;">${esc(j.requestedAt)}</td>
@@ -4752,6 +4995,9 @@ window.editJob = (id, targetTab = 'repair') => {
     return;
   }
   $('editId').value = j.id || id;
+  if (newlyArrivedIds.has(j.id || j.jobNo)) {
+    acknowledgeNewRequestAlert(j.id || j.jobNo);
+  }
   if ($('modalJobNo')) $('modalJobNo').innerHTML = `<strong>${esc(j.jobNo)}</strong> • Department: <b>${esc(j.department)}</b> • Requested by: <b>${esc(j.requester)}</b> • <span class="pill ${getPriorityClass(j.priority)}" style="vertical-align: middle;">${esc(formatPriorityBadge(j.priority))}</span>`;
   if ($('modalRepairJobSummary')) {
     $('modalRepairJobSummary').style.display = 'block';
@@ -5350,10 +5596,10 @@ $('btnExecuteReset').addEventListener('click', async () => {
   toast('✓ Tagumpay! Na-reset na ang lahat ng Job Order records sa 0.');
 });
 
-// Periodic Cloud Background Sync (every 15 seconds)
+// Periodic Cloud Background Sync (every 8 seconds for fast Engineering notifications)
 setInterval(() => {
   fetchCloudData(true);
-}, 15000);
+}, 8000);
 
 // Setup Supabase Realtime Listener (instant sync across all devices)
 if (supabaseClient) {
@@ -5371,6 +5617,11 @@ if (supabaseClient) {
 }
 
 // Setup Alarm UI Event Handlers
+if ($('btnEnableDesktopNotif')) {
+  $('btnEnableDesktopNotif').addEventListener('click', () => {
+    requestDesktopNotifPermission();
+  });
+}
 if ($('btnToggleAlarmSound')) {
   $('btnToggleAlarmSound').addEventListener('click', () => {
     setAlarmSoundEnabled(!isAlarmSoundEnabled());
@@ -5381,8 +5632,16 @@ if ($('btnTestAlarmSound')) {
   $('btnTestAlarmSound').addEventListener('click', () => {
     getAudioContext();
     playNewRequestChime();
-    setTimeout(playOverdueAlarmTone, 800);
-    toast('🔔 Test sound: New Request chime followed by Overdue alarm.');
+    setTimeout(playOverdueAlarmTone, 900);
+    if (isDesktopNotifSupported() && Notification.permission === 'granted') {
+      try {
+        new Notification('🔔 Test Notification — MHC Engineering', {
+          body: 'Gumagana ang real-time New Request alert at alarm sound ng Engineering Dashboard!',
+          tag: 'mhc-test-alert'
+        });
+      } catch (_) {}
+    }
+    toast('🔔 Test alert: New Request chime + Overdue alarm (at Desktop Popup kung naka-ON).');
   });
 }
 if ($('btnFilterOverdueNow')) {
@@ -5399,9 +5658,21 @@ if ($('statCardOverdue')) {
     $('engineering').scrollIntoView({ behavior: 'smooth' });
   });
 }
+if ($('btnReceiveNewJobNow')) {
+  $('btnReceiveNewJobNow').addEventListener('click', () => {
+    if (latestNewJob) {
+      const id = latestNewJob.id || latestNewJob.jobNo;
+      acknowledgeNewRequestAlert(id);
+      if (typeof switchEngSubSheet === 'function') switchEngSubSheet('receiving');
+      openReceivingModal(id);
+    }
+  });
+}
 if ($('btnViewNewJobNow')) {
   $('btnViewNewJobNow').addEventListener('click', () => {
     if (latestNewJob) {
+      const id = latestNewJob.id || latestNewJob.jobNo;
+      acknowledgeNewRequestAlert(id);
       $('searchText').value = latestNewJob.jobNo;
       $('filterStatus').value = '';
       render();
@@ -5417,8 +5688,7 @@ if ($('btnDismissOverdueAlert')) {
 }
 if ($('btnDismissNewAlert')) {
   $('btnDismissNewAlert').addEventListener('click', () => {
-    newAlertBannerDismissed = true;
-    if ($('bannerNewRequestAlert')) $('bannerNewRequestAlert').style.display = 'none';
+    acknowledgeNewRequestAlert();
   });
 }
 
@@ -5426,6 +5696,8 @@ if ($('btnDismissNewAlert')) {
 loadSessionAuth();
 checkInitialPortal();
 loadLocalStorage();
+updateDesktopNotifUI();
+updateAlarmToggleUI();
 render();
 fetchCloudData(false);
 
