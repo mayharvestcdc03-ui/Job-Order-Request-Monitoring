@@ -1595,6 +1595,122 @@ footer {
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
+/* Priority-Grouped Engineering & Maintenance Repair Activity Board */
+.repair-prio-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+.repair-prio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.repair-prio-pill:hover {
+  border-color: #94a3b8;
+  background: #f1f5f9;
+}
+.repair-prio-pill.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+.repair-prio-pill.p1.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+.repair-prio-pill.p2.active { background: #d97706; border-color: #d97706; color: #fff; }
+.repair-prio-pill.p3.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+.repair-prio-pill.p4.active { background: #475569; border-color: #475569; color: #fff; }
+.repair-prio-pill .rp-count {
+  background: rgba(15, 23, 42, 0.1);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.repair-prio-pill.active .rp-count {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.repair-prio-group {
+  margin-bottom: 20px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.repair-prio-group.group-p1 { border-color: #fca5a5; }
+.repair-prio-group.group-p2 { border-color: #fcd34d; }
+.repair-prio-group.group-p3 { border-color: #93c5fd; }
+.repair-prio-group.group-p4 { border-color: #cbd5e1; }
+
+.repair-prio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid #e2e8f0;
+}
+.group-p1 .repair-prio-header { background: linear-gradient(90deg, #fef2f2, #fee2e2); color: #991b1b; border-bottom-color: #fca5a5; }
+.group-p2 .repair-prio-header { background: linear-gradient(90deg, #fffbeb, #fef3c7); color: #92400e; border-bottom-color: #fcd34d; }
+.group-p3 .repair-prio-header { background: linear-gradient(90deg, #eff6ff, #dbeafe); color: #1e40af; border-bottom-color: #93c5fd; }
+.group-p4 .repair-prio-header { background: linear-gradient(90deg, #f8fafc, #e2e8f0); color: #334155; border-bottom-color: #cbd5e1; }
+
+.repair-prio-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.repair-prio-sub {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+.repair-prio-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.repair-prio-stat-chip {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #1e293b;
+}
+.repair-prio-group .table-wrap {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+.repair-row-done {
+  background-color: #f8fafc;
+}
+
 </style>
 </head>
 <body>
@@ -2010,7 +2126,7 @@ footer {
     <div class="eng-subsheets-bar no-print">
       <div class="eng-subsheets-nav">
         <button type="button" class="btn-subsheet active" id="subtab-repair" onclick="switchEngSubSheet('repair')">
-          <span>🛠️</span> <strong>Maintenance & Repair Monitoring Sheet</strong>
+          <span>🛠️</span> <strong>Engineering & Maintenance Repair Activity</strong>
           <span class="subsheet-badge badge-repair" id="badgeCountRepair">0</span>
         </button>
         <button type="button" class="btn-subsheet" id="subtab-receiving" onclick="switchEngSubSheet('receiving')">
@@ -2023,29 +2139,37 @@ footer {
         </button>
       </div>
       <div class="subsheet-desc" id="subsheetDescription">
-        🛠️ <strong>Maintenance & Repair Sheet:</strong> Nakatuon sa pagsasagawa ng repair, assigned technician, materyales, at real-time work status.
+        🛠️ <strong>Engineering & Maintenance Repair Activity:</strong> Nakalista ang lahat ng Job Order Requests <strong>per Priority Level</strong> (#1, #2, #3, Unassigned) kung saan maaaring direktang maglagay ng Status, Action Taken, Materials Used, Remarks, at Log of Tools / PPEs / Sanitation Handover.
       </div>
     </div>
 
-    <!-- Sheet 1: Maintenance & Repair Monitoring Sheet (Requested by User) -->
-    <div id="sheetRepairWrap" class="table-wrap">
-      <table>
-        <thead>
-          <tr style="background: #fffbeb; color: #92400e; border-bottom: 2px solid #fde68a;">
-            <th>Job Order No.</th>
-            <th>Department / Area</th>
-            <th>Equipment / Target Date</th>
-            <th style="min-width: 240px; width: 22%;">Problem & Nature</th>
-            <th>Priority Level</th>
-            <th>Assigned Tech / Crew</th>
-            <th style="min-width: 155px;">Real-time Status</th>
-            <th style="min-width: 260px; width: 24%;">Work Done / Action Taken</th>
-            <th>Sanitation Handover</th>
-            <th class="no-print" style="text-align: center;">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="repairSheetBody"></tbody>
-      </table>
+    <!-- Sheet 1: Engineering & Maintenance Repair Activity (Grouped Per Priority) -->
+    <div id="sheetRepairWrap">
+      <div id="repairPriorityFilterBar" class="repair-prio-filter-bar no-print">
+        <span style="font-size: 12px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; margin-right: 4px;">📌 Filter Priority:</span>
+        <button type="button" class="repair-prio-pill active" id="rpFilter-all" onclick="setRepairPriorityFilter('all')">
+          <span>📋 Lahat ng Priority</span>
+          <span class="rp-count" id="rpCountAll">0</span>
+        </button>
+        <button type="button" class="repair-prio-pill p1" id="rpFilter-1" onclick="setRepairPriorityFilter('1')">
+          <span>🔴 Priority # 1 (24 Hrs)</span>
+          <span class="rp-count" id="rpCount1">0</span>
+        </button>
+        <button type="button" class="repair-prio-pill p2" id="rpFilter-2" onclick="setRepairPriorityFilter('2')">
+          <span>🟠 Priority # 2 (5 Days)</span>
+          <span class="rp-count" id="rpCount2">0</span>
+        </button>
+        <button type="button" class="repair-prio-pill p3" id="rpFilter-3" onclick="setRepairPriorityFilter('3')">
+          <span>🔵 Priority # 3 (1 Month)</span>
+          <span class="rp-count" id="rpCount3">0</span>
+        </button>
+        <button type="button" class="repair-prio-pill p4" id="rpFilter-4" onclick="setRepairPriorityFilter('4')">
+          <span>⚪ Unassigned Priority</span>
+          <span class="rp-count" id="rpCount4">0</span>
+        </button>
+      </div>
+
+      <div id="repairPriorityGroupsContainer"></div>
       <div id="repairEmptyState" class="empty" style="display: none;">No job orders found matching the filter criteria.</div>
     </div>
 
@@ -2362,9 +2486,11 @@ footer {
            TAB 2: MAINTENANCE & REPAIR EXECUTION
            ============================================== -->
       <div id="modalRepairSection" style="display: none;">
-        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: #92400e;">
-          <strong>🛠️ Maintenance & Repair Execution:</strong> Itala ang aktwal na ginawa, ginamit na piyesa, kasalukuyang status, at kumpletuhin ang sanitation handover.
+        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: #92400e;">
+          <strong>🛠️ Engineering & Maintenance Repair Activity:</strong> Itala ang status, assigned crew, aktwal na ginawa, ginamit na piyesa, remarks, at kumpletuhin ang log of tools / PPEs / sanitation handover.
         </div>
+
+        <div id="modalRepairJobSummary" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; color: #334155; display: none;"></div>
 
         <div class="grid grid-2" style="margin-bottom: 14px;">
           <div>
@@ -3175,6 +3301,25 @@ try {
 let jobs = [];
 let isCloudConnected = false;
 let currentSlipJob = null;
+let repairPriorityFilter = 'all';
+
+function getPriorityRank(p) {
+  if (!p) return 4;
+  const str = String(p);
+  if (str.includes('1') || str === 'Urgent') return 1;
+  if (str.includes('2') || str === 'High') return 2;
+  if (str.includes('3') || str === 'Normal') return 3;
+  return 4;
+}
+
+window.setRepairPriorityFilter = rank => {
+  repairPriorityFilter = String(rank || 'all');
+  ['all', '1', '2', '3', '4'].forEach(k => {
+    const btn = $('rpFilter-' + k);
+    if (btn) btn.classList.toggle('active', k === repairPriorityFilter);
+  });
+  render();
+};
 
 // Priority helper functions (Priority # 1, Priority # 2, Priority # 3)
 function getPriorityClass(p) {
@@ -4217,9 +4362,79 @@ function render() {
 
   $('emptyState').style.display = activeJobs.length ? 'none' : 'block';
 
-  // Render Sheet 2: Maintenance & Repair Monitoring Sheet (Requested by User)
-  if ($('repairSheetBody')) {
-    $('repairSheetBody').innerHTML = activeJobs.map(j => {
+  // Render Sheet 1: Engineering & Maintenance Repair Activity (Grouped Per Priority Level)
+  if ($('repairPriorityGroupsContainer')) {
+    const priorityGroupsDef = [
+      {
+        rank: 1,
+        key: '1',
+        cls: 'group-p1',
+        icon: '🔴',
+        title: 'PRIORITY # 1 — CRITICAL (Within 24 Hours)',
+        subtitle: 'May affect product safety and legality • Immediate Engineering & Maintenance action required'
+      },
+      {
+        rank: 2,
+        key: '2',
+        cls: 'group-p2',
+        icon: '🟠',
+        title: 'PRIORITY # 2 — HIGH (Within 5 Days)',
+        subtitle: 'May affect process performance and product quality'
+      },
+      {
+        rank: 3,
+        key: '3',
+        cls: 'group-p3',
+        icon: '🔵',
+        title: 'PRIORITY # 3 — NORMAL (Within 1 Month)',
+        subtitle: 'Minor / no direct impact to product or process safety'
+      },
+      {
+        rank: 4,
+        key: '4',
+        cls: 'group-p4',
+        icon: '⚪',
+        title: 'UNASSIGNED PRIORITY (For Prioritization)',
+        subtitle: 'Mga bagong Job Order na wala pang naitatakdang Priority Level mula sa Receiving'
+      }
+    ];
+
+    const groupedByPrio = { 1: [], 2: [], 3: [], 4: [] };
+    activeJobs.forEach(j => {
+      const r = getPriorityRank(j.priority);
+      groupedByPrio[r].push(j);
+    });
+
+    // Update Priority Filter Pill counts
+    if ($('rpCountAll')) $('rpCountAll').textContent = activeJobs.length;
+    if ($('rpCount1')) $('rpCount1').textContent = groupedByPrio[1].length;
+    if ($('rpCount2')) $('rpCount2').textContent = groupedByPrio[2].length;
+    if ($('rpCount3')) $('rpCount3').textContent = groupedByPrio[3].length;
+    if ($('rpCount4')) $('rpCount4').textContent = groupedByPrio[4].length;
+
+    const statusOrder = s => {
+      if (s === 'Rework') return 0;
+      if (s === 'Pending') return 1;
+      if (s === 'Ongoing') return 2;
+      if (s === 'For pull out') return 3;
+      if (s === 'Done with concern') return 4;
+      if (s === 'Done') return 5;
+      return 6;
+    };
+
+    const sortGroupJobs = list => [...list].sort((a, b) => {
+      const aDone = a.status === 'Done' ? 1 : 0;
+      const bDone = b.status === 'Done' ? 1 : 0;
+      if (aDone !== bDone) return aDone - bDone;
+      const aOver = isJobOverdue(a) ? 0 : 1;
+      const bOver = isJobOverdue(b) ? 0 : 1;
+      if (aOver !== bOver) return aOver - bOver;
+      const sDiff = statusOrder(a.status) - statusOrder(b.status);
+      if (sDiff !== 0) return sDiff;
+      return String(b.jobNo || '').localeCompare(String(a.jobNo || ''));
+    });
+
+    const renderRepairRow = j => {
       let rep = {};
       if (j.repairActivity) {
         if (typeof j.repairActivity === 'object') rep = j.repairActivity;
@@ -4232,12 +4447,14 @@ function render() {
       const cleanBadge = rep.cleanedSanitized
         ? (isCleaned ? '<span class="pill" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:11px;">✓ Sanitized</span>' : '<span class="pill" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;font-size:11px;">✕ No</span>')
         : '<span class="small" style="color:#94a3b8;">Pending</span>';
+      const rowCls = j.status === 'Done' ? 'repair-row-done' : '';
 
       return `
-        <tr>
+        <tr class="${rowCls}">
           <td>
-            <b style="color: #1e3a8a; font-size: 13.5px; cursor: pointer;" onclick="openRepairModal('${j.id}')" title="Click to update repair">${esc(j.jobNo)}</b>
+            <b style="color: #1e3a8a; font-size: 13.5px; cursor: pointer;" onclick="openRepairModal('${j.id}')" title="I-click para mag-update ng status at repair activity">${esc(j.jobNo)}</b>
             ${isJobOverdue(j) ? `<br><span class="pill-overdue-tag">⚠️ Overdue (${getDaysOverdue(j)}d)</span>` : ''}
+            <div class="small" style="color:#64748b; margin-top:2px;">📅 ${esc(j.requestedAt || '')}</div>
           </td>
           <td>
             <span class="pill" style="font-weight: 700;">${esc(j.department)}</span>
@@ -4247,12 +4464,9 @@ function render() {
             ${j.equipment ? '<b>🏷️ ' + esc(j.equipment) + '</b><br>' : ''}
             <span class="small" style="color: #64748b;">Target: <b>${esc(j.targetDate || 'None')}</b></span>
           </td>
-          <td style="min-width: 240px; max-width: 380px; word-break: break-word; line-height: 1.4;">
+          <td style="min-width: 230px; max-width: 360px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 4px; font-size: 11px; color: #0369a1; background: #f0f9ff; padding: 3px 6px; border-radius: 4px;">⚙️ ${esc(j.problemCauses)}</div>` : ''}
-          </td>
-          <td>
-            <span class="pill ${getPriorityClass(j.priority)}" title="${esc(j.priority || '')}">${esc(formatPriorityBadge(j.priority))}</span>
           </td>
           <td>
             ${assignedTech ? `<b style="color:#0f172a;">👤 ${esc(assignedTech)}</b>` : '<span class="pill" style="background:#fef3c7;color:#b45309;font-size:11px;border:1px solid #fde68a;">⚠️ Unassigned</span>'}
@@ -4267,8 +4481,8 @@ function render() {
               <option value="Rework" ${j.status==='Rework'?'selected':''}>🔄 Rework</option>
             </select>
           </td>
-          <td style="min-width: 260px; max-width: 420px; word-break: break-word; line-height: 1.4;">
-            ${j.actionTaken ? `<div style="font-weight: 600; color: #047857; font-size: 13px;">✓ ${esc(j.actionTaken)}</div>` : '<span style="color:#94a3b8; font-style: italic; font-size: 12.5px;">Pending repair work log</span>'}
+          <td style="min-width: 250px; max-width: 400px; word-break: break-word; line-height: 1.4;">
+            ${j.actionTaken ? `<div style="font-weight: 600; color: #047857; font-size: 13px;">✓ ${esc(j.actionTaken)}</div>` : '<span style="color:#94a3b8; font-style: italic; font-size: 12.5px;">Wala pang naitatalang work done</span>'}
             ${j.materialsUsed ? `<div class="small" style="color: #475569; margin-top: 3px;">📦 <b>Parts:</b> ${esc(j.materialsUsed)}</div>` : ''}
             ${j.remarks ? `<div class="small" style="color: #64748b; margin-top: 2px;">💬 <i>${esc(j.remarks)}</i></div>` : ''}
           </td>
@@ -4276,8 +4490,8 @@ function render() {
             ${cleanBadge}
           </td>
           <td class="no-print" style="white-space: nowrap; text-align: center;">
-            <button class="primary sm" onclick="openRepairModal('${j.id}')" style="background:#b45309; color:white; border-color:#b45309; font-weight:700;" title="I-update ang repair work, materials, at sanitation handover">
-              <span>🛠️</span> Update Repair
+            <button class="primary sm" onclick="openRepairModal('${j.id}')" style="background:#059669; color:white; border-color:#059669; font-weight:700;" title="Maglagay ng Status, Action Taken, Materials, Remarks, at Log of Tools / PPEs / Sanitation Handover">
+              <span>🛠️</span> Repair Activity
             </button>
             <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print/Download Slip">
               <span>📄</span> Slip
@@ -4285,8 +4499,60 @@ function render() {
           </td>
         </tr>
       `;
+    };
+
+    const visibleGroups = priorityGroupsDef.filter(g => {
+      if (repairPriorityFilter !== 'all' && repairPriorityFilter !== g.key) return false;
+      return groupedByPrio[g.rank].length > 0;
+    });
+
+    const totalVisibleRepair = visibleGroups.reduce((acc, g) => acc + groupedByPrio[g.rank].length, 0);
+
+    $('repairPriorityGroupsContainer').innerHTML = visibleGroups.map(g => {
+      const items = sortGroupJobs(groupedByPrio[g.rank]);
+      const openCnt = items.filter(x => x.status !== 'Done' && x.status !== 'Done with concern').length;
+      const doneCnt = items.length - openCnt;
+      const overdueCnt = items.filter(isJobOverdue).length;
+
+      return `
+        <div class="repair-prio-group ${g.cls}">
+          <div class="repair-prio-header">
+            <div>
+              <div class="repair-prio-title"><span>${g.icon}</span> <span>${g.title}</span></div>
+              <div class="repair-prio-sub">${g.subtitle}</div>
+            </div>
+            <div class="repair-prio-stats">
+              <span class="repair-prio-stat-chip">Total: ${items.length}</span>
+              <span class="repair-prio-stat-chip" style="color:#b45309;">Open: ${openCnt}</span>
+              ${overdueCnt > 0 ? `<span class="repair-prio-stat-chip" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5;">⚠️ Overdue: ${overdueCnt}</span>` : ''}
+              <span class="repair-prio-stat-chip" style="color:#047857;">✓ Done: ${doneCnt}</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr style="background: #f8fafc; color: #334155; border-bottom: 1.5px solid #e2e8f0;">
+                  <th>Job Order No.</th>
+                  <th>Department / Area</th>
+                  <th>Equipment / Target</th>
+                  <th style="min-width: 230px; width: 22%;">Problem & Nature</th>
+                  <th>Assigned Tech / Crew</th>
+                  <th style="min-width: 150px;">Status</th>
+                  <th style="min-width: 250px; width: 24%;">Action Taken / Materials / Remarks</th>
+                  <th>Sanitation</th>
+                  <th class="no-print" style="text-align: center;">Update Repair</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(renderRepairRow).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }).join('');
-    if ($('repairEmptyState')) $('repairEmptyState').style.display = activeJobs.length ? 'none' : 'block';
+
+    if ($('repairEmptyState')) $('repairEmptyState').style.display = totalVisibleRepair ? 'none' : 'block';
   }
 
   // Render Sheet 3: Receiving & Prioritization Desk
@@ -4422,7 +4688,7 @@ window.switchEngSubSheet = sheetName => {
   const desc = $('subsheetDescription');
   if (desc) {
     if (sheetName === 'repair') {
-      desc.innerHTML = '🛠️ <strong>Maintenance & Repair Sheet:</strong> Nakatuon sa pagsasagawa ng repair, assigned technician, materyales, at real-time work status.';
+      desc.innerHTML = '🛠️ <strong>Engineering & Maintenance Repair Activity:</strong> Nakalista ang lahat ng Job Order Requests <strong>per Priority Level</strong> (#1, #2, #3, Unassigned) kung saan maaaring direktang maglagay ng Status, Action Taken, Materials Used, Remarks, at Log of Tools / PPEs / Sanitation Handover.';
     } else if (sheetName === 'receiving') {
       desc.innerHTML = '📥 <strong>Receiving & Prioritization Desk:</strong> Para sa pagtanggap ng request, acceptance date, at pagtatakda ng nararapat na priority level.';
     } else {
@@ -4486,7 +4752,19 @@ window.editJob = (id, targetTab = 'repair') => {
     return;
   }
   $('editId').value = j.id || id;
-  if ($('modalJobNo')) $('modalJobNo').innerHTML = `<strong>${esc(j.jobNo)}</strong> • Department: <b>${esc(j.department)}</b> • Requested by: <b>${esc(j.requester)}</b>`;
+  if ($('modalJobNo')) $('modalJobNo').innerHTML = `<strong>${esc(j.jobNo)}</strong> • Department: <b>${esc(j.department)}</b> • Requested by: <b>${esc(j.requester)}</b> • <span class="pill ${getPriorityClass(j.priority)}" style="vertical-align: middle;">${esc(formatPriorityBadge(j.priority))}</span>`;
+  if ($('modalRepairJobSummary')) {
+    $('modalRepairJobSummary').style.display = 'block';
+    $('modalRepairJobSummary').innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:6px;">
+        <span class="pill ${getPriorityClass(j.priority)}">${esc(formatPriorityBadge(j.priority))}</span>
+        <span>📍 <b>${esc(j.area || '--')}</b>${j.equipment ? ' &bull; 🏷️ <b>' + esc(j.equipment) + '</b>' : ''}</span>
+        ${j.targetDate ? `<span>🎯 Target: <b>${esc(j.targetDate)}</b></span>` : ''}
+      </div>
+      <div style="color:#0f172a;"><b>Request Details:</b> ${esc(j.details || '--')}</div>
+      ${j.problemCauses ? `<div style="margin-top:4px; color:#0369a1; font-size:12px;"><b>⚙️ Reported Cause/Nature:</b> ${esc(j.problemCauses)}</div>` : ''}
+    `;
+  }
   if ($('modalDateRequested')) $('modalDateRequested').textContent = j.requestedAt || '--';
   if ($('modalDateAccepted')) $('modalDateAccepted').value = j.receivedAt || '';
   if ($('receivedBy')) $('receivedBy').value = j.receivedBy || '';
@@ -4625,6 +4903,19 @@ function closeModal() {
 $('closeModal').addEventListener('click', closeModal);
 $('btnCancelModal').addEventListener('click', closeModal);
 $('jobModal').addEventListener('click', e => { if (e.target === $('jobModal')) closeModal(); });
+
+if ($('status') && $('mRepairStatus')) {
+  $('status').addEventListener('change', () => {
+    const val = $('status').value;
+    const validRepairStatuses = ['Done', 'Done with concern', 'Pending', 'For pull out', 'Rework'];
+    if (validRepairStatuses.includes(val)) {
+      $('mRepairStatus').value = val;
+    }
+    if ((val === 'Done' || val === 'Done with concern') && $('mRepairDateCompleted') && !$('mRepairDateCompleted').value) {
+      $('mRepairDateCompleted').value = new Date().toISOString().slice(0, 10);
+    }
+  });
+}
 
 $('updateForm').addEventListener('submit', async e => {
   e.preventDefault();
