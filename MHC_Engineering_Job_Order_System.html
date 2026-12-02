@@ -828,16 +828,109 @@ tr:last-child td {
 }
 
 /* -------------------------------------------------------------
-   OFFICIAL PRINTABLE JOB ORDER SLIP (MHC-ENG-JO-01)
+   OFFICIAL PRINTABLE JOB ORDER REPORT (DOCUMENT CONTROLLED)
 ---------------------------------------------------------------- */
 #printSlipContent {
   background: white;
   color: #111827;
-  padding: 24px 28px;
+  padding: 20px 24px;
   border-radius: 8px;
   border: 2px solid #0f172a;
   font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-  line-height: 1.4;
+  line-height: 1.38;
+}
+.slip-official-header {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1.45fr;
+  border: 1.5px solid #0f172a;
+  margin-bottom: 8px;
+  background: #ffffff;
+}
+.slip-oh-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-right: 1.5px solid #0f172a;
+}
+.slip-oh-logo {
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.slip-oh-company {
+  font-size: 16px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.slip-oh-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  border-right: 1.5px solid #0f172a;
+  text-align: center;
+}
+.slip-oh-title h1 {
+  font-size: 19px;
+  font-weight: 900;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.slip-oh-title-sub {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-top: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.slip-oh-doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  min-width: 100%;
+}
+.slip-oh-doc-table td {
+  border-bottom: 1px solid #0f172a;
+  padding: 3px 7px;
+  color: #0f172a;
+  vertical-align: middle;
+}
+.slip-oh-doc-table tr:last-child td {
+  border-bottom: 0;
+}
+.slip-oh-doc-label {
+  font-weight: 700;
+  width: 48%;
+  border-right: 1px solid #0f172a;
+  background: #ffffff;
+}
+.slip-oh-doc-val {
+  text-align: center;
+  font-weight: 700;
+  color: #0f172a;
+  width: 52%;
+}
+.slip-oh-date-shift {
+  font-size: 10px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+.slip-oh-note {
+  font-size: 9.5px;
+  color: #1e293b;
+  line-height: 1.38;
+  margin-bottom: 10px;
+  padding: 4px 2px;
 }
 .slip-header {
   display: flex;
@@ -899,26 +992,40 @@ tr:last-child td {
 /* Slip Meta Bar */
 .slip-meta-bar {
   display: grid;
-  grid-template-columns: 2fr 1.2fr 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1.35fr 1fr 1.65fr 0.85fr;
+  gap: 10px;
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
   padding: 10px 14px;
   border-radius: 6px;
   margin-bottom: 14px;
   font-size: 12px;
+  align-items: start;
+}
+.slip-meta-item {
+  min-width: 0;
 }
 .slip-meta-item label {
   font-size: 10px;
   text-transform: uppercase;
   color: #64748b;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
   font-weight: 700;
 }
 .slip-meta-item div {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   color: #0f172a;
+  word-break: break-word;
+}
+.slip-meta-item .pill {
+  white-space: normal;
+  display: inline-block;
+  line-height: 1.3;
+  font-size: 10.5px;
+  max-width: 100%;
+  border-radius: 6px;
+  padding: 4px 8px;
 }
 
 /* Slip Sections */
@@ -1205,14 +1312,14 @@ footer {
   display: none !important;
 }
 .portal-container {
-  width: min(1080px, 100%);
+  width: min(1240px, 100%);
   margin: auto;
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 20px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(12px);
-  padding: clamp(20px, 4vw, 36px);
+  padding: clamp(20px, 3.5vw, 34px);
 }
 .portal-header {
   text-align: center;
@@ -1264,14 +1371,19 @@ footer {
   margin-bottom: 22px;
 }
 
-/* 3 Portal Cards Grid */
+/* 4 Portal Cards Grid */
 .portal-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
   margin-bottom: 24px;
 }
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
+  .portal-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
   .portal-grid {
     grid-template-columns: 1fr;
   }
@@ -1280,7 +1392,7 @@ footer {
   background: rgba(30, 41, 59, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
-  padding: 22px 20px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1300,6 +1412,9 @@ footer {
 .portal-card.card-dept {
   border-top: 4px solid #f59e0b;
 }
+.portal-card.card-dcc {
+  border-top: 4px solid #8b5cf6;
+}
 
 .portal-card-top {
   margin-bottom: 16px;
@@ -1316,6 +1431,7 @@ footer {
 .badge-green { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
 .badge-blue { background: #1e3a8a; color: #93c5fd; border: 1px solid #2563eb; }
 .badge-amber { background: #78350f; color: #fde68a; border: 1px solid #d97706; }
+.badge-purple { background: #4c1d95; color: #ddd6fe; border: 1px solid #7c3aed; }
 
 .portal-card-title {
   font-size: 19px;
@@ -1416,6 +1532,164 @@ footer {
 }
 .portal-btn-amber:hover {
   background: #b45309;
+}
+.portal-btn-purple {
+  background: #7c3aed;
+  color: white;
+}
+.portal-btn-purple:hover {
+  background: #6d28d9;
+}
+
+/* =========================================================================
+   DOCUMENT CONTROL MANAGEMENT MODULE (QMS / DCC)
+   ========================================================================= */
+.dcc-hero {
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 55%, #5b21b6 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  box-shadow: 0 8px 20px -6px rgba(76, 29, 149, 0.35);
+}
+.dcc-hero-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dcc-hero-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #ddd6fe;
+  line-height: 1.45;
+}
+.dcc-active-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+@media (max-width: 900px) {
+  .dcc-active-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .dcc-active-grid { grid-template-columns: 1fr; }
+}
+.dcc-info-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-top: 4px solid #7c3aed;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.dcc-info-card label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.dcc-info-val {
+  font-size: 22px;
+  font-weight: 900;
+  color: #1e1b4b;
+  letter-spacing: 0.01em;
+}
+.dcc-info-meta {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 4px;
+}
+.dcc-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .dcc-layout { grid-template-columns: 1fr; }
+}
+.dcc-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.dcc-card h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dcc-card-sub {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+.dcc-preview-wrap {
+  background: #f1f5f9;
+  border: 1.5px dashed #94a3b8;
+  border-radius: 10px;
+  padding: 14px;
+  overflow-x: auto;
+}
+.dcc-badge-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.dcc-badge-superseded {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.dcc-reason-banner {
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-left: 4px solid #7c3aed;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #3b0764;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .portal-alert {
@@ -1787,7 +2061,7 @@ footer {
       <img src="assets/mhc-logo.png" alt="May Harvest Corporation" class="portal-logo" onerror="this.style.display='none'">
       <h1 class="portal-title">MAY HARVEST CORPORATION</h1>
       <div class="portal-subtitle">Engineering & Maintenance • Department Job Order Request & Monitoring System</div>
-      <span class="portal-doc-tag">Controlled Form • MHC-ENG-JO-01 (Rev. 02)</span>
+      <span class="portal-doc-tag" id="portalDocTag">Controlled Form • MNF042 (Rev. 05)</span>
     </div>
 
     <div class="portal-prompt">
@@ -1875,6 +2149,36 @@ footer {
           </form>
         </div>
       </div>
+
+      <!-- Option 4: Document Control (DCC / QMS) -->
+      <div class="portal-card card-dcc">
+        <div class="portal-card-top">
+          <span class="portal-card-badge badge-purple">Document Control / QMS</span>
+          <h2 class="portal-card-title"><span>📑</span> Document Control</h2>
+          <p class="portal-card-desc">
+            Para sa Document Control Officer (DCC) upang makita at mag-update ng <strong>Document Code, Effectivity Date, Revision Date, at Revision No.</strong> na lalabas sa generated reports.
+          </p>
+        </div>
+        <div>
+          <div id="portalDccAlert" class="portal-alert"></div>
+          <form id="portalDccForm">
+            <div class="portal-form-group">
+              <label>Username</label>
+              <input id="portalDccUser" placeholder="Username (hal. doc.control)" required autocomplete="username">
+            </div>
+            <div class="portal-form-group">
+              <label>Password</label>
+              <div style="position:relative; display:flex; align-items:center;">
+                <input id="portalDccPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
+                <button type="button" id="btnToggleDccPass" style="position:absolute; right:6px; background:none; border:none; color:#94a3b8; padding:4px 6px; cursor:pointer; font-size:15px; box-shadow:none; line-height:1;" title="Ipakita / Itago ang Password">👁️</button>
+              </div>
+            </div>
+            <button type="submit" class="portal-btn portal-btn-purple">
+              <span>📑</span> Login sa Document Control →
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
 
     <div class="portal-footer">
@@ -1933,6 +2237,9 @@ footer {
     </button>
     <button class="tab" data-tab="departmentDashboard">
       <span>🏢</span> Department Dashboard
+    </button>
+    <button class="tab" data-tab="documentControl">
+      <span>📑</span> Document Control
     </button>
   </div>
 
@@ -2397,6 +2704,205 @@ footer {
       </div>
     </div>
   </section>
+
+  <!-- Tab 4: Document Control Management (DCC / QMS Account Only) -->
+  <section id="documentControl" class="panel" hidden>
+    <div class="dcc-hero">
+      <div>
+        <h2 class="dcc-hero-title" style="color:#ffffff;"><span>📑</span> Document Control Management</h2>
+        <p class="dcc-hero-sub">
+          Pamahalaan ang opisyal na <strong>Document Code, Effectivity Date, Revision Date, at Revision No.</strong> ng Job Order Report. Ang pinakabagong revision na naka-save dito ay awtomatikong magre-reflect sa lahat ng generated PDF at Printable Job Order Reports.
+        </p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="secondary sm" id="btnDccPreviewSample" style="background:rgba(255,255,255,0.16); color:#ffffff; border-color:rgba(255,255,255,0.35);">
+          <span>📄</span> Preview Sample Report
+        </button>
+        <button type="button" class="secondary sm" id="btnDccExportCsv" style="background:rgba(255,255,255,0.16); color:#ffffff; border-color:rgba(255,255,255,0.35);">
+          <span>📊</span> Export Revision History (CSV)
+        </button>
+      </div>
+    </div>
+
+    <!-- Existing / Currently Active Document Control Details -->
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
+        <span>📌</span> Existing / Active Controlled Document Details
+      </h3>
+      <span class="dcc-badge-active">● LIVE ON GENERATED REPORTS</span>
+    </div>
+
+    <div class="dcc-active-grid">
+      <div class="dcc-info-card">
+        <label>Document Code</label>
+        <div class="dcc-info-val" id="dccCurDocCode">MNF042</div>
+        <div class="dcc-info-meta">Official Controlled Form Code</div>
+      </div>
+      <div class="dcc-info-card" style="border-top-color:#2563eb;">
+        <label>Effectivity Date</label>
+        <div class="dcc-info-val" id="dccCurEffDate">1/26/26</div>
+        <div class="dcc-info-meta" id="dccCurEffDateLong">Jan 26, 2026</div>
+      </div>
+      <div class="dcc-info-card" style="border-top-color:#0891b2;">
+        <label>Revision Date</label>
+        <div class="dcc-info-val" id="dccCurRevDate">1/22/26</div>
+        <div class="dcc-info-meta" id="dccCurRevDateLong">Jan 22, 2026</div>
+      </div>
+      <div class="dcc-info-card" style="border-top-color:#059669;">
+        <label>Revision No.</label>
+        <div class="dcc-info-val" id="dccCurRevNo">05</div>
+        <div class="dcc-info-meta" id="dccTotalRevsMeta">1 recorded revision</div>
+      </div>
+    </div>
+
+    <div class="dcc-reason-banner">
+      <div>
+        <strong>Latest Reason for Revision:</strong>
+        <span id="dccCurReason">Initial baseline controlled document (Job Order Report MNF042)</span>
+      </div>
+      <div style="font-size:12px; color:#5b21b6; font-weight:700;" id="dccCurUpdatedMeta">
+        Recorded by Document Control
+      </div>
+    </div>
+
+    <!-- Revision Entry Form + Live Generated Report Header Preview -->
+    <div class="dcc-layout">
+      <!-- Left: Update / New Revision Form -->
+      <div class="dcc-card">
+        <h3><span>✏️</span> Issue New Revision / Update Document Control</h3>
+        <p class="dcc-card-sub">
+          Kapag may babaguhin sa Job Order Report, punan ang mga detalye sa ibaba. Ang pinakabagong revision na ito ang awtomatikong lalabas sa mga generated reports at maitatala sa Revision History.
+        </p>
+
+        <form id="dccRevisionForm">
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div>
+              <label for="dccInputDocCode">Document Code *</label>
+              <input id="dccInputDocCode" required placeholder="hal. MNF042" value="MNF042" style="font-weight:700;">
+            </div>
+            <div>
+              <label for="dccInputRevNo">New Revision No. *</label>
+              <input id="dccInputRevNo" required placeholder="hal. 06" style="font-weight:700;">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div>
+              <label for="dccInputRevDate">Revision Date *</label>
+              <input id="dccInputRevDate" type="date" required>
+            </div>
+            <div>
+              <label for="dccInputEffDate">Effectivity Date *</label>
+              <input id="dccInputEffDate" type="date" required>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="dccInputReason">Reason for Revision *</label>
+            <textarea id="dccInputReason" required rows="3" placeholder="Ilagay ang kumpletong dahilan ng pagbabago (hal. Updated PPE checklist, added QA authorization box, revised document formatting...)"></textarea>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label for="dccInputRevisedBy">Document Control Officer / Revised By *</label>
+            <input id="dccInputRevisedBy" required placeholder="Pangalan ng Document Control Officer">
+          </div>
+
+          <div class="actions" style="margin-top: 0; justify-content: flex-start;">
+            <button type="submit" class="success" style="background:#7c3aed; border-color:#6d28d9;">
+              <span>💾</span> Save &amp; Publish Latest Revision
+            </button>
+            <button type="button" class="secondary" id="btnDccResetForm">
+              ↺ Reset Form
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Live Preview of Generated Report Header -->
+      <div class="dcc-card">
+        <h3><span>👁️</span> Live Report Header Preview</h3>
+        <p class="dcc-card-sub">
+          Ganito ang hitsura ng Document Control Header na awtomatikong lilitaw sa itaas ng bawat generated <strong>Job Order Report (PDF / Print)</strong>:
+        </p>
+
+        <div class="dcc-preview-wrap">
+          <div class="slip-official-header" style="margin-bottom:0; min-width:460px;">
+            <div class="slip-oh-brand">
+              <img src="assets/mhc-logo.png" alt="MHC Logo" class="slip-oh-logo" style="height:44px;" onerror="this.style.display='none'">
+              <div class="slip-oh-company" style="font-size:13px;">MAY HARVEST<br>CORPORATION</div>
+            </div>
+            <div class="slip-oh-title">
+              <h1 style="font-size:15px;">JOB ORDER REPORT</h1>
+            </div>
+            <div>
+              <table class="slip-oh-doc-table" style="font-size:9.5px;">
+                <tr>
+                  <td class="slip-oh-doc-label">Document Code</td>
+                  <td class="slip-oh-doc-val" id="dccPrevDocCode">MNF042</td>
+                </tr>
+                <tr>
+                  <td class="slip-oh-doc-label">Effectivity Date</td>
+                  <td class="slip-oh-doc-val" id="dccPrevEffDate">1/26/26</td>
+                </tr>
+                <tr>
+                  <td class="slip-oh-doc-label">Revision Date</td>
+                  <td class="slip-oh-doc-val" id="dccPrevRevDate">1/22/26</td>
+                </tr>
+                <tr>
+                  <td class="slip-oh-doc-label">Revision No.</td>
+                  <td class="slip-oh-doc-val" id="dccPrevRevNo">05</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="slip-oh-date-shift" style="font-size:9px;">
+                    <div>DATE: ____/____/______</div>
+                    <div>SHIFT: DS ( &nbsp; ) NS ( &nbsp; )</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="font-weight:800; font-size:9px;">JOB ORDER No. <span style="color:#1e3a8a;">MHC-JO-SAMPLE-001</span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice" style="margin-top:14px; margin-bottom:0; background:#f5f3ff; border-color:#ddd6fe; color:#4c1d95;">
+          <span>ℹ️</span>
+          <div>
+            <strong>Auto-Sync Across Devices:</strong> Kapag nai-save ang bagong revision, agad itong masi-sync sa Cloud Database upang lahat ng department at engineering computers ay makagamit agad ng pinakabagong Document Code, Effectivity Date, Revision Date, at Revision No.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revision History Table -->
+    <div class="dcc-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="margin-bottom:2px;"><span>📜</span> Document Control Revision History</h3>
+          <p class="dcc-card-sub" style="margin-bottom:0;">Kumpletong listahan ng lahat ng naitalang pagbabago (audit trail). Ang nasa pinakataas ang kasalukuyang aktibong revision.</p>
+        </div>
+        <span id="dccHistoryCountPill" class="pill p-Done">1 Revision</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Document Code</th>
+              <th>Revision No.</th>
+              <th>Revision Date</th>
+              <th>Effectivity Date</th>
+              <th style="min-width:260px;">Reason for Revision</th>
+              <th>Revised By</th>
+              <th>Date Recorded</th>
+            </tr>
+          </thead>
+          <tbody id="dccHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 
 
@@ -2433,7 +2939,7 @@ footer {
       </div>
     </form>
     <div class="auth-hint-box">
-      <strong>Notice:</strong> The <em>Department Request Form</em> is open to all personnel without login. Only Engineering and Department Dashboards require secure authorization.
+      <strong>Notice:</strong> The <em>Department Request Form</em> is open to all personnel without login. Engineering, Department, and Document Control dashboards require authorized credentials.
     </div>
   </div>
 </div>
@@ -2724,17 +3230,17 @@ footer {
   </div>
 </div>
 
-<!-- Modal: Official Job Order Slip (MHC-ENG-JO-01) Preview & PDF Export -->
+<!-- Modal: Official Job Order Report Preview & PDF Export -->
 <div class="modal" id="slipModal">
   <div class="modal-box large">
     <div class="modal-head no-print">
-      <h3>Official Job Order Slip Preview (Doc Ref: MHC-ENG-JO-01)</h3>
+      <h3 id="slipModalTitle">Official Job Order Report Preview (Doc Code: MNF042 • Rev. 05)</h3>
       <div style="display: flex; gap: 8px;">
         <button class="success sm" id="btnDownloadSlipPdf">
           <span>📥</span> Download PDF
         </button>
         <button class="secondary sm" id="btnPrintSlip">
-          <span>🖨️</span> Print Slip
+          <span>🖨️</span> Print Report
         </button>
         <button class="secondary sm" id="closeSlipModal">✕ Close</button>
       </div>
@@ -2742,28 +3248,58 @@ footer {
 
     <!-- Printable Slip Container -->
     <div id="printSlipContent">
-      <div class="slip-header">
-        <div class="slip-brand">
-          <img src="assets/mhc-logo.png" alt="MHC Logo" class="slip-logo" onerror="this.style.display='none'">
-          <div>
-            <h1 class="slip-company">MAY HARVEST CORPORATION</h1>
-            <div class="slip-dept">ENGINEERING & MAINTENANCE DEPARTMENT</div>
-            <div class="slip-title">JOB ORDER REQUEST & WORK AUTHORIZATION SLIP</div>
-          </div>
+      <!-- Official Document Control Header (Matches Physical Form MNF042) -->
+      <div class="slip-official-header">
+        <div class="slip-oh-brand">
+          <img src="assets/mhc-logo.png" alt="MHC Logo" class="slip-oh-logo" onerror="this.style.display='none'">
+          <div class="slip-oh-company">MAY HARVEST<br>CORPORATION</div>
         </div>
-        <div class="slip-doc-box">
-          <div><span>DOC CODE:</span> <strong>MHC-ENG-JO-01</strong></div>
-          <div><span>REVISION NO:</span> <strong>02</strong></div>
-          <div><span>EFFECTIVE DATE:</span> <strong>NOV 17, 2026</strong></div>
-          <div><span>STATUS:</span> <strong id="slipDocStatus">CONTROLLED</strong></div>
+        <div class="slip-oh-title">
+          <h1>JOB ORDER REPORT</h1>
+          <div class="slip-oh-title-sub">Engineering &amp; Maintenance Department</div>
         </div>
+        <div>
+          <table class="slip-oh-doc-table">
+            <tr>
+              <td class="slip-oh-doc-label">Document Code</td>
+              <td class="slip-oh-doc-val" id="slipDocCode">MNF042</td>
+            </tr>
+            <tr>
+              <td class="slip-oh-doc-label">Effectivity Date</td>
+              <td class="slip-oh-doc-val" id="slipEffectivityDate">1/26/26</td>
+            </tr>
+            <tr>
+              <td class="slip-oh-doc-label">Revision Date</td>
+              <td class="slip-oh-doc-val" id="slipRevisionDate">1/22/26</td>
+            </tr>
+            <tr>
+              <td class="slip-oh-doc-label">Revision No.</td>
+              <td class="slip-oh-doc-val" id="slipRevisionNo">05</td>
+            </tr>
+            <tr>
+              <td colspan="2" class="slip-oh-date-shift">
+                <div>DATE: <span id="slipHeaderDate" style="font-weight:700; text-decoration:underline;">____/____/______</span></div>
+                <div>SHIFT: DS ( <span id="slipShiftDS" style="font-weight:900;">&nbsp;</span> ) &nbsp; NS ( <span id="slipShiftNS" style="font-weight:900;">&nbsp;</span> )</div>
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" style="font-weight:800; font-size:10.5px;">
+                JOB ORDER No. <span id="slipHeaderJobNo" style="color:#1e3a8a; margin-left:4px;">MHC-JO-000</span>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="slip-oh-note">
+        <strong>Note:</strong> The Engineering &amp; Maintenance Department receives and process request job orders daily. Our overall goals are to schedule and complete these services in a timely manner. In order to perfect our goals, each department must complete a job order form and return to the Maintenance office. Thank you in advance for your cooperation.
       </div>
 
       <!-- Slip Meta Bar -->
       <div class="slip-meta-bar">
         <div class="slip-meta-item">
           <label>Job Order Number</label>
-          <div id="slipJobNo" style="font-size: 17px; color: #1e3a8a;">MHC-JO-000</div>
+          <div id="slipJobNo" style="font-size: 14px; color: #1e3a8a; white-space: nowrap;">MHC-JO-000</div>
         </div>
         <div class="slip-meta-item">
           <label>Date & Time Requested</label>
@@ -3009,7 +3545,7 @@ footer {
       </div>
 
       <div class="slip-footer-note">
-        <span>May Harvest Corporation • Quality & Engineering Controlled Form MHC-ENG-JO-01</span>
+        <span id="slipFooterDocInfo">May Harvest Corporation • Controlled Document MNF042 (Rev. 05 • Eff. 1/26/26)</span>
         <span id="slipPrintTimestamp">Generated: Nov 17, 2026</span>
       </div>
     </div>
@@ -3118,6 +3654,14 @@ const AUTH_ACCOUNTS = {
     role: 'department', 
     name: 'Dept. Supervisor (Monitor 2)',
     aliases: ['dept2', 'deptuser2', 'supervisor', 'lead']
+  },
+
+  // Document Control (QMS / DCC Accounts)
+  'doc.control': {
+    passwords: ['doc.control2026!', 'doc.control2026', 'doccontrol2026!', 'dcc2026!', 'dcc123'],
+    role: 'doc_control',
+    name: 'Document Control Officer (DCC)',
+    aliases: ['doccontrol', 'dcc', 'dc', 'documentcontrol', 'doc.admin']
   }
 };
 
@@ -3223,6 +3767,25 @@ function doDeptLogin(u, p) {
   switchTab('departmentDashboard');
 }
 
+function doDccLogin(u, p) {
+  const alertEl = $('portalDccAlert');
+  const acc = findAccount(u);
+  if (!acc || !verifyPassword(acc, p) || acc.role !== 'doc_control') {
+    if (alertEl) {
+      alertEl.style.display = 'block';
+      alertEl.textContent = '❌ Mali ang username o password para sa Document Control.';
+    }
+    return;
+  }
+
+  currentSessionUser = acc;
+  saveSessionAuth();
+  sessionStorage.setItem('mhc_portal_entered', 'true');
+  hidePortal();
+  toast('Welcome, ' + acc.name + '!');
+  switchTab('documentControl');
+}
+
 window.fillPortalEngr = function(u, p, autoSubmit = true) {
   $('portalEngrUser').value = u;
   $('portalEngrPass').value = p;
@@ -3280,6 +3843,14 @@ if ($('portalDeptForm')) {
   });
 }
 
+// Option 4: Document Control Login from Portal
+if ($('portalDccForm')) {
+  $('portalDccForm').addEventListener('submit', e => {
+    e.preventDefault();
+    doDccLogin($('portalDccUser').value, $('portalDccPass').value);
+  });
+}
+
 // Check on initial startup: If user hasn't entered through portal yet, show portal!
 function checkInitialPortal() {
   const entered = sessionStorage.getItem('mhc_portal_entered');
@@ -3326,8 +3897,16 @@ function updateHeaderAuthUI() {
 
   if (currentSessionUser) {
     nameEl.textContent = currentSessionUser.name;
-    badge.style.background = currentSessionUser.role === 'engineering' ? 'rgba(59, 130, 246, 0.25)' : 'rgba(16, 185, 129, 0.25)';
-    badge.style.borderColor = currentSessionUser.role === 'engineering' ? 'rgba(59, 130, 246, 0.5)' : 'rgba(16, 185, 129, 0.5)';
+    if (currentSessionUser.role === 'engineering') {
+      badge.style.background = 'rgba(59, 130, 246, 0.25)';
+      badge.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+    } else if (currentSessionUser.role === 'doc_control') {
+      badge.style.background = 'rgba(139, 92, 246, 0.28)';
+      badge.style.borderColor = 'rgba(167, 139, 250, 0.55)';
+    } else {
+      badge.style.background = 'rgba(16, 185, 129, 0.25)';
+      badge.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+    }
     logoutBtn.style.display = 'inline-block';
   } else {
     nameEl.textContent = 'Open Staff Access';
@@ -3352,8 +3931,296 @@ if ($('btnLogout')) {
 }
 
 const STORAGE_KEY = 'mhc_job_orders_v1';
+const DOC_CONTROL_STORAGE_KEY = 'mhc_doc_control_v1';
+const DOC_CONTROL_RECORD_ID = '00000000-0000-4000-8000-00000000dc01';
+const DOC_CONTROL_JOB_NO = '__MHC_DOC_CONTROL__';
 const API_URL = '/api/data';
 const SYNC_URL = '/api/sync';
+const DOC_CONTROL_API_URL = '/api/document-control';
+
+const DEFAULT_DOC_CONTROL = {
+  current: {
+    documentCode: 'MNF042',
+    effectivityDate: '2026-01-26',
+    revisionDate: '2026-01-22',
+    revisionNo: '05',
+    reason: 'Initial baseline controlled document (Job Order Report MNF042)',
+    revisedBy: 'Document Control',
+    recordedAt: '01/22/2026, 08:00 AM',
+    updatedAt: '2026-01-22T08:00:00.000Z'
+  },
+  history: [
+    {
+      id: 'rev-init-05',
+      documentCode: 'MNF042',
+      effectivityDate: '2026-01-26',
+      revisionDate: '2026-01-22',
+      revisionNo: '05',
+      reason: 'Initial baseline controlled document (Job Order Report MNF042)',
+      revisedBy: 'Document Control',
+      recordedAt: '01/22/2026, 08:00 AM',
+      updatedAt: '2026-01-22T08:00:00.000Z'
+    }
+  ],
+  updatedAt: '2026-01-22T08:00:00.000Z'
+};
+
+let docControlState = JSON.parse(JSON.stringify(DEFAULT_DOC_CONTROL));
+
+function isSystemRecord(row) {
+  if (!row) return false;
+  return String(row.id || '') === DOC_CONTROL_RECORD_ID ||
+         String(row.jobNo || '') === DOC_CONTROL_JOB_NO ||
+         String(row.department || '') === '__SYSTEM__';
+}
+
+function formatDocControlShortDate(val) {
+  if (!val) return '--';
+  const str = String(val).trim();
+  const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) {
+    const m = parseInt(iso[2], 10);
+    const d = parseInt(iso[3], 10);
+    const yy = iso[1].slice(-2);
+    return `${m}/${d}/${yy}`;
+  }
+  return str;
+}
+
+function formatDocControlLongDate(val) {
+  if (!val) return '--';
+  const str = String(val).trim();
+  const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) {
+    const dt = new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+    if (!isNaN(dt.getTime())) {
+      return dt.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    }
+  }
+  return str;
+}
+
+function suggestNextRevisionNo(revNo) {
+  const str = String(revNo || '00').trim();
+  const match = str.match(/^(.*?)(\d+)$/);
+  if (!match) return str ? str + '-1' : '01';
+  const prefix = match[1];
+  const digits = match[2];
+  const next = String(parseInt(digits, 10) + 1).padStart(digits.length, '0');
+  return prefix + next;
+}
+
+function normalizeDocControlPayload(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const cur = raw.current && typeof raw.current === 'object' ? raw.current : null;
+  if (!cur || !cur.documentCode) return null;
+  const hist = Array.isArray(raw.history) && raw.history.length > 0 ? raw.history : [{ ...cur, id: 'rev-' + Date.now() }];
+  return {
+    current: {
+      documentCode: String(cur.documentCode || 'MNF042').trim(),
+      effectivityDate: String(cur.effectivityDate || '2026-01-26').trim(),
+      revisionDate: String(cur.revisionDate || '2026-01-22').trim(),
+      revisionNo: String(cur.revisionNo || '05').trim(),
+      reason: String(cur.reason || '').trim(),
+      revisedBy: String(cur.revisedBy || 'Document Control').trim(),
+      recordedAt: String(cur.recordedAt || ''),
+      updatedAt: String(cur.updatedAt || raw.updatedAt || new Date().toISOString())
+    },
+    history: hist,
+    updatedAt: String(raw.updatedAt || cur.updatedAt || new Date().toISOString())
+  };
+}
+
+function loadDocControlLocal() {
+  try {
+    const raw = localStorage.getItem(DOC_CONTROL_STORAGE_KEY);
+    if (raw) {
+      const parsed = normalizeDocControlPayload(JSON.parse(raw));
+      if (parsed) docControlState = parsed;
+    }
+  } catch (e) {
+    console.warn('[MHC DCC] Local load fallback:', e);
+  }
+}
+
+function saveDocControlLocal() {
+  try {
+    localStorage.setItem(DOC_CONTROL_STORAGE_KEY, JSON.stringify(docControlState));
+  } catch (e) {}
+}
+
+function mergeDocControlState(incomingRaw) {
+  const incoming = normalizeDocControlPayload(incomingRaw);
+  if (!incoming) return false;
+  const curTime = Date.parse(docControlState.updatedAt || 0) || 0;
+  const incTime = Date.parse(incoming.updatedAt || 0) || 0;
+  const curHistLen = Array.isArray(docControlState.history) ? docControlState.history.length : 0;
+  const incHistLen = Array.isArray(incoming.history) ? incoming.history.length : 0;
+
+  if (incTime > curTime || (incTime === curTime && incHistLen > curHistLen)) {
+    docControlState = incoming;
+    saveDocControlLocal();
+    applyDocControlToUI();
+    return true;
+  }
+  return false;
+}
+
+function applyDocControlToUI() {
+  const cur = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  const effShort = formatDocControlShortDate(cur.effectivityDate);
+  const revShort = formatDocControlShortDate(cur.revisionDate);
+
+  // Update Portal tag
+  if ($('portalDocTag')) {
+    $('portalDocTag').textContent = `Controlled Form • ${cur.documentCode} (Rev. ${cur.revisionNo})`;
+  }
+
+  // Update Official Report Slip Header & Footer (even if currently open)
+  if ($('slipModalTitle')) {
+    $('slipModalTitle').textContent = `Official Job Order Report Preview (Doc Code: ${cur.documentCode} • Rev. ${cur.revisionNo})`;
+  }
+  if ($('slipDocCode')) $('slipDocCode').textContent = cur.documentCode;
+  if ($('slipEffectivityDate')) $('slipEffectivityDate').textContent = effShort;
+  if ($('slipRevisionDate')) $('slipRevisionDate').textContent = revShort;
+  if ($('slipRevisionNo')) $('slipRevisionNo').textContent = cur.revisionNo;
+  if ($('slipFooterDocInfo')) {
+    $('slipFooterDocInfo').textContent = `May Harvest Corporation • Controlled Document ${cur.documentCode} (Rev. ${cur.revisionNo} • Eff. ${effShort})`;
+  }
+
+  // Update Document Control Dashboard cards & history
+  if ($('dccCurDocCode')) $('dccCurDocCode').textContent = cur.documentCode;
+  if ($('dccCurEffDate')) $('dccCurEffDate').textContent = effShort;
+  if ($('dccCurEffDateLong')) $('dccCurEffDateLong').textContent = formatDocControlLongDate(cur.effectivityDate);
+  if ($('dccCurRevDate')) $('dccCurRevDate').textContent = revShort;
+  if ($('dccCurRevDateLong')) $('dccCurRevDateLong').textContent = formatDocControlLongDate(cur.revisionDate);
+  if ($('dccCurRevNo')) $('dccCurRevNo').textContent = cur.revisionNo;
+  if ($('dccCurReason')) $('dccCurReason').textContent = cur.reason || 'Controlled baseline document';
+  if ($('dccCurUpdatedMeta')) {
+    $('dccCurUpdatedMeta').textContent = `Updated by: ${cur.revisedBy || 'Document Control'}${cur.recordedAt ? ' • ' + cur.recordedAt : ''}`;
+  }
+
+  const history = Array.isArray(docControlState.history) ? docControlState.history : [];
+  if ($('dccTotalRevsMeta')) {
+    $('dccTotalRevsMeta').textContent = `${history.length} recorded revision${history.length === 1 ? '' : 's'}`;
+  }
+  if ($('dccHistoryCountPill')) {
+    $('dccHistoryCountPill').textContent = `${history.length} Revision${history.length === 1 ? '' : 's'}`;
+  }
+
+  const tbody = $('dccHistoryBody');
+  if (tbody) {
+    if (history.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b; padding:18px;">Walang naitalang revision history.</td></tr>';
+    } else {
+      tbody.innerHTML = history.map((item, idx) => `
+        <tr style="${idx === 0 ? 'background:#f5f3ff;' : ''}">
+          <td>${idx === 0 ? '<span class="dcc-badge-active">✓ ACTIVE / LATEST</span>' : '<span class="dcc-badge-superseded">Superseded</span>'}</td>
+          <td><strong>${esc(item.documentCode)}</strong></td>
+          <td><strong style="color:${idx === 0 ? '#5b21b6' : '#334155'}; font-size:13.5px;">${esc(item.revisionNo)}</strong></td>
+          <td>${esc(formatDocControlShortDate(item.revisionDate))}<div class="small">${esc(formatDocControlLongDate(item.revisionDate))}</div></td>
+          <td>${esc(formatDocControlShortDate(item.effectivityDate))}<div class="small">${esc(formatDocControlLongDate(item.effectivityDate))}</div></td>
+          <td style="white-space:pre-line; line-height:1.4;">${esc(item.reason || '--')}</td>
+          <td><strong>${esc(item.revisedBy || 'Document Control')}</strong></td>
+          <td class="small">${esc(item.recordedAt || '--')}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  updateDccLivePreview();
+}
+
+function updateDccLivePreview() {
+  const cur = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  const codeVal = ($('dccInputDocCode') && $('dccInputDocCode').value.trim()) || cur.documentCode;
+  const effVal = ($('dccInputEffDate') && $('dccInputEffDate').value.trim()) || cur.effectivityDate;
+  const revDateVal = ($('dccInputRevDate') && $('dccInputRevDate').value.trim()) || cur.revisionDate;
+  const revNoVal = ($('dccInputRevNo') && $('dccInputRevNo').value.trim()) || cur.revisionNo;
+
+  if ($('dccPrevDocCode')) $('dccPrevDocCode').textContent = codeVal;
+  if ($('dccPrevEffDate')) $('dccPrevEffDate').textContent = formatDocControlShortDate(effVal);
+  if ($('dccPrevRevDate')) $('dccPrevRevDate').textContent = formatDocControlShortDate(revDateVal);
+  if ($('dccPrevRevNo')) $('dccPrevRevNo').textContent = revNoVal;
+}
+
+function populateDccFormDefaults() {
+  const cur = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if ($('dccInputDocCode')) $('dccInputDocCode').value = cur.documentCode || 'MNF042';
+  if ($('dccInputRevNo')) $('dccInputRevNo').value = suggestNextRevisionNo(cur.revisionNo || '05');
+  if ($('dccInputRevDate')) $('dccInputRevDate').value = todayIso;
+  if ($('dccInputEffDate')) $('dccInputEffDate').value = todayIso;
+  if ($('dccInputReason')) $('dccInputReason').value = '';
+  if ($('dccInputRevisedBy')) {
+    $('dccInputRevisedBy').value = (currentSessionUser && currentSessionUser.name) ? currentSessionUser.name : 'Document Control Officer';
+  }
+  updateDccLivePreview();
+}
+
+function renderDocumentControl() {
+  applyDocControlToUI();
+  if ($('dccInputRevNo') && !$('dccInputRevNo').value) {
+    populateDccFormDefaults();
+  }
+}
+
+async function syncDocControlToCloud(showToast = false) {
+  saveDocControlLocal();
+  let cloudSaved = false;
+  const serialized = JSON.stringify(docControlState);
+
+  // 1. Persist to Supabase Cloud DB via reserved system record (zero-DDL + Realtime broadcast)
+  if (supabaseClient) {
+    try {
+      const sysRow = {
+        id: DOC_CONTROL_RECORD_ID,
+        jobNo: DOC_CONTROL_JOB_NO,
+        department: '__SYSTEM__',
+        requester: docControlState.current.revisedBy || 'Document Control',
+        area: 'DOCUMENT_CONTROL',
+        equipment: docControlState.current.documentCode || 'MNF042',
+        targetDate: docControlState.current.effectivityDate || '',
+        priority: docControlState.current.revisionNo || '',
+        details: serialized,
+        problemCauses: docControlState.current.reason || '',
+        requestedAt: docControlState.current.recordedAt || dateTimeNow(),
+        receivedBy: 'Document Control System',
+        receivedAt: docControlState.current.revisionDate || '',
+        actionTaken: '',
+        materialsUsed: '',
+        remarks: 'System Document Control Metadata',
+        repairActivity: serialized,
+        status: 'Cancelled',
+        deletedBy: 'Document Control System',
+        deletedAt: docControlState.updatedAt || new Date().toISOString(),
+        deletionReason: 'SYSTEM_CONFIG_DO_NOT_DELETE'
+      };
+      const { error } = await supabaseClient.from('job_orders').upsert([sysRow]);
+      if (!error) cloudSaved = true;
+      else console.warn('[MHC DCC] Supabase upsert warning:', error);
+    } catch (e) {
+      console.warn('[MHC DCC] Supabase sync error:', e);
+    }
+  }
+
+  // 2. Also push to Local Node Server if running
+  try {
+    const res = await fetch(DOC_CONTROL_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ documentControl: docControlState })
+    });
+    if (res.ok) cloudSaved = true;
+  } catch (e) {}
+
+  if (showToast) {
+    toast(cloudSaved
+      ? `✓ Na-publish ang ${docControlState.current.documentCode} (Rev. ${docControlState.current.revisionNo}) sa Cloud & lahat ng reports!`
+      : `✓ Na-save ang ${docControlState.current.documentCode} (Rev. ${docControlState.current.revisionNo}) locally!`);
+  }
+  return cloudSaved;
+}
 
 const SUPABASE_URL = 'https://svquyjpguhrmhzbgynsw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_J6udCVSr_aA2_LYp5QcSGQ_hMFu_wMA';
@@ -3959,7 +4826,7 @@ function loadLocalStorage() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        jobs = parsed;
+        jobs = parsed.filter(j => !isSystemRecord(j));
         jobs.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
       }
     }
@@ -3978,19 +4845,36 @@ async function fetchCloudData(silent = false) {
         .select('*')
         .order('created_at', { ascending: false });
       if (!error && Array.isArray(data)) {
+        // Extract Document Control system record if present
+        const dccRow = data.find(r => isSystemRecord(r));
+        if (dccRow) {
+          try {
+            const rawJson = dccRow.repairActivity || dccRow.details || '';
+            if (rawJson) {
+              const parsedDcc = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+              mergeDocControlState(parsedDcc);
+            }
+          } catch (e) {
+            console.warn('[MHC DCC] Parse warning:', e);
+          }
+        }
+        const realJobs = data.filter(j => !isSystemRecord(j));
         if (!isFirstDataLoad) {
-          const brandNew = data.filter(j => j && (j.id || j.jobNo) && !knownJobIds.has(j.id || j.jobNo) && j.status === 'Pending' && !j.deletedBy);
+          const brandNew = realJobs.filter(j => j && (j.id || j.jobNo) && !knownJobIds.has(j.id || j.jobNo) && j.status === 'Pending' && !j.deletedBy);
           if (brandNew.length > 0) triggerNewRequestAlarm(brandNew);
         }
-        data.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
+        realJobs.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
         isFirstDataLoad = false;
-        jobs = data;
+        jobs = realJobs;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
         setSyncStatus('online');
         if (!silent) toast('Connected to Supabase Cloud DB (Live Sync Active)');
         render();
         if ($('departmentDashboard') && !$('departmentDashboard').hidden) {
           renderDepartmentDashboard();
+        }
+        if ($('documentControl') && !$('documentControl').hidden) {
+          applyDocControlToUI();
         }
         return true;
       }
@@ -4004,11 +4888,14 @@ async function fetchCloudData(silent = false) {
     const res = await fetch(API_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    if (data && data.documentControl) {
+      mergeDocControlState(data.documentControl);
+    }
     if (data && Array.isArray(data.jobs)) {
       const jobMap = new Map();
-      jobs.forEach(j => { if (j && (j.id || j.jobNo)) jobMap.set(j.id || j.jobNo, j); });
+      jobs.forEach(j => { if (j && !isSystemRecord(j) && (j.id || j.jobNo)) jobMap.set(j.id || j.jobNo, j); });
       data.jobs.forEach(j => {
-        if (j && (j.id || j.jobNo)) {
+        if (j && !isSystemRecord(j) && (j.id || j.jobNo)) {
           const key = j.id || j.jobNo;
           const local = jobMap.get(key);
           jobMap.set(key, { ...local, ...j });
@@ -4029,6 +4916,9 @@ async function fetchCloudData(silent = false) {
       if ($('departmentDashboard') && !$('departmentDashboard').hidden) {
         renderDepartmentDashboard();
       }
+      if ($('documentControl') && !$('documentControl').hidden) {
+        applyDocControlToUI();
+      }
       return true;
     }
   } catch (err) {
@@ -4046,8 +4936,9 @@ async function syncToCloud(showToast = false, replace = false) {
   // 1. Sync to Supabase Cloud DB
   if (supabaseClient) {
     try {
-      if (jobs.length > 0) {
-        const cleanJobs = jobs.map(j => ({
+      const cleanRealJobs = jobs.filter(j => j && !isSystemRecord(j));
+      if (cleanRealJobs.length > 0) {
+        const cleanJobs = cleanRealJobs.map(j => ({
           id: String(j.id),
           jobNo: j.jobNo || '',
           department: j.department || '',
@@ -4105,9 +4996,14 @@ function switchTab(tabName) {
   $('request').hidden = tabName !== 'request';
   $('departmentDashboard').hidden = tabName !== 'departmentDashboard';
   $('engineering').hidden = tabName !== 'engineering';
+  if ($('documentControl')) $('documentControl').hidden = tabName !== 'documentControl';
 
   if (tabName === 'engineering') render();
   if (tabName === 'departmentDashboard') renderDepartmentDashboard();
+  if (tabName === 'documentControl') {
+    populateDccFormDefaults();
+    renderDocumentControl();
+  }
 }
 
 // Tab Click Interceptor with Role Verification
@@ -4137,6 +5033,16 @@ document.querySelectorAll('.tab').forEach(b => {
         switchTab('departmentDashboard');
       } else {
         openLoginModal('departmentDashboard', '🔐 Department Dashboard Login', 'Access to the Department Dashboard requires an authorized Department or Engineering Account.');
+      }
+      return;
+    }
+
+    // Tab 4: Document Control -> Requires Document Control (DCC) Role
+    if (targetTab === 'documentControl') {
+      if (currentSessionUser && currentSessionUser.role === 'doc_control') {
+        switchTab('documentControl');
+      } else {
+        openLoginModal('documentControl', '📑 Document Control Login', 'Access to Document Control requires an authorized Document Control Officer (DCC) Account (hal. doc.control).');
       }
       return;
     }
@@ -4182,6 +5088,7 @@ function setupPasswordToggle(btnId, inputId) {
 setupPasswordToggle('btnToggleShowPass', 'loginPassword');
 setupPasswordToggle('btnToggleEngrPass', 'portalEngrPass');
 setupPasswordToggle('btnToggleDeptPass', 'portalDeptPass');
+setupPasswordToggle('btnToggleDccPass', 'portalDccPass');
 setupPasswordToggle('btnToggleDeptPin', 'deptPinInput');
 
 $('loginForm').addEventListener('submit', e => {
@@ -4196,12 +5103,16 @@ $('loginForm').addEventListener('submit', e => {
     alertEl.style.background = '#fee2e2';
     alertEl.style.color = '#991b1b';
     alertEl.style.border = '1px solid #fca5a5';
-    alertEl.textContent = '❌ Mali ang username o password. Maaari ring i-click ang Quick Fill buttons sa itaas.';
+    alertEl.textContent = '❌ Mali ang username o password. Pakisubukan muli.';
     return;
   }
 
   // Determine target destination
-  const targetDestination = pendingTargetTab || (acc.role === 'engineering' ? 'engineering' : 'departmentDashboard');
+  const targetDestination = pendingTargetTab || (
+    acc.role === 'engineering' ? 'engineering' :
+    acc.role === 'doc_control' ? 'documentControl' :
+    'departmentDashboard'
+  );
 
   // Check required role
   if (targetDestination === 'engineering' && acc.role !== 'engineering') {
@@ -4209,7 +5120,25 @@ $('loginForm').addEventListener('submit', e => {
     alertEl.style.background = '#fef3c7';
     alertEl.style.color = '#92400e';
     alertEl.style.border = '1px solid #fde68a';
-    alertEl.textContent = '⚠️ Ang account na ito ay para lamang sa Department Dashboard. Engineering account ang kailangan.';
+    alertEl.textContent = '⚠️ Engineering account ang kailangan para makapasok sa Engineering Dashboard.';
+    return;
+  }
+
+  if (targetDestination === 'documentControl' && acc.role !== 'doc_control') {
+    alertEl.style.display = 'block';
+    alertEl.style.background = '#f5f3ff';
+    alertEl.style.color = '#5b21b6';
+    alertEl.style.border = '1px solid #ddd6fe';
+    alertEl.textContent = '⚠️ Document Control Officer (DCC) account lamang ang pwedeng pumasok sa Document Control.';
+    return;
+  }
+
+  if (targetDestination === 'departmentDashboard' && acc.role === 'doc_control') {
+    alertEl.style.display = 'block';
+    alertEl.style.background = '#fef3c7';
+    alertEl.style.color = '#92400e';
+    alertEl.style.border = '1px solid #fde68a';
+    alertEl.textContent = '⚠️ Ang account na ito ay para sa Document Control. Department o Engineering account ang kailangan dito.';
     return;
   }
 
@@ -4676,11 +5605,12 @@ function render() {
     const renderRepairRow = j => {
       let rep = {};
       if (j.repairActivity) {
-        if (typeof j.repairActivity === 'object') rep = j.repairActivity;
+        if (typeof j.repairActivity === 'object') rep = j.repairActivity || {};
         else if (typeof j.repairActivity === 'string') {
-          try { rep = JSON.parse(j.repairActivity); } catch(e) { rep = {}; }
+          try { rep = JSON.parse(j.repairActivity) || {}; } catch(e) { rep = {}; }
         }
       }
+      if (!rep || typeof rep !== 'object') rep = {};
       const assignedTech = j.assignedCrew || rep.crewPerformed || j.receivedBy || '';
       const isCleaned = rep.cleanedSanitized === 'Yes';
       const cleanBadge = rep.cleanedSanitized
@@ -5235,11 +6165,51 @@ $('updateForm').addEventListener('submit', async e => {
   toast('Job Order ' + j.jobNo + ' updated successfully!');
 });
 
-// Official Job Order Slip (MHC-ENG-JO-01) Modal & PDF Export
-window.openSlipModal = id => {
-  const j = jobs.find(x => x && (String(x.id) === String(id) || String(x.jobNo) === String(id) || x.id == id));
+// Helper: populate the Official Job Order Report Slip modal from any Job Order object
+function populateSlipModalWithJob(j) {
   if (!j) return;
   currentSlipJob = j;
+
+  // Always reflect the LATEST Document Control revision on the generated report
+  const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  const effShort = formatDocControlShortDate(curDoc.effectivityDate);
+  const revShort = formatDocControlShortDate(curDoc.revisionDate);
+
+  if ($('slipModalTitle')) {
+    $('slipModalTitle').textContent = `Official Job Order Report Preview (Doc Code: ${curDoc.documentCode} • Rev. ${curDoc.revisionNo})`;
+  }
+  if ($('slipDocCode')) $('slipDocCode').textContent = curDoc.documentCode || 'MNF042';
+  if ($('slipEffectivityDate')) $('slipEffectivityDate').textContent = effShort;
+  if ($('slipRevisionDate')) $('slipRevisionDate').textContent = revShort;
+  if ($('slipRevisionNo')) $('slipRevisionNo').textContent = curDoc.revisionNo || '05';
+  if ($('slipHeaderJobNo')) $('slipHeaderJobNo').textContent = j.jobNo || 'MHC-JO-000';
+  if ($('slipFooterDocInfo')) {
+    $('slipFooterDocInfo').textContent = `May Harvest Corporation • Controlled Document ${curDoc.documentCode} (Rev. ${curDoc.revisionNo} • Eff. ${effShort})`;
+  }
+
+  // Extract Date & Shift (DS: 6:00 AM - 5:59 PM, NS: 6:00 PM - 5:59 AM)
+  const reqDateObj = parseDateSafe(j.requestedAt);
+  if ($('slipHeaderDate')) {
+    if (reqDateObj) {
+      const mm = String(reqDateObj.getMonth() + 1).padStart(2, '0');
+      const dd = String(reqDateObj.getDate()).padStart(2, '0');
+      const yyyy = reqDateObj.getFullYear();
+      $('slipHeaderDate').textContent = `${mm}/${dd}/${yyyy}`;
+    } else {
+      $('slipHeaderDate').textContent = '____/____/______';
+    }
+  }
+  if ($('slipShiftDS') && $('slipShiftNS')) {
+    if (reqDateObj) {
+      const hr = reqDateObj.getHours();
+      const isDayShift = hr >= 6 && hr < 18;
+      $('slipShiftDS').textContent = isDayShift ? '✓' : ' ';
+      $('slipShiftNS').textContent = isDayShift ? ' ' : '✓';
+    } else {
+      $('slipShiftDS').textContent = ' ';
+      $('slipShiftNS').textContent = ' ';
+    }
+  }
 
   $('slipJobNo').textContent = j.jobNo;
   $('slipDateReq').textContent = j.requestedAt || '--';
@@ -5356,7 +6326,41 @@ window.openSlipModal = id => {
   });
 
   $('slipModal').classList.add('show');
+}
+
+// Official Job Order Slip Modal & PDF Export
+window.openSlipModal = id => {
+  const j = jobs.find(x => x && (String(x.id) === String(id) || String(x.jobNo) === String(id) || x.id == id));
+  if (!j) return;
+  populateSlipModalWithJob(j);
 };
+
+function openSampleSlipPreview() {
+  const realJob = jobs.find(j => j && !j.deletedBy) || jobs[0];
+  if (realJob) {
+    populateSlipModalWithJob(realJob);
+    return;
+  }
+  populateSlipModalWithJob({
+    id: 'sample-preview',
+    jobNo: 'MHC-JO-SAMPLE-001',
+    department: 'Quality',
+    requester: 'Sample Process Owner',
+    area: 'Production Line 1',
+    equipment: 'Conveyor Belt #1',
+    targetDate: new Date().toISOString().slice(0, 10),
+    priority: 'Priority # 2 - May affect process performance and product quality but not product safety/ legality. Shall be accomplished within 5 days.',
+    problemCauses: 'Wear and tear from continuous operation',
+    details: 'Sample Job Order Report preview reflecting the active Document Control revision.',
+    requestedAt: dateTimeNow(),
+    receivedBy: 'E&M Personnel',
+    receivedAt: dateTimeNow(),
+    actionTaken: 'Inspected and verified operational condition.',
+    materialsUsed: 'Standard lubricants',
+    remarks: 'Sample Preview',
+    status: 'Done'
+  });
+}
 
 function closeSlipModal() {
   $('slipModal').classList.remove('show');
@@ -5373,8 +6377,12 @@ $('btnPrintSlip').addEventListener('click', () => {
 // Download PDF using html2pdf
 $('btnDownloadSlipPdf').addEventListener('click', () => {
   if (!currentSlipJob) return;
+  applyDocControlToUI();
+  const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  const safeDoc = String(curDoc.documentCode || 'MNF042').replace(/[^a-zA-Z0-9-_]/g, '_');
+  const safeRev = String(curDoc.revisionNo || '05').replace(/[^a-zA-Z0-9-_]/g, '_');
   const element = $('printSlipContent');
-  const filename = 'MHC_JobOrder_' + currentSlipJob.jobNo.replace(/[^a-zA-Z0-9-_]/g, '_') + '.pdf';
+  const filename = `MHC_${safeDoc}_Rev${safeRev}_${currentSlipJob.jobNo.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`;
 
   toast('Generating high-resolution Job Order PDF...');
 
@@ -5561,10 +6569,10 @@ $('btnExecuteReset').addEventListener('click', async () => {
     }
   }
 
-  // 2. Reset Supabase Cloud DB & Server
+  // 2. Reset Supabase Cloud DB & Server (preserving Document Control system record)
   if (supabaseClient) {
     try {
-      await supabaseClient.from('job_orders').delete().neq('id', '___none___');
+      await supabaseClient.from('job_orders').delete().neq('id', DOC_CONTROL_RECORD_ID);
     } catch (e) {
       console.warn('[MHC] Supabase reset error:', e);
     }
@@ -5692,8 +6700,114 @@ if ($('btnDismissNewAlert')) {
   });
 }
 
+// =========================================================================
+// DOCUMENT CONTROL EVENT HANDLERS (DCC / QMS)
+// =========================================================================
+['dccInputDocCode', 'dccInputRevNo', 'dccInputRevDate', 'dccInputEffDate'].forEach(id => {
+  const el = $(id);
+  if (el) {
+    el.addEventListener('input', updateDccLivePreview);
+    el.addEventListener('change', updateDccLivePreview);
+  }
+});
+
+if ($('btnDccResetForm')) {
+  $('btnDccResetForm').addEventListener('click', () => {
+    populateDccFormDefaults();
+    toast('Na-reset ang revision form sa suggested values.');
+  });
+}
+
+if ($('btnDccPreviewSample')) {
+  $('btnDccPreviewSample').addEventListener('click', () => {
+    openSampleSlipPreview();
+  });
+}
+
+if ($('btnDccExportCsv')) {
+  $('btnDccExportCsv').addEventListener('click', () => {
+    const history = Array.isArray(docControlState.history) ? docControlState.history : [];
+    const headers = ['Status', 'Document Code', 'Revision No.', 'Revision Date', 'Effectivity Date', 'Reason for Revision', 'Revised By', 'Date Recorded'];
+    const rows = history.map((item, idx) => [
+      idx === 0 ? 'ACTIVE / LATEST' : 'Superseded',
+      item.documentCode || '',
+      item.revisionNo || '',
+      formatDocControlShortDate(item.revisionDate),
+      formatDocControlShortDate(item.effectivityDate),
+      item.reason || '',
+      item.revisedBy || '',
+      item.recordedAt || ''
+    ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+    const csv = [headers.join(','), ...rows].join('\r\n');
+    downloadFile(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'MHC_Document_Control_Revision_History.csv');
+    toast('📊 Document Control Revision History CSV downloaded.');
+  });
+}
+
+if ($('dccRevisionForm')) {
+  $('dccRevisionForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!currentSessionUser || currentSessionUser.role !== 'doc_control') {
+      toast('⚠️ Document Control account lamang ang pwedeng mag-update ng Document Control.');
+      return;
+    }
+
+    const docCode = $('dccInputDocCode').value.trim();
+    const revNo = $('dccInputRevNo').value.trim();
+    const revDate = $('dccInputRevDate').value.trim();
+    const effDate = $('dccInputEffDate').value.trim();
+    const reason = $('dccInputReason').value.trim();
+    const revisedBy = $('dccInputRevisedBy').value.trim() || currentSessionUser.name;
+
+    if (!docCode || !revNo || !revDate || !effDate || !reason) {
+      toast('⚠️ Pakipunan ang lahat ng required Document Control fields kasama ang Reason for Revision.');
+      return;
+    }
+
+    const cur = docControlState.current || DEFAULT_DOC_CONTROL.current;
+    const confirmMsg =
+      `KUMPIRMAHIN ANG BAGONG DOCUMENT REVISION:\n\n` +
+      `• Document Code: ${cur.documentCode} → ${docCode}\n` +
+      `• Revision No.: ${cur.revisionNo} → ${revNo}\n` +
+      `• Revision Date: ${formatDocControlShortDate(cur.revisionDate)} → ${formatDocControlShortDate(revDate)}\n` +
+      `• Effectivity Date: ${formatDocControlShortDate(cur.effectivityDate)} → ${formatDocControlShortDate(effDate)}\n` +
+      `• Reason for Revision: ${reason}\n` +
+      `• Revised By: ${revisedBy}\n\n` +
+      `Ang pinakabagong revision na ito ay agad na magre-reflect sa lahat ng generated Job Order Reports. Ituloy?`;
+
+    if (!confirm(confirmMsg)) return;
+
+    const nowIso = new Date().toISOString();
+    const nowDisplay = dateTimeNow();
+    const newEntry = {
+      id: 'rev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      documentCode: docCode,
+      effectivityDate: effDate,
+      revisionDate: revDate,
+      revisionNo: revNo,
+      reason: reason,
+      revisedBy: revisedBy,
+      recordedAt: nowDisplay,
+      updatedAt: nowIso
+    };
+
+    const existingHistory = Array.isArray(docControlState.history) ? docControlState.history : [];
+    docControlState = {
+      current: { ...newEntry },
+      history: [newEntry, ...existingHistory],
+      updatedAt: nowIso
+    };
+
+    applyDocControlToUI();
+    populateDccFormDefaults();
+    await syncDocControlToCloud(true);
+  });
+}
+
 // Startup Initialization
 loadSessionAuth();
+loadDocControlLocal();
+applyDocControlToUI();
 checkInitialPortal();
 loadLocalStorage();
 updateDesktopNotifUI();

@@ -11,9 +11,38 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
+// Default initial Document Control state (MNF042 Rev. 05)
+const defaultDocControl = () => ({
+  current: {
+    documentCode: 'MNF042',
+    effectivityDate: '2026-01-26',
+    revisionDate: '2026-01-22',
+    revisionNo: '05',
+    reason: 'Initial baseline controlled document (Job Order Report MNF042)',
+    revisedBy: 'Document Control',
+    recordedAt: '01/22/2026, 08:00 AM',
+    updatedAt: '2026-01-22T08:00:00.000Z'
+  },
+  history: [
+    {
+      id: 'rev-init-05',
+      documentCode: 'MNF042',
+      effectivityDate: '2026-01-26',
+      revisionDate: '2026-01-22',
+      revisionNo: '05',
+      reason: 'Initial baseline controlled document (Job Order Report MNF042)',
+      revisedBy: 'Document Control',
+      recordedAt: '01/22/2026, 08:00 AM',
+      updatedAt: '2026-01-22T08:00:00.000Z'
+    }
+  ],
+  updatedAt: '2026-01-22T08:00:00.000Z'
+});
+
 // Default initial state
-const freshState = () => ({
+const freshState = (existingDocControl = null) => ({
   jobs: [],
+  documentControl: existingDocControl || defaultDocControl(),
   lastUpdated: new Date().toISOString()
 });
 
@@ -24,6 +53,7 @@ function loadData() {
       const parsed = JSON.parse(content);
       return {
         jobs: Array.isArray(parsed.jobs) ? parsed.jobs : (Array.isArray(parsed) ? parsed : []),
+        documentControl: parsed.documentControl || defaultDocControl(),
         lastUpdated: parsed.lastUpdated || new Date().toISOString()
       };
     }
@@ -149,9 +179,60 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify(data));
   }
 
-  // POST or DELETE /api/reset -> Reset all data to empty state
+  // GET /api/document-control -> Retrieve active document control & revision history
+  if (pathname === '/api/document-control' && req.method === 'GET') {
+    const data = loadData();
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    return res.end(JSON.stringify({ documentControl: data.documentControl }));
+  }
+
+  // POST /api/document-control -> Update active document control & revision history
+  if (pathname === '/api/document-control' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 5 * 1024 * 1024) {
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Payload too large' }));
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body);
+        const docCtrl = payload.documentControl || payload;
+        if (!docCtrl || !docCtrl.current || !docCtrl.current.documentCode) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Invalid documentControl payload' }));
+        }
+        const currentState = loadData();
+        const newState = {
+          jobs: currentState.jobs,
+          documentControl: docCtrl,
+          lastUpdated: new Date().toISOString()
+        };
+        const success = saveData(newState);
+        if (success) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: true, documentControl: docCtrl, lastUpdated: newState.lastUpdated }));
+        }
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Failed to save document control' }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Malformed JSON payload' }));
+      }
+    });
+    return;
+  }
+
+  // POST or DELETE /api/reset -> Reset all job order data (preserving Document Control)
   if ((pathname === '/api/reset' || pathname === '/api/jobs/reset') && (req.method === 'POST' || req.method === 'DELETE')) {
-    const fresh = freshState();
+    const currentState = loadData();
+    const fresh = freshState(currentState.documentControl);
     const success = saveData(fresh);
     if (success) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -159,6 +240,7 @@ const server = http.createServer((req, res) => {
         success: true,
         message: 'All job order records have been reset successfully.',
         jobs: [],
+        documentControl: fresh.documentControl,
         lastUpdated: fresh.lastUpdated
       }));
     } else {
@@ -174,6 +256,7 @@ const server = http.createServer((req, res) => {
     const filteredJobs = currentState.jobs.filter(j => j.id !== targetId && j.jobNo !== targetId);
     const newState = {
       jobs: filteredJobs,
+      documentControl: currentState.documentControl,
       lastUpdated: new Date().toISOString()
     };
     const success = saveData(newState);
@@ -220,6 +303,7 @@ const server = http.createServer((req, res) => {
         const finalJobs = shouldReplace ? incomingJobs : mergeJobs(currentState.jobs, incomingJobs);
         const newState = {
           jobs: finalJobs,
+          documentControl: payload.documentControl || currentState.documentControl,
           lastUpdated: new Date().toISOString()
         };
 

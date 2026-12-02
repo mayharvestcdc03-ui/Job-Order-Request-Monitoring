@@ -1,7 +1,7 @@
 # MHC Engineering Job Order Request & Monitoring System
 
 > **May Harvest Corporation — Engineering & Maintenance Department**  
-> Official Document Reference: **MHC-ENG-JO-01 (Rev. 02)**
+> Official Document Reference: **MNF042 (Rev. 05 — Managed via Document Control Account)**
 
 A fullstack plant job order management and real-time monitoring web application featuring automatic tracking numbering, cross-department dashboards, cloud synchronization, and official PDF Job Order slip generation.
 
@@ -25,7 +25,14 @@ A fullstack plant job order management and real-time monitoring web application 
 | `dept.user1` | `dept.user2026!` | Department Coordinator (Monitor 1) |
 | `dept.user2` | `dept.lead2026!` | Department Supervisor (Monitor 2) |
 
-### 4. Department Security PINs (4-digit Unique PIN per Department)
+### 4. Document Control Account (QMS / DCC)
+| Username | Password | Role / Designation |
+| :--- | :--- | :--- |
+| `doc.control` | `doc.control2026!` | Document Control Officer (DCC) |
+
+> Ang Document Control account lamang ang makakapag-view at makakapag-publish ng bagong **Document Code, Effectivity Date, Revision Date, Revision No., at Reason for Revision**. Ang pinakabagong revision ay awtomatikong magre-reflect sa lahat ng generated Job Order Reports (PDF / Print) at maitatala sa Revision History log.
+
+### 5. Department Security PINs (4-digit Unique PIN per Department)
 Bago makita ang mga job order status at records ng bawat departamento, kailangan munang ilagay ang unique 4-digit security PIN:
 
 | Department / Area | Unique Security PIN |
