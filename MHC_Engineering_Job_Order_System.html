@@ -4410,8 +4410,8 @@ async function syncDocControlToCloud(showToast = false) {
   return cloudSaved;
 }
 
-const SUPABASE_URL = 'https://svquyjpguhrmhzbgynsw.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_J6udCVSr_aA2_LYp5QcSGQ_hMFu_wMA';
+const SUPABASE_URL = 'https://urssxgknbdorugzxreog.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_wjtfW1Aa1YJIMRDLmMGPcA_vfi6yrv3';
 let supabaseClient = null;
 try {
   if (window.supabase && window.supabase.createClient) {
@@ -6816,10 +6816,13 @@ $('btnExecuteReset').addEventListener('click', async () => {
   toast('✓ Tagumpay! Na-reset na ang lahat ng Job Order records sa 0.');
 });
 
-// Periodic Cloud Background Sync (every 8 seconds for fast Engineering notifications)
+// Periodic Cloud Fallback Sync (60s visible-tab safety net; instant updates arrive via Supabase Realtime)
 setInterval(() => {
-  fetchCloudData(true);
-}, 8000);
+  if (!document.hidden) fetchCloudData(true);
+}, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) fetchCloudData(true);
+});
 
 // Setup Supabase Realtime Listener (instant sync across all devices)
 if (supabaseClient) {
