@@ -2201,6 +2201,210 @@ footer {
   gap: 6px;
 }
 
+/* ==================== LIVE TV MONITOR (PRIORITY & AREA) ==================== */
+.btn-tv-head {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  transition: transform .15s ease, filter .15s ease;
+}
+.btn-tv-head:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+#liveTvOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: radial-gradient(circle at top right, #10233a 0%, #070d17 55%, #050911 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+#liveTvOverlay[hidden] { display: none !important; }
+.tv-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 3px solid #10b981;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+}
+.tv-brand { display: flex; align-items: center; gap: 14px; }
+.tv-brand img { height: 48px; width: auto; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
+.tv-title { font-size: clamp(18px, 1.8vw, 26px); font-weight: 900; letter-spacing: 0.03em; color: #fff; line-height: 1.1; }
+.tv-sub { font-size: 12.5px; color: #94a3b8; font-weight: 600; margin-top: 3px; }
+.tv-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tv-clock-box { text-align: right; }
+.tv-clock-time { font-size: clamp(20px, 1.8vw, 28px); font-weight: 900; color: #34d399; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.tv-clock-date { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+.tv-sync-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45);
+}
+.tv-sync-pill.offline { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+.tv-btn {
+  background: rgba(30, 41, 59, 0.9); color: #e2e8f0; border: 1px solid #334155;
+  padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.tv-btn:hover { background: #334155; color: #fff; }
+.tv-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+.tv-btn.danger { background: rgba(185, 28, 28, 0.25); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+.tv-btn.danger:hover { background: #dc2626; color: #fff; }
+
+.tv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 22px;
+  background: rgba(15, 23, 42, 0.65);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+.tv-kpis { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tv-kpi {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 10px; background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22); font-size: 13px; font-weight: 700;
+}
+.tv-kpi strong { font-size: 18px; font-weight: 900; }
+.tv-kpi.k-p1 { border-color: rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.45); color: #fecaca; }
+.tv-kpi.k-p2 { border-color: rgba(251, 191, 36, 0.55); background: rgba(120, 53, 15, 0.45); color: #fde68a; }
+.tv-kpi.k-p3 { border-color: rgba(96, 165, 250, 0.55); background: rgba(30, 58, 138, 0.45); color: #bfdbfe; }
+.tv-kpi.k-ov { border-color: rgba(239, 68, 68, 0.8); background: rgba(185, 28, 28, 0.65); color: #fff; }
+
+.tv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tv-seg { display: inline-flex; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
+.tv-seg button {
+  background: #0f172a; color: #cbd5e1; border: 0; padding: 7px 14px;
+  font-size: 12.5px; font-weight: 800; cursor: pointer;
+}
+.tv-seg button.active { background: #10b981; color: #052e16; }
+.tv-select {
+  background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+  border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; min-width: 150px;
+}
+
+.tv-board {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 22px 24px;
+}
+.tv-prio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1180px) { .tv-prio-grid { grid-template-columns: 1fr; } }
+
+.tv-area-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 600px) { .tv-area-grid { grid-template-columns: 1fr; } }
+
+.tv-lane {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tv-lane.lane-p1 { border-color: rgba(239, 68, 68, 0.65); }
+.tv-lane.lane-p2 { border-color: rgba(245, 158, 11, 0.65); }
+.tv-lane.lane-p3 { border-color: rgba(59, 130, 246, 0.65); }
+.tv-lane-head {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.lane-p1 .tv-lane-head { background: linear-gradient(90deg, #991b1b, #7f1d1d); color: #fff; }
+.lane-p2 .tv-lane-head { background: linear-gradient(90deg, #b45309, #78350f); color: #fff; }
+.lane-p3 .tv-lane-head { background: linear-gradient(90deg, #1d4ed8, #1e3a8a); color: #fff; }
+.lane-area .tv-lane-head { background: linear-gradient(90deg, #0f766e, #115e59); color: #fff; }
+.lane-p4 .tv-lane-head { background: linear-gradient(90deg, #334155, #1e293b); color: #e2e8f0; }
+.tv-lane-count {
+  background: rgba(0,0,0,0.35);
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+}
+.tv-lane-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tv-card {
+  background: #111c2e;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-left: 5px solid #64748b;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+}
+.tv-card.c-p1 { border-left-color: #ef4444; background: linear-gradient(135deg, rgba(127,29,29,0.28), #111c2e 45%); }
+.tv-card.c-p2 { border-left-color: #f59e0b; background: linear-gradient(135deg, rgba(120,53,15,0.24), #111c2e 45%); }
+.tv-card.c-p3 { border-left-color: #3b82f6; background: linear-gradient(135deg, rgba(30,58,138,0.24), #111c2e 45%); }
+.tv-card.is-overdue { box-shadow: 0 0 0 1.5px rgba(239, 68, 68, 0.75), 0 4px 14px rgba(239, 68, 68, 0.25); }
+.tv-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.tv-jobno { font-size: 15px; font-weight: 900; color: #fff; letter-spacing: 0.02em; }
+.tv-area-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4);
+  padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 800;
+}
+.tv-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tv-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+}
+.tv-pill.st-Pending { background: #fef3c7; color: #92400e; }
+.tv-pill.st-Ongoing { background: #dbeafe; color: #1e40af; }
+.tv-pill.st-Done { background: #dcfce7; color: #166534; }
+.tv-pill.st-ov { background: #ef4444; color: #fff; animation: tvPulse 1.6s infinite; }
+.tv-pill.pr-1 { background: #dc2626; color: #fff; }
+.tv-pill.pr-2 { background: #d97706; color: #fff; }
+.tv-pill.pr-3 { background: #2563eb; color: #fff; }
+@keyframes tvPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+.tv-equip { font-size: 13px; font-weight: 700; color: #7dd3fc; }
+.tv-details { font-size: 13.5px; line-height: 1.4; color: #e2e8f0; word-break: break-word; }
+.tv-meta {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+  font-size: 11.5px; color: #94a3b8; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 6px;
+}
+.tv-empty {
+  text-align: center; padding: 28px 14px; color: #64748b; font-size: 13.5px; font-weight: 600;
+}
 </style>
 </head>
 <body>
@@ -2336,7 +2540,8 @@ footer {
 
     <div class="portal-footer">
       <div>🕒 May Harvest Corporation • Quality & Engineering System</div>
-      <div style="display:flex; align-items:center; gap:14px;">
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <button type="button" id="btnPortalLiveTv" class="btn-tv-head" title="Buksan ang Live TV Monitor (Priority & Area)">📺 Live TV Monitor</button>
         <button type="button" id="btnPortalReset" style="background:none; border:none; color:#f87171; font-size:11.5px; text-decoration:underline; cursor:pointer; font-weight:600;" title="I-reset o linisin ang records ng system">🗑️ Reset System Data</button>
         <div>Cloud Sync: <span style="color:#34d399; font-weight:700;">● Active Server</span></div>
       </div>
@@ -2344,6 +2549,53 @@ footer {
   </div>
 </div>
 
+
+<div id="liveTvOverlay" class="no-print" hidden>
+  <div class="tv-header">
+    <div class="tv-brand">
+      <img src="assets/mhc-logo.png" alt="MHC Logo" onerror="this.style.display='none'">
+      <div>
+        <div class="tv-title">LIVE JOB ORDER TV MONITOR</div>
+        <div class="tv-sub">May Harvest Corporation • Engineering &amp; Maintenance (Priority &amp; Area Board)</div>
+      </div>
+    </div>
+    <div class="tv-right">
+      <div class="tv-sync-pill" id="tvSyncBadge">● LIVE SYNC</div>
+      <div class="tv-clock-box">
+        <div class="tv-clock-time" id="tvClockTime">--:--:--</div>
+        <div class="tv-clock-date" id="tvClockDate">---</div>
+      </div>
+      <button type="button" class="tv-btn" id="btnTvFullscreen" title="Toggle Fullscreen">⛶ Fullscreen</button>
+      <button type="button" class="tv-btn danger" id="btnTvExit" title="Exit Live TV Mode">✕ Exit TV</button>
+    </div>
+  </div>
+  <div class="tv-toolbar">
+    <div class="tv-kpis">
+      <div class="tv-kpi">Active: <strong id="tvKpiActive">0</strong></div>
+      <div class="tv-kpi k-p1">🔴 P1 (24 Hrs): <strong id="tvKpiP1">0</strong></div>
+      <div class="tv-kpi k-p2">🟠 P2 (5 Days): <strong id="tvKpiP2">0</strong></div>
+      <div class="tv-kpi k-p3">🔵 P3 (1 Month): <strong id="tvKpiP3">0</strong></div>
+      <div class="tv-kpi k-ov" id="tvKpiOvWrap" style="display:none;">⚠️ Overdue: <strong id="tvKpiOv">0</strong></div>
+    </div>
+    <div class="tv-controls">
+      <div class="tv-seg" role="group" aria-label="TV Grouping Mode">
+        <button type="button" id="btnTvModePrio" class="active">By Priority</button>
+        <button type="button" id="btnTvModeArea">By Area</button>
+      </div>
+      <select id="tvAreaFilter" class="tv-select" aria-label="Filter by Area">
+        <option value="all">📍 All Areas</option>
+      </select>
+      <select id="tvStatusFilter" class="tv-select" aria-label="Filter by Status">
+        <option value="active">Active (Pending &amp; Ongoing)</option>
+        <option value="Pending">Pending Only</option>
+        <option value="Ongoing">Ongoing Only</option>
+        <option value="all">All (incl. Done)</option>
+      </select>
+      <button type="button" class="tv-btn" id="btnTvAutoCycle" title="Auto-switch between Priority & Area every 20s">🔄 Auto-Cycle: OFF</button>
+    </div>
+  </div>
+  <div class="tv-board" id="tvBoard"></div>
+</div>
 
 <header>
   <div class="header-container">
@@ -2360,6 +2612,9 @@ footer {
         <span class="pulse-dot"></span>
         <span id="syncStatusText">Cloud Live</span>
       </div>
+      <button class="btn-tv-head" id="btnOpenLiveTv" title="Buksan ang Live TV Monitor based on Priority & Area">
+        📺 Live TV
+      </button>
       <button class="btn-sync-head" id="btnManualSync" title="Sync now with cloud server">
         <i>🔄</i> Sync Now
       </button>
@@ -6052,6 +6307,9 @@ function render() {
   }
 
   renderCharts();
+  if (typeof renderLiveTv === 'function' && $('liveTvOverlay') && !$('liveTvOverlay').hidden) {
+    renderLiveTv();
+  }
 }
 
 ['filterDept', 'filterStatus', 'filterPriority', 'searchText'].forEach(id => {
@@ -7031,6 +7289,225 @@ if ($('dccRevisionForm')) {
   });
 }
 
+// =========================================================================
+// LIVE TV MONITOR (PRIORITY & AREA DISPATCH BOARD)
+// =========================================================================
+let tvMode = 'priority'; // 'priority' | 'area'
+let tvAutoCycle = false;
+let tvAutoCycleTimer = null;
+let tvClockTimer = null;
+
+function updateTvClock() {
+  const now = new Date();
+  if ($('tvClockTime')) {
+    $('tvClockTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  }
+  if ($('tvClockDate')) {
+    $('tvClockDate').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' });
+  }
+}
+
+function tvJobCardHtml(j, showPrioBadge) {
+  const rank = getPriorityRank(j.priority);
+  const ov = isJobOverdue(j);
+  const stClass = j.status === 'Ongoing' ? 'st-Ongoing' : (j.status === 'Done' || j.status === 'Done with concern') ? 'st-Done' : 'st-Pending';
+  const prioLbl = rank === 1 ? '🔴 P1 (24 Hrs)' : rank === 2 ? '🟠 P2 (5 Days)' : rank === 3 ? '🔵 P3 (1 Mo)' : '⏳ Unassigned';
+  const areaTxt = (j.area || j.department || 'Unspecified Area').trim();
+  const detailsTxt = String(j.details || '').length > 180 ? String(j.details || '').slice(0, 177) + '...' : String(j.details || '');
+  return `<div class="tv-card c-p${rank}${ov ? ' is-overdue' : ''}">
+    <div class="tv-card-top">
+      <span class="tv-jobno">${esc(j.jobNo || '--')}</span>
+      <span class="tv-area-tag">📍 ${esc(areaTxt)}</span>
+    </div>
+    <div class="tv-badges">
+      <span class="tv-pill ${stClass}">${esc(j.status || 'Pending')}</span>
+      ${showPrioBadge && rank < 4 ? `<span class="tv-pill pr-${rank}">${prioLbl}</span>` : ''}
+      ${ov ? '<span class="tv-pill st-ov">⚠️ OVERDUE</span>' : ''}
+      ${j.department ? `<span class="tv-pill" style="background:rgba(148,163,184,0.2);color:#cbd5e1;">🏢 ${esc(j.department)}</span>` : ''}
+    </div>
+    ${j.equipment ? `<div class="tv-equip">⚙️ ${esc(j.equipment)}</div>` : ''}
+    <div class="tv-details">${esc(detailsTxt)}</div>
+    <div class="tv-meta">
+      <span>👤 ${esc(j.requester || '--')} • 🕒 ${esc(j.requestedAt || '--')}</span>
+      <span>${j.receivedBy ? '🛠️ ' + esc(j.receivedBy) : 'Awaiting Eng.'}</span>
+    </div>
+  </div>`;
+}
+
+function renderLiveTv() {
+  const board = $('tvBoard');
+  if (!board) return;
+
+  // Sync badge status
+  const sb = $('tvSyncBadge');
+  if (sb) {
+    sb.classList.toggle('offline', !isCloudConnected);
+    sb.textContent = isCloudConnected ? '● LIVE CLOUD SYNC' : '● LOCAL BACKUP';
+  }
+
+  const nonDeleted = (Array.isArray(jobs) ? jobs : []).filter(j => j && j.status !== 'Cancelled' && !j.deletedBy);
+
+  // Populate Area Filter dynamically
+  const areaSel = $('tvAreaFilter');
+  const prevArea = areaSel ? areaSel.value : 'all';
+  const areaList = Array.from(new Set(nonDeleted.map(j => String(j.area || j.department || 'Unspecified Area').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  if (areaSel) {
+    areaSel.innerHTML = '<option value="all">📍 All Areas (' + areaList.length + ')</option>' +
+      areaList.map(a => `<option value="${esc(a)}">📍 ${esc(a)}</option>`).join('');
+    areaSel.value = (prevArea !== 'all' && areaList.includes(prevArea)) ? prevArea : 'all';
+  }
+
+  const selArea = areaSel ? areaSel.value : 'all';
+  const selStatus = $('tvStatusFilter') ? $('tvStatusFilter').value : 'active';
+
+  const list = nonDeleted.filter(j => {
+    const areaVal = String(j.area || j.department || 'Unspecified Area').trim();
+    const areaOk = selArea === 'all' || areaVal === selArea;
+    let stOk = true;
+    if (selStatus === 'active') stOk = j.status === 'Pending' || j.status === 'Ongoing';
+    else if (selStatus !== 'all') stOk = j.status === selStatus;
+    return areaOk && stOk;
+  });
+
+  // Sort: Overdue first -> Priority rank (1->2->3->4) -> Pending before Ongoing -> newest first
+  const sortJobs = (a, b) => {
+    const ovDiff = (isJobOverdue(b) ? 1 : 0) - (isJobOverdue(a) ? 1 : 0);
+    if (ovDiff !== 0) return ovDiff;
+    const prDiff = getPriorityRank(a.priority) - getPriorityRank(b.priority);
+    if (prDiff !== 0) return prDiff;
+    return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+  };
+
+  // KPIs
+  const activeCount = list.length;
+  const p1 = list.filter(j => getPriorityRank(j.priority) === 1).sort(sortJobs);
+  const p2 = list.filter(j => getPriorityRank(j.priority) === 2).sort(sortJobs);
+  const p3 = list.filter(j => getPriorityRank(j.priority) === 3).sort(sortJobs);
+  const p4 = list.filter(j => getPriorityRank(j.priority) === 4).sort(sortJobs);
+  const ovCount = list.filter(j => isJobOverdue(j)).length;
+
+  if ($('tvKpiActive')) $('tvKpiActive').textContent = activeCount;
+  if ($('tvKpiP1')) $('tvKpiP1').textContent = p1.length;
+  if ($('tvKpiP2')) $('tvKpiP2').textContent = p2.length;
+  if ($('tvKpiP3')) $('tvKpiP3').textContent = p3.length;
+  if ($('tvKpiOv')) $('tvKpiOv').textContent = ovCount;
+  if ($('tvKpiOvWrap')) $('tvKpiOvWrap').style.display = ovCount > 0 ? 'inline-flex' : 'none';
+
+  if ($('btnTvModePrio')) $('btnTvModePrio').classList.toggle('active', tvMode === 'priority');
+  if ($('btnTvModeArea')) $('btnTvModeArea').classList.toggle('active', tvMode === 'area');
+
+  if (tvMode === 'priority') {
+    const lanes = [
+      { cls: 'lane-p1', title: '🔴 PRIORITY #1 — CRITICAL (Within 24 Hrs)', items: p1 },
+      { cls: 'lane-p2', title: '🟠 PRIORITY #2 — HIGH (Within 5 Days)', items: p2 },
+      { cls: 'lane-p3', title: '🔵 PRIORITY #3 — NORMAL (Within 1 Month)', items: p3 }
+    ];
+    if (p4.length) {
+      lanes.push({ cls: 'lane-p4', title: '⏳ UNASSIGNED PRIORITY', items: p4 });
+    }
+    board.innerHTML = `<div class="tv-prio-grid">${lanes.map(l => `
+      <div class="tv-lane ${l.cls}">
+        <div class="tv-lane-head"><span>${l.title}</span><span class="tv-lane-count">${l.items.length}</span></div>
+        <div class="tv-lane-body">
+          ${l.items.length ? l.items.map(j => tvJobCardHtml(j, false)).join('') : '<div class="tv-empty">No job orders in this priority.</div>'}
+        </div>
+      </div>`).join('')}</div>`;
+  } else {
+    const areaMap = new Map();
+    list.forEach(j => {
+      const a = String(j.area || j.department || 'Unspecified Area').trim();
+      if (!areaMap.has(a)) areaMap.set(a, []);
+      areaMap.get(a).push(j);
+    });
+    const groups = Array.from(areaMap.entries()).map(([areaName, items]) => {
+      items.sort(sortJobs);
+      const topPrio = items.reduce((min, j) => Math.min(min, getPriorityRank(j.priority)), 4);
+      const hasOv = items.some(j => isJobOverdue(j));
+      return { areaName, items, topPrio, hasOv };
+    }).sort((a, b) => {
+      if (a.hasOv !== b.hasOv) return b.hasOv ? 1 : -1;
+      if (a.topPrio !== b.topPrio) return a.topPrio - b.topPrio;
+      return b.items.length - a.items.length || a.areaName.localeCompare(b.areaName);
+    });
+
+    if (!groups.length) {
+      board.innerHTML = '<div class="tv-empty" style="padding:60px 20px;font-size:18px;">🎉 No active job orders matching the current filter.</div>';
+    } else {
+      board.innerHTML = `<div class="tv-area-grid">${groups.map(g => `
+        <div class="tv-lane lane-area ${g.topPrio === 1 ? 'lane-p1' : g.topPrio === 2 ? 'lane-p2' : ''}">
+          <div class="tv-lane-head"><span>📍 ${esc(g.areaName)}</span><span class="tv-lane-count">${g.items.length}</span></div>
+          <div class="tv-lane-body">
+            ${g.items.map(j => tvJobCardHtml(j, true)).join('')}
+          </div>
+        </div>`).join('')}</div>`;
+    }
+  }
+}
+
+function openLiveTv(initialMode) {
+  const ov = $('liveTvOverlay');
+  if (!ov) return;
+  if (initialMode === 'area' || initialMode === 'priority') tvMode = initialMode;
+  ov.hidden = false;
+  document.body.style.overflow = 'hidden';
+  updateTvClock();
+  clearInterval(tvClockTimer);
+  tvClockTimer = setInterval(updateTvClock, 1000);
+  renderLiveTv();
+  fetchCloudData(true);
+}
+
+function closeLiveTv() {
+  const ov = $('liveTvOverlay');
+  if (!ov) return;
+  ov.hidden = true;
+  document.body.style.overflow = '';
+  clearInterval(tvClockTimer);
+  if (tvAutoCycleTimer) { clearInterval(tvAutoCycleTimer); tvAutoCycleTimer = null; }
+  tvAutoCycle = false;
+  if ($('btnTvAutoCycle')) {
+    $('btnTvAutoCycle').textContent = '🔄 Auto-Cycle: OFF';
+    $('btnTvAutoCycle').classList.remove('active');
+  }
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+if ($('btnOpenLiveTv')) $('btnOpenLiveTv').addEventListener('click', () => openLiveTv());
+if ($('btnPortalLiveTv')) $('btnPortalLiveTv').addEventListener('click', () => openLiveTv());
+if ($('btnTvExit')) $('btnTvExit').addEventListener('click', closeLiveTv);
+if ($('btnTvModePrio')) $('btnTvModePrio').addEventListener('click', () => { tvMode = 'priority'; renderLiveTv(); });
+if ($('btnTvModeArea')) $('btnTvModeArea').addEventListener('click', () => { tvMode = 'area'; renderLiveTv(); });
+if ($('tvAreaFilter')) $('tvAreaFilter').addEventListener('change', renderLiveTv);
+if ($('tvStatusFilter')) $('tvStatusFilter').addEventListener('change', renderLiveTv);
+if ($('btnTvFullscreen')) {
+  $('btnTvFullscreen').addEventListener('click', () => {
+    const ov = $('liveTvOverlay');
+    if (!document.fullscreenElement) {
+      (ov.requestFullscreen || document.documentElement.requestFullscreen).call(ov).catch(() => {});
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+}
+if ($('btnTvAutoCycle')) {
+  $('btnTvAutoCycle').addEventListener('click', () => {
+    tvAutoCycle = !tvAutoCycle;
+    $('btnTvAutoCycle').classList.toggle('active', tvAutoCycle);
+    $('btnTvAutoCycle').textContent = tvAutoCycle ? '🔄 Auto-Cycle: ON (20s)' : '🔄 Auto-Cycle: OFF';
+    if (tvAutoCycleTimer) { clearInterval(tvAutoCycleTimer); tvAutoCycleTimer = null; }
+    if (tvAutoCycle) {
+      tvAutoCycleTimer = setInterval(() => {
+        if ($('liveTvOverlay') && !$('liveTvOverlay').hidden) {
+          tvMode = tvMode === 'priority' ? 'area' : 'priority';
+          renderLiveTv();
+        }
+      }, 20000);
+    }
+  });
+}
+
 // Startup Initialization
 loadSessionAuth();
 loadDocControlLocal();
@@ -7041,6 +7518,16 @@ updateDesktopNotifUI();
 updateAlarmToggleUI();
 render();
 fetchCloudData(false);
+
+// Direct Live TV URL support (?tv=1 or ?tv=area)
+try {
+  const usp = new URLSearchParams(window.location.search);
+  const tvParam = usp.get('tv');
+  if (tvParam && tvParam !== '0' && tvParam !== 'false') {
+    const initMode = tvParam === 'area' || usp.get('view') === 'area' ? 'area' : 'priority';
+    openLiveTv(initMode);
+  }
+} catch (_) {}
 
 // Initialize Engineering Sub-Sheet (Defaults to Maintenance & Repair Sheet)
 const savedEngSubSheet = localStorage.getItem('mhc_eng_active_sheet') || 'repair';
