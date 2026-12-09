@@ -2402,6 +2402,20 @@ footer {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
   font-size: 11.5px; color: #94a3b8; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 6px;
 }
+.tv-crew-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.tv-crew-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tv-crew-lbl { font-size: 10.5px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.03em; }
+.tv-crew-val { font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-crew-val.muted { color: #64748b; font-weight: 600; font-style: italic; }
 .tv-empty {
   text-align: center; padding: 28px 14px; color: #64748b; font-size: 13.5px; font-weight: 600;
 }
@@ -7314,6 +7328,9 @@ function tvJobCardHtml(j, showPrioBadge) {
   const prioLbl = rank === 1 ? '🔴 P1 (24 Hrs)' : rank === 2 ? '🟠 P2 (5 Days)' : rank === 3 ? '🔵 P3 (1 Mo)' : '⏳ Unassigned';
   const areaTxt = (j.area || j.department || 'Unspecified Area').trim();
   const detailsTxt = String(j.details || '').length > 180 ? String(j.details || '').slice(0, 177) + '...' : String(j.details || '');
+  const rep = j.repair && typeof j.repair === 'object' ? j.repair : {};
+  const receivedByTxt = String(j.receivedBy || '').trim();
+  const repairedByTxt = String(rep.crewPerformed || j.assignedCrew || '').trim();
   return `<div class="tv-card c-p${rank}${ov ? ' is-overdue' : ''}">
     <div class="tv-card-top">
       <span class="tv-jobno">${esc(j.jobNo || '--')}</span>
@@ -7327,9 +7344,19 @@ function tvJobCardHtml(j, showPrioBadge) {
     </div>
     ${j.equipment ? `<div class="tv-equip">⚙️ ${esc(j.equipment)}</div>` : ''}
     <div class="tv-details">${esc(detailsTxt)}</div>
+    <div class="tv-crew-row">
+      <div class="tv-crew-item">
+        <span class="tv-crew-lbl">📥 Received by</span>
+        <span class="tv-crew-val${receivedByTxt ? '' : ' muted'}">${receivedByTxt ? esc(receivedByTxt) : 'Not yet received'}</span>
+      </div>
+      <div class="tv-crew-item">
+        <span class="tv-crew-lbl">🛠️ Repaired by</span>
+        <span class="tv-crew-val${repairedByTxt ? '' : ' muted'}">${repairedByTxt ? esc(repairedByTxt) : 'Not yet assigned'}</span>
+      </div>
+    </div>
     <div class="tv-meta">
-      <span>👤 ${esc(j.requester || '--')} • 🕒 ${esc(j.requestedAt || '--')}</span>
-      <span>${j.receivedBy ? '🛠️ ' + esc(j.receivedBy) : 'Awaiting Eng.'}</span>
+      <span>👤 ${esc(j.requester || '--')}</span>
+      <span>🕒 ${esc(j.requestedAt || '--')}</span>
     </div>
   </div>`;
 }
