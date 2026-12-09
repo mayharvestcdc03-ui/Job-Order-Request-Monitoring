@@ -46,7 +46,8 @@ header {
   box-shadow: 0 4px 20px rgba(0,0,0,0.15);
 }
 .header-container {
-  max-width: 1440px;
+  max-width: none;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -180,11 +181,22 @@ header {
 }
 @keyframes spin { 100% { transform: rotate(360deg); } }
 
-/* Main Container */
+/* Main Container — Widescreen Desktop Layout */
 main {
-  max-width: 1440px;
-  margin: 24px auto;
-  padding: 0 20px 60px;
+  max-width: none;
+  width: 100%;
+  margin: 18px auto;
+  padding: 0 clamp(12px, 1.5vw, 24px) 60px;
+}
+#request.panel {
+  max-width: 1260px;
+  margin-left: auto;
+  margin-right: auto;
+}
+#engineering.panel,
+#departmentDashboard.panel {
+  max-width: none;
+  width: 100%;
 }
 
 /* Tabs */
@@ -644,11 +656,11 @@ button.sm {
 table {
   border-collapse: collapse;
   width: 100%;
-  min-width: 1250px;
-  font-size: 13px;
+  min-width: 1120px;
+  font-size: 12.5px;
 }
 th, td {
-  padding: 12px 14px;
+  padding: 9px 10px;
   border-bottom: 1px solid #e8edf4;
   text-align: left;
   vertical-align: middle;
@@ -4429,10 +4441,12 @@ let repairPriorityFilter = 'all';
 
 function getPriorityRank(p) {
   if (!p) return 4;
-  const str = String(p);
-  if (str.includes('1') || str === 'Urgent') return 1;
-  if (str.includes('2') || str === 'High') return 2;
-  if (str.includes('3') || str === 'Normal') return 3;
+  const str = String(p).trim();
+  const m = str.match(/priority\s*#?\s*([123])/i);
+  if (m) return Number(m[1]);
+  if (/^(1|p1|urgent)$/i.test(str)) return 1;
+  if (/^(2|p2|high)$/i.test(str)) return 2;
+  if (/^(3|p3|normal|low)$/i.test(str)) return 3;
   return 4;
 }
 
@@ -4447,30 +4461,29 @@ window.setRepairPriorityFilter = rank => {
 
 // Priority helper functions (Priority # 1, Priority # 2, Priority # 3)
 function getPriorityClass(p) {
-  if (!p) return 'p-pending-prio';
-  const str = String(p);
-  if (str.includes('1') || str === 'Urgent') return 'p-p1';
-  if (str.includes('2') || str === 'High') return 'p-p2';
-  if (str.includes('3') || str === 'Normal') return 'p-p3';
+  const r = getPriorityRank(p);
+  if (r === 1) return 'p-p1';
+  if (r === 2) return 'p-p2';
+  if (r === 3) return 'p-p3';
   return 'p-pending-prio';
 }
 
 function formatPriorityBadge(p) {
   if (!p) return '⏳ For Prioritization';
-  const str = String(p);
-  if (str.includes('1') || str === 'Urgent') return 'Priority # 1 (24 Hrs)';
-  if (str.includes('2') || str === 'High') return 'Priority # 2 (5 Days)';
-  if (str.includes('3') || str === 'Normal') return 'Priority # 3 (1 Month)';
-  return str;
+  const r = getPriorityRank(p);
+  if (r === 1) return 'Priority # 1 (24 Hrs)';
+  if (r === 2) return 'Priority # 2 (5 Days)';
+  if (r === 3) return 'Priority # 3 (1 Month)';
+  return String(p);
 }
 
 function matchPriorityValue(p) {
   if (!p) return '';
-  const str = String(p);
-  if (str.includes('1') || str === 'Urgent') return 'Priority # 1 - May affect product safety and legality. Shall be accomplished within 24 Hrs.';
-  if (str.includes('2') || str === 'High') return 'Priority # 2 - May affect process performance and product quality but not product safety/ legality. Shall be accomplished within 5 days.';
-  if (str.includes('3') || str === 'Normal') return 'Priority # 3 - No direct impact to the product, process safety and legality. Shall be accomplished within 1 month';
-  return str;
+  const r = getPriorityRank(p);
+  if (r === 1) return 'Priority # 1 - May affect product safety and legality. Shall be accomplished within 24 Hrs.';
+  if (r === 2) return 'Priority # 2 - May affect process performance and product quality but not product safety/ legality. Shall be accomplished within 5 days.';
+  if (r === 3) return 'Priority # 3 - No direct impact to the product, process safety and legality. Shall be accomplished within 1 month';
+  return String(p);
 }
 
 // Date Parsing and Acceptance Aging Calculator
@@ -5660,12 +5673,11 @@ function render() {
       if (priority === 'unassigned') {
         pMatch = !j.priority;
       } else {
-        const pVal = String(j.priority || '');
-        pMatch = pVal === priority ||
-                 pVal.startsWith(priority) ||
-                 (priority.includes('1') && (pVal.includes('1') || pVal === 'Urgent')) ||
-                 (priority.includes('2') && (pVal.includes('2') || pVal === 'High')) ||
-                 (priority.includes('3') && (pVal.includes('3') || pVal === 'Normal'));
+        const targetRank = getPriorityRank(priority);
+        const jobRank = getPriorityRank(j.priority);
+        pMatch = targetRank < 4
+          ? jobRank === targetRank
+          : String(j.priority || '') === priority;
       }
     }
 
