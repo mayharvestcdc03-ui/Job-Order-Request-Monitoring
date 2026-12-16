@@ -701,6 +701,9 @@ tr:last-child td {
 .p-Done { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
 .p-Done-with-concern, .p-Concern { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; font-weight: 700; }
 .p-For-pull-out, .p-Pullout { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; font-weight: 700; }
+.p-For-3rd-Party-Repair { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; font-weight: 700; }
+.p-For-3rd-Party-Fabrication { background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; font-weight: 700; }
+.p-In-House { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; font-weight: 700; }
 .p-Rework { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; font-weight: 700; }
 .p-Cancelled { background: #f1f5f9; color: #64748b; text-decoration: line-through; border: 1px solid #e2e8f0; }
 
@@ -1863,6 +1866,80 @@ footer {
   box-shadow: 0 2px 6px rgba(217, 119, 6, 0.25);
 }
 
+/* Receiving Execution / Handling Selector Cards */
+.handling-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+@media (max-width: 720px) {
+  .handling-options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.handling-option-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.handling-option-card:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+.handling-option-card input[type="radio"] {
+  width: auto;
+  margin: 3px 0 0 0;
+  accent-color: #0284c7;
+  cursor: pointer;
+}
+.handling-option-card.is-selected[data-handling="In-House"] {
+  border-color: #0284c7;
+  background: #f0f9ff;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+}
+.handling-option-card.is-selected[data-handling="For 3rd Party Repair"] {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+}
+.handling-option-card.is-selected[data-handling="For 3rd Party Repair"] input[type="radio"] {
+  accent-color: #4f46e5;
+}
+.handling-option-card.is-selected[data-handling="For 3rd Party Fabrication"] {
+  border-color: #0891b2;
+  background: #ecfeff;
+  box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.15);
+}
+.handling-option-card.is-selected[data-handling="For 3rd Party Fabrication"] input[type="radio"] {
+  accent-color: #0891b2;
+}
+.handling-option-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+.handling-option-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.third-party-vendor-box {
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
 /* Quick Status Dropdown in Tables */
 .quick-status-select {
   padding: 5px 8px;
@@ -2390,6 +2467,8 @@ footer {
 }
 .tv-pill.st-Pending { background: #fef3c7; color: #92400e; }
 .tv-pill.st-Ongoing { background: #dbeafe; color: #1e40af; }
+.tv-pill.st-3rdRepair { background: #e0e7ff; color: #3730a3; }
+.tv-pill.st-3rdFab { background: #cffafe; color: #155e75; }
 .tv-pill.st-Done { background: #dcfce7; color: #166534; }
 .tv-pill.st-ov { background: #ef4444; color: #fff; animation: tvPulse 1.6s infinite; }
 .tv-pill.pr-1 { background: #dc2626; color: #fff; }
@@ -2600,9 +2679,11 @@ footer {
         <option value="all">📍 All Areas</option>
       </select>
       <select id="tvStatusFilter" class="tv-select" aria-label="Filter by Status">
-        <option value="active">Active (Pending &amp; Ongoing)</option>
+        <option value="active">Active (Pending, Ongoing &amp; 3rd Party)</option>
         <option value="Pending">Pending Only</option>
         <option value="Ongoing">Ongoing Only</option>
+        <option value="For 3rd Party Repair">🏢 For 3rd Party Repair</option>
+        <option value="For 3rd Party Fabrication">⚙️ For 3rd Party Fabrication</option>
         <option value="all">All (incl. Done)</option>
       </select>
       <button type="button" class="tv-btn" id="btnTvAutoCycle" title="Auto-switch between Priority & Area every 20s">🔄 Auto-Cycle: OFF</button>
@@ -2930,6 +3011,8 @@ footer {
           <option value="Done">Done</option>
           <option value="Done with concern">Done with concern</option>
           <option value="For pull out">For pull out</option>
+          <option value="For 3rd Party Repair">🏢 For 3rd Party Repair</option>
+          <option value="For 3rd Party Fabrication">⚙️ For 3rd Party Fabrication</option>
           <option value="Rework">Rework</option>
           <option value="Cancelled">Cancelled / Deleted</option>
         </select>
@@ -3515,6 +3598,38 @@ footer {
         </div>
 
         <div style="margin-bottom: 14px;">
+          <label style="font-weight: 700; color: #1e3a8a;">Execution / Handling Option (In-House vs. 3rd Party)</label>
+          <div class="handling-options-grid">
+            <label class="handling-option-card is-selected" data-handling="In-House">
+              <input type="radio" name="receivingHandling" value="In-House" checked>
+              <div>
+                <div class="handling-option-title">🛠️ In-House (Engineering)</div>
+                <div class="handling-option-sub">Aayusin ng Engineering &amp; Maintenance team</div>
+              </div>
+            </label>
+            <label class="handling-option-card" data-handling="For 3rd Party Repair">
+              <input type="radio" name="receivingHandling" value="For 3rd Party Repair">
+              <div>
+                <div class="handling-option-title">🏢 For 3rd Party Repair</div>
+                <div class="handling-option-sub">Ipapagawa sa external contractor / service center</div>
+              </div>
+            </label>
+            <label class="handling-option-card" data-handling="For 3rd Party Fabrication">
+              <input type="radio" name="receivingHandling" value="For 3rd Party Fabrication">
+              <div>
+                <div class="handling-option-title">⚙️ For 3rd Party Fabrication</div>
+                <div class="handling-option-sub">Ipapagawa / fabrication sa machine shop o supplier</div>
+              </div>
+            </label>
+          </div>
+          <div id="thirdPartyVendorGroup" class="third-party-vendor-box" style="display: none; margin-top: 10px;">
+            <label for="thirdPartyVendor" style="font-size: 12px; font-weight: 700; color: #312e81;">3rd Party Vendor / Contractor / Machine Shop (Optional)</label>
+            <input id="thirdPartyVendor" placeholder="e.g. ABC Machine Shop, XYZ Refrigeration Services">
+            <div class="small" style="color: #4338ca; margin-top: 4px;">ℹ️ Awtomatikong ia-update din ang Job Order Status kapag pumili ng 3rd Party option (maaari pa ring baguhin sa Repair Execution tab).</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
           <label for="receivingComment">Engineering Acceptance Comment / Initial Assessment</label>
           <textarea id="receivingComment" style="min-height: 65px;" placeholder="Puna, initial assessment, o comment ng Engineering bago tanggapin at lakarin ang request..."></textarea>
         </div>
@@ -3545,6 +3660,8 @@ footer {
               <option value="Done">Done</option>
               <option value="Done with concern">Done with concern</option>
               <option value="For pull out">For pull out</option>
+              <option value="For 3rd Party Repair">For 3rd Party Repair</option>
+              <option value="For 3rd Party Fabrication">For 3rd Party Fabrication</option>
               <option value="Rework">Rework</option>
               <option value="Cancelled">Cancelled</option>
             </select>
@@ -3606,6 +3723,8 @@ footer {
                     <option value="Done with concern">Done with concern</option>
                     <option value="Pending">Pending</option>
                     <option value="For pull out">For pull out</option>
+                    <option value="For 3rd Party Repair">For 3rd Party Repair</option>
+                    <option value="For 3rd Party Fabrication">For 3rd Party Fabrication</option>
                     <option value="Rework">Rework</option>
                   </select>
                 </div>
@@ -3631,6 +3750,8 @@ footer {
                       <option value="Done with concern">Done with concern</option>
                       <option value="Pending">Pending</option>
                       <option value="For pull out">For pull out</option>
+                      <option value="For 3rd Party Repair">For 3rd Party Repair</option>
+                      <option value="For 3rd Party Fabrication">For 3rd Party Fabrication</option>
                       <option value="Rework">Rework</option>
                     </select>
                   </div>
@@ -3834,6 +3955,16 @@ footer {
             <div class="val" id="slipTargetDate">As Scheduled</div>
           </div>
         </div>
+        <div class="slip-grid-2">
+          <div class="slip-cell">
+            <label>Execution / Handling Type</label>
+            <div class="val" id="slipReceivingHandling">In-House (Engineering)</div>
+          </div>
+          <div class="slip-cell">
+            <label>3rd Party Vendor / Contractor</label>
+            <div class="val" id="slipThirdPartyVendor">N/A (In-House)</div>
+          </div>
+        </div>
         <div class="slip-cell">
           <label>Engineering Acceptance Comment / Initial Assessment</label>
           <div class="val" id="slipReceivingComment" style="min-height: 28px; white-space: pre-line;">None recorded</div>
@@ -3930,6 +4061,8 @@ footer {
                   <div style="display:flex; justify-content:space-between;"><span>Done with concern</span> <span id="slipStConcern" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>Pending</span> <span id="slipStPending" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>For pull out</span> <span id="slipStPullout" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>3rd Party Repair</span> <span id="slipSt3rdRepair" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>3rd Party Fab.</span> <span id="slipSt3rdFab" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>Rework</span> <span id="slipStRework" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                 </div>
               </div>
@@ -3953,6 +4086,8 @@ footer {
                   <div style="display:flex; justify-content:space-between;"><span>Done with concern</span> <span id="slipRwConcern" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>Pending</span> <span id="slipRwPending" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>For pull out</span> <span id="slipRwPullout" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>3rd Party Repair</span> <span id="slipRw3rdRepair" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>3rd Party Fab.</span> <span id="slipRw3rdFab" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>Rework</span> <span id="slipRwRework" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                 </div>
               </div>
@@ -4798,6 +4933,58 @@ function getDaysSinceAcceptance(j) {
   return { hours: totalHours, days: totalDays };
 }
 
+function parseRepairActivity(j) {
+  if (!j || !j.repairActivity) return {};
+  if (typeof j.repairActivity === 'object') return { ...j.repairActivity };
+  if (typeof j.repairActivity === 'string') {
+    try {
+      const parsed = JSON.parse(j.repairActivity);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+  return {};
+}
+
+function getReceivingMeta(j) {
+  if (!j) return { handling: 'In-House', vendor: '', comment: '' };
+  const rep = parseRepairActivity(j);
+  let handling = j.receivingHandling || rep.receivingHandling || '';
+  if (!handling && (j.status === 'For 3rd Party Repair' || j.status === 'For 3rd Party Fabrication')) {
+    handling = j.status;
+  }
+  if (!handling) handling = 'In-House';
+  const vendor = String(j.thirdPartyVendor || rep.thirdPartyVendor || '').trim();
+  const comment = String(j.receivingComment || rep.receivingComment || '').trim();
+  return { handling, vendor, comment };
+}
+
+function hydrateJobRecord(j) {
+  if (!j || typeof j !== 'object') return j;
+  const meta = getReceivingMeta(j);
+  j.receivingHandling = meta.handling;
+  j.thirdPartyVendor = meta.vendor;
+  j.receivingComment = meta.comment;
+  return j;
+}
+
+function renderHandlingBadge(j, showInHouse = false) {
+  const { handling, vendor } = getReceivingMeta(j);
+  let badge = '';
+  if (handling === 'For 3rd Party Repair') {
+    badge = `<span class="pill p-For-3rd-Party-Repair" style="margin-top:4px;">🏢 3rd Party Repair</span>`;
+  } else if (handling === 'For 3rd Party Fabrication') {
+    badge = `<span class="pill p-For-3rd-Party-Fabrication" style="margin-top:4px;">⚙️ 3rd Party Fab.</span>`;
+  } else if (showInHouse) {
+    badge = `<span class="pill p-In-House" style="margin-top:4px;">🛠️ In-House</span>`;
+  }
+  const vendorHtml = (handling !== 'In-House' && vendor)
+    ? `<div class="small" style="color:#4338ca; font-weight:600; margin-top:2px;">🏭 ${esc(vendor)}</div>`
+    : '';
+  return badge ? `<div style="margin-top:2px;">${badge}${vendorHtml}</div>` : '';
+}
+
 function renderStatusBadge(j) {
   const status = j.status || 'Pending';
 
@@ -4816,6 +5003,12 @@ function renderStatusBadge(j) {
   }
   if (status === 'For pull out') {
     return `<span class="pill" style="background:#f3e8ff; color:#7e22ce; border:1px solid #d8b4fe; font-weight:700;">For pull out</span>`;
+  }
+  if (status === 'For 3rd Party Repair') {
+    return `<span class="pill p-For-3rd-Party-Repair">🏢 For 3rd Party Repair</span>`;
+  }
+  if (status === 'For 3rd Party Fabrication') {
+    return `<span class="pill p-For-3rd-Party-Fabrication">⚙️ For 3rd Party Fabrication</span>`;
   }
   if (status === 'Rework') {
     return `<span class="pill" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-weight:700;">Rework</span>`;
@@ -4847,6 +5040,8 @@ const STATUS_COLORS = {
   Done: '#10b981',
   'Done with concern': '#d97706',
   'For pull out': '#a855f7',
+  'For 3rd Party Repair': '#4f46e5',
+  'For 3rd Party Fabrication': '#0891b2',
   Rework: '#ef4444',
   Cancelled: '#94a3b8'
 };
@@ -5296,7 +5491,7 @@ function loadLocalStorage() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        jobs = parsed.filter(j => !isSystemRecord(j));
+        jobs = parsed.filter(j => !isSystemRecord(j)).map(hydrateJobRecord);
         jobs.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
       }
     }
@@ -5328,7 +5523,7 @@ async function fetchCloudData(silent = false) {
             console.warn('[MHC DCC] Parse warning:', e);
           }
         }
-        const realJobs = data.filter(j => !isSystemRecord(j));
+        const realJobs = data.filter(j => !isSystemRecord(j)).map(hydrateJobRecord);
         if (!isFirstDataLoad) {
           const brandNew = realJobs.filter(j => j && (j.id || j.jobNo) && !knownJobIds.has(j.id || j.jobNo) && j.status === 'Pending' && !j.deletedBy);
           if (brandNew.length > 0) triggerNewRequestAlarm(brandNew);
@@ -5371,7 +5566,7 @@ async function fetchCloudData(silent = false) {
           jobMap.set(key, { ...local, ...j });
         }
       });
-      const updatedList = Array.from(jobMap.values());
+      const updatedList = Array.from(jobMap.values()).map(hydrateJobRecord);
       if (!isFirstDataLoad) {
         const brandNew = updatedList.filter(j => j && (j.id || j.jobNo) && !knownJobIds.has(j.id || j.jobNo) && j.status === 'Pending' && !j.deletedBy);
         if (brandNew.length > 0) triggerNewRequestAlarm(brandNew);
@@ -5408,29 +5603,38 @@ async function syncToCloud(showToast = false, replace = false) {
     try {
       const cleanRealJobs = jobs.filter(j => j && !isSystemRecord(j));
       if (cleanRealJobs.length > 0) {
-        const cleanJobs = cleanRealJobs.map(j => ({
-          id: String(j.id),
-          jobNo: j.jobNo || '',
-          department: j.department || '',
-          requester: j.requester || '',
-          area: j.area || '',
-          equipment: j.equipment || '',
-          targetDate: j.targetDate || '',
-          priority: j.priority || '',
-          details: j.details || '',
-          problemCauses: j.problemCauses || '',
-          requestedAt: j.requestedAt || '',
-          receivedBy: j.receivedBy || '',
-          receivedAt: j.receivedAt || '',
-          actionTaken: j.actionTaken || '',
-          materialsUsed: j.materialsUsed || '',
-          remarks: j.remarks || '',
-          repairActivity: typeof j.repairActivity === 'object' ? JSON.stringify(j.repairActivity) : (j.repairActivity || ''),
-          status: j.status || 'Pending',
-          deletedBy: j.deletedBy || null,
-          deletedAt: j.deletedAt || null,
-          deletionReason: j.deletionReason || null
-        }));
+        const cleanJobs = cleanRealJobs.map(j => {
+          const meta = getReceivingMeta(j);
+          const repObj = {
+            ...parseRepairActivity(j),
+            receivingHandling: meta.handling,
+            thirdPartyVendor: meta.vendor,
+            receivingComment: meta.comment
+          };
+          return {
+            id: String(j.id),
+            jobNo: j.jobNo || '',
+            department: j.department || '',
+            requester: j.requester || '',
+            area: j.area || '',
+            equipment: j.equipment || '',
+            targetDate: j.targetDate || '',
+            priority: j.priority || '',
+            details: j.details || '',
+            problemCauses: j.problemCauses || '',
+            requestedAt: j.requestedAt || '',
+            receivedBy: j.receivedBy || '',
+            receivedAt: j.receivedAt || '',
+            actionTaken: j.actionTaken || '',
+            materialsUsed: j.materialsUsed || '',
+            remarks: j.remarks || '',
+            repairActivity: JSON.stringify(repObj),
+            status: j.status || 'Pending',
+            deletedBy: j.deletedBy || null,
+            deletedAt: j.deletedAt || null,
+            deletionReason: j.deletionReason || null
+          };
+        });
         const { error } = await supabaseClient.from('job_orders').upsert(cleanJobs);
         if (!error) supabaseSuccess = true;
       } else {
@@ -5693,7 +5897,7 @@ $('requestForm').addEventListener('submit', async e => {
 
 // Pie / Donut Charts
 function pieCard(title, list) {
-  const counts = { Pending: 0, Ongoing: 0, Done: 0, 'Done with concern': 0, 'For pull out': 0, Rework: 0, Cancelled: 0 };
+  const counts = { Pending: 0, Ongoing: 0, Done: 0, 'Done with concern': 0, 'For pull out': 0, 'For 3rd Party Repair': 0, 'For 3rd Party Fabrication': 0, Rework: 0, Cancelled: 0 };
   list.forEach(j => {
     let s = j.status || 'Pending';
     if (s === 'Deleted') s = 'Cancelled';
@@ -5869,7 +6073,7 @@ function renderDepartmentDashboard() {
         </div>` : ''}
       </td>
       <td>${esc(j.requestedAt)}</td>
-      <td>${esc(j.receivedAt) || '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}</td>
+      <td>${esc(j.receivedAt) || '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}${getReceivingMeta(j).handling !== 'In-House' ? renderHandlingBadge(j, false) : ''}</td>
       <td><span class="pill ${getPriorityClass(j.priority)}" title="${esc(j.priority || '')}">${esc(formatPriorityBadge(j.priority))}</span></td>
       <td>${renderStatusBadge(j)}</td>
       <td class="no-print" style="text-align: center;">
@@ -5950,10 +6154,11 @@ function render() {
       }
     }
 
+    const meta = getReceivingMeta(j);
     return (!dept || j.department === dept) &&
            (status === 'Overdue' ? isJobOverdue(j) : (!status || j.status === status)) &&
            pMatch &&
-           (!q || [j.jobNo, j.department, j.requester, j.area, j.equipment, j.details, j.problemCauses, j.receivedBy, j.actionTaken, j.priority, j.deletedBy, j.deletionReason].join(' ').toLowerCase().includes(q));
+           (!q || [j.jobNo, j.department, j.requester, j.area, j.equipment, j.details, j.problemCauses, j.receivedBy, j.actionTaken, j.priority, meta.handling, meta.vendor, meta.comment, j.deletedBy, j.deletionReason].join(' ').toLowerCase().includes(q));
   };
 
   const filtered = jobs.filter(matchesFilter);
@@ -5988,6 +6193,7 @@ function render() {
       <td style="white-space: nowrap;">${esc(j.requestedAt)}${isJobOverdue(j) ? `<br><span class="pill-overdue-tag">⚠️ Overdue (${getDaysOverdue(j)}d)</span>` : ''}</td>
       <td>
         ${j.receivedBy ? '<b>' + esc(j.receivedBy) + '</b><br><span class="small">' + esc(j.receivedAt) + '</span>' : '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}
+        ${getReceivingMeta(j).handling !== 'In-House' || getReceivingMeta(j).vendor ? renderHandlingBadge(j, false) : ''}
       </td>
       <td><span class="pill ${getPriorityClass(j.priority)}" title="${esc(j.priority || '')}">${esc(formatPriorityBadge(j.priority))}</span></td>
       <td>${renderStatusBadge(j)}</td>
@@ -6064,7 +6270,7 @@ function render() {
       if (s === 'Rework') return 0;
       if (s === 'Pending') return 1;
       if (s === 'Ongoing') return 2;
-      if (s === 'For pull out') return 3;
+      if (s === 'For pull out' || s === 'For 3rd Party Repair' || s === 'For 3rd Party Fabrication') return 3;
       if (s === 'Done with concern') return 4;
       if (s === 'Done') return 5;
       return 6;
@@ -6120,6 +6326,7 @@ function render() {
           </td>
           <td>
             ${assignedTech ? `<b style="color:#0f172a;">👤 ${esc(assignedTech)}</b>` : '<span class="pill" style="background:#fef3c7;color:#b45309;font-size:11px;border:1px solid #fde68a;">⚠️ Unassigned</span>'}
+            ${getReceivingMeta(j).handling !== 'In-House' ? renderHandlingBadge(j, false) : ''}
           </td>
           <td>
             <select class="quick-status-select" onchange="quickUpdateStatus('${j.id}', this.value)" title="Mabilisang palitan ang status dito">
@@ -6128,6 +6335,8 @@ function render() {
               <option value="Done" ${j.status==='Done'?'selected':''}>✅ Done</option>
               <option value="Done with concern" ${j.status==='Done with concern'?'selected':''}>⚠️ Done w/ concern</option>
               <option value="For pull out" ${j.status==='For pull out'?'selected':''}>📦 For pull out</option>
+              <option value="For 3rd Party Repair" ${j.status==='For 3rd Party Repair'?'selected':''}>🏢 For 3rd Party Repair</option>
+              <option value="For 3rd Party Fabrication" ${j.status==='For 3rd Party Fabrication'?'selected':''}>⚙️ For 3rd Party Fabrication</option>
               <option value="Rework" ${j.status==='Rework'?'selected':''}>🔄 Rework</option>
             </select>
           </td>
@@ -6210,6 +6419,7 @@ function render() {
     $('receivingSheetBody').innerHTML = activeJobs.map(j => {
       const isReceived = !!j.receivedBy;
       const isPrioAssigned = !!j.priority;
+      const recMeta = getReceivingMeta(j);
       return `
         <tr>
           <td>
@@ -6225,12 +6435,13 @@ function render() {
           </td>
           <td>
             ${isReceived ? `<b style="color:#0284c7;">✓ ${esc(j.receivedBy)}</b><br><span class="small" style="color:#64748b;">📅 ${esc(j.receivedAt || '--')}</span>` : `<span class="pill" style="background:#fee2e2; color:#991b1b; font-weight:700; border:1px solid #fca5a5;">⏳ For Receiving</span>`}
+            ${renderHandlingBadge(j, isReceived)}
           </td>
           <td>
             ${isPrioAssigned ? `<span class="pill ${getPriorityClass(j.priority)}">${esc(formatPriorityBadge(j.priority))}</span>` : `<span class="pill" style="background:#fef3c7; color:#b45309; font-weight:700; border:1px solid #fde68a;">⚠️ For Prioritization</span>`}
           </td>
           <td style="min-width: 200px; max-width: 320px; word-break: break-word; font-size: 12.5px;">
-            ${j.receivingComment ? esc(j.receivingComment) : '<span style="color:#94a3b8; font-style: italic;">None recorded</span>'}
+            ${recMeta.comment ? esc(recMeta.comment) : '<span style="color:#94a3b8; font-style: italic;">None recorded</span>'}
           </td>
           <td class="no-print" style="white-space: nowrap; text-align: center;">
             <button class="primary sm" onclick="openReceivingModal('${j.id}')" style="background:#0284c7; color:white; border-color:#0284c7; font-weight:700;" title="I-receive ang Job Order">
@@ -6381,11 +6592,48 @@ window.openRepairModal = id => {
   editJob(id, 'repair');
 };
 
+function syncReceivingHandlingUI(handling, autoSyncStatus = false) {
+  const val = handling || 'In-House';
+  document.querySelectorAll('input[name="receivingHandling"]').forEach(radio => {
+    const checked = radio.value === val;
+    radio.checked = checked;
+    const card = radio.closest('.handling-option-card');
+    if (card) card.classList.toggle('is-selected', checked);
+  });
+  const isThirdParty = val === 'For 3rd Party Repair' || val === 'For 3rd Party Fabrication';
+  if ($('thirdPartyVendorGroup')) {
+    $('thirdPartyVendorGroup').style.display = isThirdParty ? 'block' : 'none';
+  }
+  if (autoSyncStatus && $('status')) {
+    const cur = $('status').value;
+    if (isThirdParty && ['Pending', 'Ongoing', 'For 3rd Party Repair', 'For 3rd Party Fabrication', ''].includes(cur)) {
+      $('status').value = val;
+      if ($('mRepairStatus')) $('mRepairStatus').value = val;
+    } else if (!isThirdParty && (cur === 'For 3rd Party Repair' || cur === 'For 3rd Party Fabrication')) {
+      $('status').value = 'Pending';
+      if ($('mRepairStatus')) $('mRepairStatus').value = 'Pending';
+    }
+  }
+}
+
+document.querySelectorAll('input[name="receivingHandling"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    if (this.checked) syncReceivingHandlingUI(this.value, true);
+  });
+});
+
 window.quickUpdateStatus = async (id, newStatus) => {
   const j = jobs.find(x => x && (String(x.id) === String(id) || String(x.jobNo) === String(id) || x.id == id));
   if (!j) return;
   const oldStatus = j.status;
   j.status = newStatus;
+  if (newStatus === 'For 3rd Party Repair' || newStatus === 'For 3rd Party Fabrication') {
+    j.receivingHandling = newStatus;
+    j.repairActivity = {
+      ...parseRepairActivity(j),
+      receivingHandling: newStatus
+    };
+  }
   if (newStatus === 'Done' && !j.completedAt) {
     j.completedAt = dateTimeNow();
   } else if (newStatus !== 'Done' && oldStatus === 'Done') {
@@ -6407,6 +6655,7 @@ window.editJob = (id, targetTab = 'repair') => {
     toast('Hindi mahanap ang Job Order record.');
     return;
   }
+  const recMeta = getReceivingMeta(j);
   $('editId').value = j.id || id;
   if (newlyArrivedIds.has(j.id || j.jobNo)) {
     acknowledgeNewRequestAlert(j.id || j.jobNo);
@@ -6427,7 +6676,9 @@ window.editJob = (id, targetTab = 'repair') => {
   if ($('modalDateRequested')) $('modalDateRequested').textContent = j.requestedAt || '--';
   if ($('modalDateAccepted')) $('modalDateAccepted').value = j.receivedAt || '';
   if ($('receivedBy')) $('receivedBy').value = j.receivedBy || '';
-  if ($('receivingComment')) $('receivingComment').value = j.receivingComment || '';
+  if ($('receivingComment')) $('receivingComment').value = recMeta.comment || '';
+  if ($('thirdPartyVendor')) $('thirdPartyVendor').value = recMeta.vendor || '';
+  syncReceivingHandlingUI(recMeta.handling, false);
   if ($('priority')) $('priority').value = matchPriorityValue(j.priority);
   if ($('modalPriorityDisplay')) {
     if (j.priority) {
@@ -6579,9 +6830,12 @@ $('jobModal').addEventListener('click', e => { if (e.target === $('jobModal')) c
 if ($('status') && $('mRepairStatus')) {
   $('status').addEventListener('change', () => {
     const val = $('status').value;
-    const validRepairStatuses = ['Done', 'Done with concern', 'Pending', 'For pull out', 'Rework'];
+    const validRepairStatuses = ['Done', 'Done with concern', 'Pending', 'For pull out', 'For 3rd Party Repair', 'For 3rd Party Fabrication', 'Rework'];
     if (validRepairStatuses.includes(val)) {
       $('mRepairStatus').value = val;
+    }
+    if (val === 'For 3rd Party Repair' || val === 'For 3rd Party Fabrication') {
+      syncReceivingHandlingUI(val, false);
     }
     if ((val === 'Done' || val === 'Done with concern') && $('mRepairDateCompleted') && !$('mRepairDateCompleted').value) {
       $('mRepairDateCompleted').value = new Date().toISOString().slice(0, 10);
@@ -6607,8 +6861,14 @@ $('updateForm').addEventListener('submit', async e => {
     j.receivedAt = '';
   }
 
+  const selectedHandling = document.querySelector('input[name="receivingHandling"]:checked')?.value || 'In-House';
+  const vendorVal = selectedHandling === 'In-House' ? '' : ($('thirdPartyVendor') ? $('thirdPartyVendor').value.trim() : '');
+  const commentVal = $('receivingComment').value.trim();
+
   j.receivedBy = receiver;
-  j.receivingComment = $('receivingComment').value.trim();
+  j.receivingHandling = selectedHandling;
+  j.thirdPartyVendor = vendorVal;
+  j.receivingComment = commentVal;
   if ($('priority')) j.priority = $('priority').value;
 
   j.status = $('status').value || 'Pending';
@@ -6625,9 +6885,13 @@ $('updateForm').addEventListener('submit', async e => {
   j.remarks = $('remarks').value.trim();
   if ($('repairAssignedCrew')) j.assignedCrew = $('repairAssignedCrew').value.trim();
 
-  // Save repair activity details
+  // Save repair activity details (including receiving handling/vendor metadata for zero-DDL Supabase sync)
   if ($('mRepairStatus')) {
     j.repairActivity = {
+      ...parseRepairActivity(j),
+      receivingHandling: selectedHandling,
+      thirdPartyVendor: vendorVal,
+      receivingComment: commentVal,
       ppeBonet: $('mPpeBonet') ? $('mPpeBonet').checked : false,
       ppeBoots: $('mPpeBoots') ? $('mPpeBoots').checked : false,
       ppeMask: $('mPpeMask') ? $('mPpeMask').checked : false,
@@ -6649,6 +6913,13 @@ $('updateForm').addEventListener('submit', async e => {
       crewPerformed: ($('repairAssignedCrew') ? $('repairAssignedCrew').value.trim() : '') || ($('mCrewPerformed') ? $('mCrewPerformed').value.trim() : '') || j.assignedCrew || '',
       leaderVerified: $('mLeaderVerified') ? $('mLeaderVerified').value.trim() : '',
       deptAccepted: $('mDeptAccepted') ? $('mDeptAccepted').value.trim() : ''
+    };
+  } else {
+    j.repairActivity = {
+      ...parseRepairActivity(j),
+      receivingHandling: selectedHandling,
+      thirdPartyVendor: vendorVal,
+      receivingComment: commentVal
     };
   }
 
@@ -6731,8 +7002,17 @@ function populateSlipModalWithJob(j) {
   $('slipReceivedBy').textContent = j.receivedBy || 'Not yet received';
   $('slipReceivedAt').textContent = j.receivedAt || 'Pending receipt';
   $('slipTargetDate').textContent = j.targetDate || 'As scheduled / standard turn-around';
+  const slipRecMeta = getReceivingMeta(j);
+  if ($('slipReceivingHandling')) {
+    $('slipReceivingHandling').textContent = slipRecMeta.handling === 'In-House' ? 'In-House (Engineering)' : slipRecMeta.handling;
+  }
+  if ($('slipThirdPartyVendor')) {
+    $('slipThirdPartyVendor').textContent = slipRecMeta.handling === 'In-House'
+      ? 'N/A (In-House)'
+      : (slipRecMeta.vendor || 'Not specified');
+  }
   if ($('slipReceivingComment')) {
-    $('slipReceivingComment').textContent = j.receivingComment || 'None recorded';
+    $('slipReceivingComment').textContent = slipRecMeta.comment || 'None recorded';
   }
   $('slipActionTaken').textContent = j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : 'Pending engineering execution / assessment.');
   $('slipMaterials').textContent = j.materialsUsed || 'None recorded';
@@ -6769,11 +7049,13 @@ function populateSlipModalWithJob(j) {
   if ($('slipRepairDetailText')) {
     $('slipRepairDetailText').textContent = rep.repairDetails || j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : '');
   }
-  const rStatus = rep.repairStatus || (j.status === 'Done' ? 'Done' : (j.status === 'Ongoing' ? 'Pending' : ''));
+  const rStatus = rep.repairStatus || (j.status === 'Done' ? 'Done' : (j.status === 'For 3rd Party Repair' || j.status === 'For 3rd Party Fabrication' ? j.status : (j.status === 'Ongoing' ? 'Pending' : '')));
   if ($('slipStDone')) $('slipStDone').textContent = rStatus === 'Done' ? '✓' : '';
   if ($('slipStConcern')) $('slipStConcern').textContent = rStatus === 'Done with concern' ? '✓' : '';
   if ($('slipStPending')) $('slipStPending').textContent = rStatus === 'Pending' ? '✓' : '';
   if ($('slipStPullout')) $('slipStPullout').textContent = rStatus === 'For pull out' ? '✓' : '';
+  if ($('slipSt3rdRepair')) $('slipSt3rdRepair').textContent = rStatus === 'For 3rd Party Repair' ? '✓' : '';
+  if ($('slipSt3rdFab')) $('slipSt3rdFab').textContent = rStatus === 'For 3rd Party Fabrication' ? '✓' : '';
   if ($('slipStRework')) $('slipStRework').textContent = rStatus === 'Rework' ? '✓' : '';
   if ($('slipRepairDateCompleted')) {
     $('slipRepairDateCompleted').textContent = rep.dateCompleted || j.completedAt || (j.status === 'Done' ? (j.receivedAt || '') : '________________');
@@ -6786,6 +7068,8 @@ function populateSlipModalWithJob(j) {
   if ($('slipRwConcern')) $('slipRwConcern').textContent = rwStatus === 'Done with concern' ? '✓' : '';
   if ($('slipRwPending')) $('slipRwPending').textContent = rwStatus === 'Pending' ? '✓' : '';
   if ($('slipRwPullout')) $('slipRwPullout').textContent = rwStatus === 'For pull out' ? '✓' : '';
+  if ($('slipRw3rdRepair')) $('slipRw3rdRepair').textContent = rwStatus === 'For 3rd Party Repair' ? '✓' : '';
+  if ($('slipRw3rdFab')) $('slipRw3rdFab').textContent = rwStatus === 'For 3rd Party Fabrication' ? '✓' : '';
   if ($('slipRwRework')) $('slipRwRework').textContent = rwStatus === 'Rework' ? '✓' : '';
   if ($('slipFollowUpDate')) $('slipFollowUpDate').textContent = rep.followUpDate || '________________';
   if ($('slipFollowUpCompleted')) $('slipFollowUpCompleted').textContent = rep.followUpCompleted || '________________';
@@ -6904,11 +7188,20 @@ $('btnDownloadSlipPdf').addEventListener('click', () => {
 
 // Export CSV
 $('exportCsv').addEventListener('click', () => {
-  const cols = ['jobNo', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'targetDate', 'priority', 'status', 'actionTaken', 'materialsUsed', 'remarks', 'deletedBy', 'deletedAt', 'deletionReason'];
-  const headers = ['Job Order No', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Target Date', 'Priority', 'Status', 'Action Taken', 'Materials Used', 'Remarks', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
+  const cols = ['jobNo', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'priority', 'status', 'actionTaken', 'materialsUsed', 'remarks', 'deletedBy', 'deletedAt', 'deletionReason'];
+  const headers = ['Job Order No', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Priority', 'Status', 'Action Taken', 'Materials Used', 'Remarks', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
   const csv = [
     headers.join(','),
-    ...jobs.map(j => cols.map(k => '"' + String(j[k] ?? '').replace(/"/g, '""') + '"').join(','))
+    ...jobs.map(j => {
+      const meta = getReceivingMeta(j);
+      const rowObj = {
+        ...j,
+        receivingHandling: meta.handling,
+        thirdPartyVendor: meta.vendor,
+        receivingComment: meta.comment
+      };
+      return cols.map(k => '"' + String(rowObj[k] ?? '').replace(/"/g, '""') + '"').join(',');
+    })
   ].join('\r\n');
   downloadFile(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'MHC_Job_Order_Master_Export.csv');
   toast('CSV export downloaded.');
@@ -7324,11 +7617,20 @@ function updateTvClock() {
 function tvJobCardHtml(j, showPrioBadge) {
   const rank = getPriorityRank(j.priority);
   const ov = isJobOverdue(j);
-  const stClass = j.status === 'Ongoing' ? 'st-Ongoing' : (j.status === 'Done' || j.status === 'Done with concern') ? 'st-Done' : 'st-Pending';
+  const stClass = j.status === 'Ongoing'
+    ? 'st-Ongoing'
+    : j.status === 'For 3rd Party Repair'
+      ? 'st-3rdRepair'
+      : j.status === 'For 3rd Party Fabrication'
+        ? 'st-3rdFab'
+        : (j.status === 'Done' || j.status === 'Done with concern')
+          ? 'st-Done'
+          : 'st-Pending';
   const prioLbl = rank === 1 ? '🔴 P1 (24 Hrs)' : rank === 2 ? '🟠 P2 (5 Days)' : rank === 3 ? '🔵 P3 (1 Mo)' : '⏳ Unassigned';
   const areaTxt = (j.area || j.department || 'Unspecified Area').trim();
   const detailsTxt = String(j.details || '').length > 180 ? String(j.details || '').slice(0, 177) + '...' : String(j.details || '');
-  const rep = j.repair && typeof j.repair === 'object' ? j.repair : {};
+  const rep = parseRepairActivity(j);
+  const recMeta = getReceivingMeta(j);
   const receivedByTxt = String(j.receivedBy || '').trim();
   const repairedByTxt = String(rep.crewPerformed || j.assignedCrew || '').trim();
   return `<div class="tv-card c-p${rank}${ov ? ' is-overdue' : ''}">
@@ -7338,6 +7640,8 @@ function tvJobCardHtml(j, showPrioBadge) {
     </div>
     <div class="tv-badges">
       <span class="tv-pill ${stClass}">${esc(j.status || 'Pending')}</span>
+      ${recMeta.handling !== 'In-House' && recMeta.handling !== j.status ? `<span class="tv-pill ${recMeta.handling === 'For 3rd Party Repair' ? 'st-3rdRepair' : 'st-3rdFab'}">${recMeta.handling === 'For 3rd Party Repair' ? '🏢 3rd Party Repair' : '⚙️ 3rd Party Fab.'}</span>` : ''}
+      ${recMeta.vendor ? `<span class="tv-pill" style="background:rgba(99,102,241,0.22);color:#c7d2fe;">🏭 ${esc(recMeta.vendor)}</span>` : ''}
       ${showPrioBadge && rank < 4 ? `<span class="tv-pill pr-${rank}">${prioLbl}</span>` : ''}
       ${ov ? '<span class="tv-pill st-ov">⚠️ OVERDUE</span>' : ''}
       ${j.department ? `<span class="tv-pill" style="background:rgba(148,163,184,0.2);color:#cbd5e1;">🏢 ${esc(j.department)}</span>` : ''}
@@ -7391,7 +7695,7 @@ function renderLiveTv() {
     const areaVal = String(j.area || j.department || 'Unspecified Area').trim();
     const areaOk = selArea === 'all' || areaVal === selArea;
     let stOk = true;
-    if (selStatus === 'active') stOk = j.status === 'Pending' || j.status === 'Ongoing';
+    if (selStatus === 'active') stOk = j.status === 'Pending' || j.status === 'Ongoing' || j.status === 'For 3rd Party Repair' || j.status === 'For 3rd Party Fabrication';
     else if (selStatus !== 'all') stOk = j.status === selStatus;
     return areaOk && stOk;
   });

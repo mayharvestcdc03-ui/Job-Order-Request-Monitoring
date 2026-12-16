@@ -118,6 +118,8 @@ function mergeJobs(serverJobs, incomingJobs) {
         materialsUsed: inc.materialsUsed || existing.materialsUsed || '',
         remarks: inc.remarks || existing.remarks || '',
         receivingComment: inc.receivingComment !== undefined ? inc.receivingComment : (existing.receivingComment || ''),
+        receivingHandling: inc.receivingHandling !== undefined ? inc.receivingHandling : (existing.receivingHandling || ''),
+        thirdPartyVendor: inc.thirdPartyVendor !== undefined ? inc.thirdPartyVendor : (existing.thirdPartyVendor || ''),
         completedAt: inc.completedAt || existing.completedAt || ''
       });
     }
