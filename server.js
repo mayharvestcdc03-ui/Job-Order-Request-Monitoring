@@ -39,10 +39,17 @@ const defaultDocControl = () => ({
   updatedAt: '2026-01-22T08:00:00.000Z'
 });
 
+// Default initial Signatures registry state
+const defaultSignatures = () => ({
+  signatures: [],
+  updatedAt: new Date().toISOString()
+});
+
 // Default initial state
-const freshState = (existingDocControl = null) => ({
+const freshState = (existingDocControl = null, existingSignatures = null) => ({
   jobs: [],
   documentControl: existingDocControl || defaultDocControl(),
+  signatures: existingSignatures || defaultSignatures(),
   lastUpdated: new Date().toISOString()
 });
 
@@ -54,6 +61,7 @@ function loadData() {
       return {
         jobs: Array.isArray(parsed.jobs) ? parsed.jobs : (Array.isArray(parsed) ? parsed : []),
         documentControl: parsed.documentControl || defaultDocControl(),
+        signatures: parsed.signatures || defaultSignatures(),
         lastUpdated: parsed.lastUpdated || new Date().toISOString()
       };
     }
@@ -120,6 +128,7 @@ function mergeJobs(serverJobs, incomingJobs) {
         receivingComment: inc.receivingComment !== undefined ? inc.receivingComment : (existing.receivingComment || ''),
         receivingHandling: inc.receivingHandling !== undefined ? inc.receivingHandling : (existing.receivingHandling || ''),
         thirdPartyVendor: inc.thirdPartyVendor !== undefined ? inc.thirdPartyVendor : (existing.thirdPartyVendor || ''),
+        receivedSignature: inc.receivedSignature !== undefined ? inc.receivedSignature : (existing.receivedSignature || ''),
         completedAt: inc.completedAt || existing.completedAt || ''
       });
     }
@@ -214,6 +223,7 @@ const server = http.createServer((req, res) => {
         const newState = {
           jobs: currentState.jobs,
           documentControl: docCtrl,
+          signatures: currentState.signatures || defaultSignatures(),
           lastUpdated: new Date().toISOString()
         };
         const success = saveData(newState);
@@ -231,10 +241,65 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // POST or DELETE /api/reset -> Reset all job order data (preserving Document Control)
+  // GET /api/signatures -> Retrieve registered personnel signatures
+  if (pathname === '/api/signatures' && req.method === 'GET') {
+    const data = loadData();
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    });
+    return res.end(JSON.stringify({ signatures: data.signatures || defaultSignatures() }));
+  }
+
+  // POST /api/signatures -> Save registered personnel signatures
+  if (pathname === '/api/signatures' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 10 * 1024 * 1024) {
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Payload too large' }));
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body);
+        const sigPayload = payload.signatures && !Array.isArray(payload.signatures) ? payload.signatures : payload;
+        if (!sigPayload || !Array.isArray(sigPayload.signatures)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'Invalid signatures payload' }));
+        }
+        const currentState = loadData();
+        const cleanSigs = {
+          signatures: sigPayload.signatures,
+          updatedAt: sigPayload.updatedAt || new Date().toISOString()
+        };
+        const newState = {
+          jobs: currentState.jobs,
+          documentControl: currentState.documentControl,
+          signatures: cleanSigs,
+          lastUpdated: new Date().toISOString()
+        };
+        const success = saveData(newState);
+        if (success) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: true, signatures: cleanSigs, lastUpdated: newState.lastUpdated }));
+        }
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Failed to save signatures' }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Malformed JSON payload' }));
+      }
+    });
+    return;
+  }
+
+  // POST or DELETE /api/reset -> Reset all job order data (preserving Document Control & Signatures)
   if ((pathname === '/api/reset' || pathname === '/api/jobs/reset') && (req.method === 'POST' || req.method === 'DELETE')) {
     const currentState = loadData();
-    const fresh = freshState(currentState.documentControl);
+    const fresh = freshState(currentState.documentControl, currentState.signatures);
     const success = saveData(fresh);
     if (success) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -243,6 +308,7 @@ const server = http.createServer((req, res) => {
         message: 'All job order records have been reset successfully.',
         jobs: [],
         documentControl: fresh.documentControl,
+        signatures: fresh.signatures,
         lastUpdated: fresh.lastUpdated
       }));
     } else {
@@ -259,6 +325,7 @@ const server = http.createServer((req, res) => {
     const newState = {
       jobs: filteredJobs,
       documentControl: currentState.documentControl,
+      signatures: currentState.signatures || defaultSignatures(),
       lastUpdated: new Date().toISOString()
     };
     const success = saveData(newState);
@@ -306,6 +373,7 @@ const server = http.createServer((req, res) => {
         const newState = {
           jobs: finalJobs,
           documentControl: payload.documentControl || currentState.documentControl,
+          signatures: payload.signatures || currentState.signatures || defaultSignatures(),
           lastUpdated: new Date().toISOString()
         };
 

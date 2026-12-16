@@ -1940,6 +1940,142 @@ footer {
   padding: 12px 14px;
 }
 
+/* Signature Registration & Auto-Paste UI */
+.sig-mode-tabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 10px;
+}
+.sig-mode-btn {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sig-mode-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.25);
+}
+.sig-pad-wrap {
+  position: relative;
+  border: 2px dashed #94a3b8;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  padding: 4px;
+}
+#sigDrawCanvas {
+  width: 100%;
+  height: 160px;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  background: repeating-linear-gradient(0deg, transparent, transparent 132px, #e2e8f0 133px);
+}
+.sig-ink-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  cursor: pointer;
+  padding: 0;
+}
+.sig-ink-dot.active {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.3);
+}
+.sig-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.sig-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sig-card-img-wrap {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+}
+.sig-card-img {
+  max-height: 60px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.sig-autopaste-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  font-size: 12px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sig-autopaste-box.matched {
+  border: 1px solid #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
+.sig-autopaste-box.unmatched {
+  border: 1px dashed #fbbf24;
+  background: #fffbeb;
+  color: #92400e;
+}
+.sig-autopaste-img {
+  max-height: 44px;
+  max-width: 170px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #dcfce7;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.table-sig-thumb {
+  max-height: 28px;
+  max-width: 110px;
+  object-fit: contain;
+  display: block;
+  margin-top: 3px;
+}
+.slip-rec-sig-img {
+  max-height: 32px;
+  max-width: 130px;
+  object-fit: contain;
+  display: block;
+}
+.slip-sig-img {
+  max-height: 36px;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
+  margin: 2px auto;
+}
+
 /* Quick Status Dropdown in Tables */
 .quick-status-select {
   padding: 5px 8px;
@@ -3051,6 +3187,9 @@ footer {
         <span>📥</span> Import Backup
         <input id="restore" type="file" accept=".json" hidden>
       </label>
+      <button type="button" class="secondary" id="btnOpenSignatureRegistry" style="border-color:#0284c7; color:#0369a1; background:#f0f9ff;">
+        <span>✍️</span> Signatures <span class="pill" id="sigRegistryCountBadge" style="background:#0284c7; color:#fff; padding:1px 7px; font-size:11px;">0</span>
+      </button>
       <button class="danger" id="btnResetBoard" title="I-reset o burahin ang mga Job Order records para makapag-fresh start">
         <span>🗑️</span> Reset Records
       </button>
@@ -3587,8 +3726,17 @@ footer {
         </div>
 
         <div style="margin-bottom: 14px;">
-          <label for="receivedBy">Engineering Personnel Who Received / Accepted *</label>
-          <input id="receivedBy" placeholder="Full name of receiving technician / engineer">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <label for="receivedBy" style="margin-bottom:0;">Engineering Personnel Who Received / Accepted *</label>
+            <button type="button" class="secondary sm" id="btnQuickOpenSigRegistry" style="padding:4px 10px; font-size:11.5px; border-color:#0284c7; color:#0369a1; background:#f0f9ff;">✍️ Register / Manage Signatures</button>
+          </div>
+          <select id="receivedBySelect" style="margin-bottom: 8px; font-size: 13px; background: #f8fafc;">
+            <option value="">-- Quick-select Registered Personnel (Auto-paste Signature) --</option>
+          </select>
+          <input id="receivedBy" list="registeredPersonnelDatalist" placeholder="Full name of receiving technician / engineer">
+          <div id="receivingSignaturePreviewBox" class="sig-autopaste-box">
+            <span>✍️ Pumili o mag-type ng registered name para awtomatikong mag-paste ang pirma.</span>
+          </div>
           <div class="small" style="margin-top: 4px;">Kapag nilagyan ng tumanggap, awtomatikong nare-record ang Acceptance Date kung bakante.</div>
         </div>
 
@@ -3668,7 +3816,7 @@ footer {
           </div>
           <div>
             <label for="repairAssignedCrew" style="font-weight: 700; color: #1e3a8a;">Assigned Technician / Crew</label>
-            <input id="repairAssignedCrew" placeholder="Pangalan ng technician o maintenance crew">
+            <input id="repairAssignedCrew" list="registeredPersonnelDatalist" placeholder="Pangalan ng technician o maintenance crew">
           </div>
         </div>
 
@@ -3788,17 +3936,18 @@ footer {
               <div class="grid grid-3">
                 <div>
                   <label style="font-size: 10.5px; text-transform: uppercase;">Performed by (E&M Crew)</label>
-                  <input id="mCrewPerformed" placeholder="E&M Crew name">
+                  <input id="mCrewPerformed" list="registeredPersonnelDatalist" placeholder="E&M Crew name">
                 </div>
                 <div>
                   <label style="font-size: 10.5px; text-transform: uppercase;">Verified by (E&M Team Leader)</label>
-                  <input id="mLeaderVerified" placeholder="E&M Leader name">
+                  <input id="mLeaderVerified" list="registeredPersonnelDatalist" placeholder="E&M Leader name">
                 </div>
                 <div>
                   <label style="font-size: 10.5px; text-transform: uppercase;">Accepted by (PLI/Dept Leader)</label>
-                  <input id="mDeptAccepted" placeholder="Dept Leader name">
+                  <input id="mDeptAccepted" list="registeredPersonnelDatalist" placeholder="Dept Leader name">
                 </div>
               </div>
+              <datalist id="registeredPersonnelDatalist"></datalist>
             </div>
           </div>
         </details>
@@ -3944,6 +4093,9 @@ footer {
         <div class="slip-grid-3">
           <div class="slip-cell">
             <label>Received / Accepted By</label>
+            <div id="slipReceivedSigWrap" style="display:none; margin: 2px 0 3px;">
+              <img id="slipReceivedSigImg" class="slip-rec-sig-img" alt="Receiver Signature">
+            </div>
             <div class="val" id="slipReceivedBy">Not yet received</div>
           </div>
           <div class="slip-cell">
@@ -4133,17 +4285,26 @@ footer {
 
         <!-- Signatures & Verification (Performed, Verified, Accepted - As in physical form) -->
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; background: #ffffff;">
-          <div style="padding: 8px 12px; border-right: 1px solid #0f172a; text-align: center;">
-            <div style="font-size: 10.5px; margin-bottom: 22px; text-align: left;">Performed by: <b id="slipCrewPerformed">____________________</b></div>
-            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px;">E&M Crew</div>
+          <div style="padding: 8px 12px; border-right: 1px solid #0f172a; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 76px;">
+            <div style="font-size: 10.5px; text-align: left;">Performed by: <b id="slipCrewPerformed">____________________</b></div>
+            <div id="slipCrewPerformedSigWrap" style="display:none; min-height: 36px; align-items: center; justify-content: center;">
+              <img id="slipCrewPerformedSigImg" class="slip-sig-img" alt="Performed By Signature">
+            </div>
+            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px; margin-top: 4px;">E&M Crew</div>
           </div>
-          <div style="padding: 8px 12px; border-right: 1px solid #0f172a; text-align: center;">
-            <div style="font-size: 10.5px; margin-bottom: 22px; text-align: left;">Verified by: <b id="slipLeaderVerified">____________________</b></div>
-            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px;">E&M Team Leader</div>
+          <div style="padding: 8px 12px; border-right: 1px solid #0f172a; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 76px;">
+            <div style="font-size: 10.5px; text-align: left;">Verified by: <b id="slipLeaderVerified">____________________</b></div>
+            <div id="slipLeaderVerifiedSigWrap" style="display:none; min-height: 36px; align-items: center; justify-content: center;">
+              <img id="slipLeaderVerifiedSigImg" class="slip-sig-img" alt="Verified By Signature">
+            </div>
+            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px; margin-top: 4px;">E&M Team Leader</div>
           </div>
-          <div style="padding: 8px 12px; text-align: center;">
-            <div style="font-size: 10.5px; margin-bottom: 22px; text-align: left;">Accepted by: <b id="slipDeptAccepted">____________________</b></div>
-            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px;">PLI/Dept. Team Leader</div>
+          <div style="padding: 8px 12px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 76px;">
+            <div style="font-size: 10.5px; text-align: left;">Accepted by: <b id="slipDeptAccepted">____________________</b></div>
+            <div id="slipDeptAcceptedSigWrap" style="display:none; min-height: 36px; align-items: center; justify-content: center;">
+              <img id="slipDeptAcceptedSigImg" class="slip-sig-img" alt="Accepted By Signature">
+            </div>
+            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px; margin-top: 4px;">PLI/Dept. Team Leader</div>
           </div>
         </div>
       </div>
@@ -4214,6 +4375,89 @@ footer {
       <button type="button" class="danger" id="btnExecuteReset">
         <span>🗑️</span> Ipatupad ang Reset
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Personnel Signature Registration & Registry -->
+<div class="modal" id="signatureRegistryModal">
+  <div class="modal-box large" style="max-width: 780px;">
+    <div class="modal-head">
+      <h3 style="display:flex; align-items:center; gap:8px; color:#0369a1;">
+        <span>✍️</span> Personnel Signature Registration
+      </h3>
+      <button type="button" class="secondary sm" id="closeSignatureModal">✕ Close</button>
+    </div>
+
+    <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px 14px; margin-bottom:14px; color:#0369a1; font-size:13px; line-height:1.45;">
+      <strong>Auto-Paste Signature:</strong> I-register ang pangalan at pirma ng Engineering personnel (draw o upload image). Kapag sila ang tumanggap o nakalagay sa Job Order, awtomatikong magpi-paste ang pirma nila sa Receiving, Receiving Desk, at Official PDF Slip.
+    </div>
+
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:16px;">
+      <input type="hidden" id="sigEditId">
+      <div class="grid grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label for="sigPersonName">Personnel Full Name *</label>
+          <input id="sigPersonName" placeholder="e.g. Engr. Juan Dela Cruz">
+        </div>
+        <div>
+          <label for="sigPersonRole">Position / Role (Optional)</label>
+          <input id="sigPersonRole" placeholder="e.g. Maintenance Technician / E&M Head">
+        </div>
+      </div>
+
+      <div class="sig-mode-tabs">
+        <button type="button" class="sig-mode-btn active" id="btnSigModeDraw">✏️ Draw Signature</button>
+        <button type="button" class="sig-mode-btn" id="btnSigModeUpload">📤 Upload Image</button>
+      </div>
+
+      <div id="sigDrawPanel">
+        <div class="sig-pad-wrap">
+          <canvas id="sigDrawCanvas" width="520" height="160"></canvas>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:#475569;">
+            <span><b>Ink:</b></span>
+            <button type="button" class="sig-ink-dot active" data-color="#0f172a" style="background:#0f172a;" title="Navy Ink"></button>
+            <button type="button" class="sig-ink-dot" data-color="#1d4ed8" style="background:#1d4ed8;" title="Royal Blue Ink"></button>
+            <button type="button" class="sig-ink-dot" data-color="#000000" style="background:#000000;" title="Black Ink"></button>
+            <label for="sigStrokeWidth" style="margin:0 0 0 8px; font-size:12px; font-weight:700;">Pen:</label>
+            <select id="sigStrokeWidth" style="width:auto; padding:3px 8px; font-size:12px;">
+              <option value="2">Thin</option>
+              <option value="2.8" selected>Medium</option>
+              <option value="4">Bold</option>
+            </select>
+          </div>
+          <button type="button" class="secondary sm" id="btnClearSigCanvas">🧹 Clear Canvas</button>
+        </div>
+      </div>
+
+      <div id="sigUploadPanel" style="display:none;">
+        <div style="border:1.5px dashed #cbd5e1; border-radius:10px; padding:12px 14px; background:#f8fafc;">
+          <label for="sigUploadInput" style="font-size:12.5px; font-weight:700; color:#1e293b;">Pumili ng Signature Image (PNG / JPG / WEBP)</label>
+          <input type="file" id="sigUploadInput" accept="image/png,image/jpeg,image/webp" style="margin-top:4px; background:#fff;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#334155; margin-top:8px; cursor:pointer;">
+            <input type="checkbox" id="sigRemoveWhiteBg" checked style="width:auto;">
+            Auto-remove white background para malinis sa slip
+          </label>
+          <div id="sigUploadPreviewWrap" style="display:none; margin-top:10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px; text-align:center;">
+            <img id="sigUploadPreviewImg" style="max-height:80px; max-width:260px; object-fit:contain;" alt="Uploaded Signature Preview">
+          </div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin:14px 0 0; justify-content:flex-end; gap:8px;">
+        <button type="button" class="secondary sm" id="btnCancelSigEdit" style="display:none;">Cancel Edit</button>
+        <button type="button" class="primary" id="btnSaveSignature">💾 Save & Register Signature</button>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h4 style="margin:0; font-size:14px; color:#0f172a;">📋 Registered Signatures Directory</h4>
+        <span class="pill" id="sigListCountText" style="background:#e0f2fe; color:#0369a1;">0 Registered</span>
+      </div>
+      <div id="registeredSignaturesList" class="sig-cards-grid"></div>
     </div>
   </div>
 </div>
@@ -4538,9 +4782,13 @@ const STORAGE_KEY = 'mhc_job_orders_v1';
 const DOC_CONTROL_STORAGE_KEY = 'mhc_doc_control_v1';
 const DOC_CONTROL_RECORD_ID = '00000000-0000-4000-8000-00000000dc01';
 const DOC_CONTROL_JOB_NO = '__MHC_DOC_CONTROL__';
+const SIGNATURE_REGISTRY_RECORD_ID = '00000000-0000-4000-8000-000000005161';
+const SIGNATURE_REGISTRY_JOB_NO = '__SYS_SIGNATURES__';
+const SIGNATURE_STORAGE_KEY = 'mhc_registered_signatures_v1';
 const API_URL = '/api/data';
 const SYNC_URL = '/api/sync';
 const DOC_CONTROL_API_URL = '/api/document-control';
+const SIGNATURES_API_URL = '/api/signatures';
 
 const DEFAULT_DOC_CONTROL = {
   current: {
@@ -4570,11 +4818,24 @@ const DEFAULT_DOC_CONTROL = {
 };
 
 let docControlState = JSON.parse(JSON.stringify(DEFAULT_DOC_CONTROL));
+let signatureRegistryState = { signatures: [], updatedAt: '' };
+
+function isDocControlRecord(row) {
+  if (!row) return false;
+  return String(row.id || '') === DOC_CONTROL_RECORD_ID ||
+         String(row.jobNo || '') === DOC_CONTROL_JOB_NO;
+}
+
+function isSignatureRegistryRecord(row) {
+  if (!row) return false;
+  return String(row.id || '') === SIGNATURE_REGISTRY_RECORD_ID ||
+         String(row.jobNo || '') === SIGNATURE_REGISTRY_JOB_NO;
+}
 
 function isSystemRecord(row) {
   if (!row) return false;
-  return String(row.id || '') === DOC_CONTROL_RECORD_ID ||
-         String(row.jobNo || '') === DOC_CONTROL_JOB_NO ||
+  return isDocControlRecord(row) ||
+         isSignatureRegistryRecord(row) ||
          String(row.department || '') === '__SYSTEM__';
 }
 
@@ -4826,6 +5087,143 @@ async function syncDocControlToCloud(showToast = false) {
   return cloudSaved;
 }
 
+// =========================================================================
+// PERSONNEL SIGNATURE REGISTRY & AUTO-PASTE SYNC
+// =========================================================================
+function normalizeSignatureName(name) {
+  return String(name || '')
+    .replace(/\s*\/\s*In-Charge$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function findSignatureByName(name) {
+  const norm = normalizeSignatureName(name);
+  if (!norm) return null;
+  const list = Array.isArray(signatureRegistryState.signatures) ? signatureRegistryState.signatures : [];
+  return list.find(s => s && normalizeSignatureName(s.name) === norm) || null;
+}
+
+function resolveSignatureDataUrl(name, snapshotDataUrl = '') {
+  if (snapshotDataUrl && String(snapshotDataUrl).startsWith('data:image/')) {
+    return String(snapshotDataUrl);
+  }
+  const found = findSignatureByName(name);
+  if (found && found.dataUrl && String(found.dataUrl).startsWith('data:image/')) {
+    return String(found.dataUrl);
+  }
+  return '';
+}
+
+function normalizeSignatureRegistryPayload(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const arr = Array.isArray(raw.signatures) ? raw.signatures : (Array.isArray(raw) ? raw : null);
+  if (!arr) return null;
+  const cleaned = arr
+    .filter(item => item && item.name && item.dataUrl && String(item.dataUrl).startsWith('data:image/'))
+    .map(item => ({
+      id: String(item.id || ('sig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6))),
+      name: String(item.name).trim(),
+      role: String(item.role || '').trim(),
+      dataUrl: String(item.dataUrl),
+      updatedAt: String(item.updatedAt || new Date().toISOString())
+    }));
+  return {
+    signatures: cleaned,
+    updatedAt: String(raw.updatedAt || new Date().toISOString())
+  };
+}
+
+function loadSignaturesLocal() {
+  try {
+    const raw = localStorage.getItem(SIGNATURE_STORAGE_KEY);
+    if (raw) {
+      const parsed = normalizeSignatureRegistryPayload(JSON.parse(raw));
+      if (parsed) signatureRegistryState = parsed;
+    }
+  } catch (e) {
+    console.warn('[MHC Sig] Local load fallback:', e);
+  }
+}
+
+function saveSignaturesLocal() {
+  try {
+    localStorage.setItem(SIGNATURE_STORAGE_KEY, JSON.stringify(signatureRegistryState));
+  } catch (e) {}
+}
+
+function mergeSignatureRegistryState(incomingRaw) {
+  const incoming = normalizeSignatureRegistryPayload(incomingRaw);
+  if (!incoming) return false;
+  const curTime = Date.parse(signatureRegistryState.updatedAt || 0) || 0;
+  const incTime = Date.parse(incoming.updatedAt || 0) || 0;
+  const curLen = Array.isArray(signatureRegistryState.signatures) ? signatureRegistryState.signatures.length : 0;
+  const incLen = incoming.signatures.length;
+  if (incTime > curTime || (incTime === curTime && incLen !== curLen)) {
+    signatureRegistryState = incoming;
+    saveSignaturesLocal();
+    if (typeof refreshSignatureUI === 'function') refreshSignatureUI();
+    return true;
+  }
+  return false;
+}
+
+async function syncSignaturesToCloud(showToast = false) {
+  saveSignaturesLocal();
+  let cloudSaved = false;
+  const serialized = JSON.stringify(signatureRegistryState);
+
+  if (supabaseClient) {
+    try {
+      const sysRow = {
+        id: SIGNATURE_REGISTRY_RECORD_ID,
+        jobNo: SIGNATURE_REGISTRY_JOB_NO,
+        department: '__SYSTEM__',
+        requester: 'Signature Registry',
+        area: 'SIGNATURE_REGISTRY',
+        equipment: 'E_SIGNATURE',
+        targetDate: '',
+        priority: '',
+        details: serialized,
+        problemCauses: '',
+        requestedAt: dateTimeNow(),
+        receivedBy: 'Signature Registry System',
+        receivedAt: '',
+        actionTaken: '',
+        materialsUsed: '',
+        remarks: 'System Personnel Signature Registry',
+        repairActivity: serialized,
+        status: 'Cancelled',
+        deletedBy: 'Signature Registry System',
+        deletedAt: signatureRegistryState.updatedAt || new Date().toISOString(),
+        deletionReason: 'SYSTEM_CONFIG_DO_NOT_DELETE'
+      };
+      const { error } = await supabaseClient.from('job_orders').upsert([sysRow]);
+      if (!error) cloudSaved = true;
+      else console.warn('[MHC Sig] Supabase upsert warning:', error);
+    } catch (e) {
+      console.warn('[MHC Sig] Supabase sync error:', e);
+    }
+  }
+
+  try {
+    const res = await fetch(SIGNATURES_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ signatures: signatureRegistryState })
+    });
+    if (res.ok) cloudSaved = true;
+  } catch (e) {}
+
+  if (showToast) {
+    toast(cloudSaved
+      ? '✓ Na-save at na-sync sa Cloud ang signature!'
+      : '✓ Na-save locally ang signature!');
+  }
+  return cloudSaved;
+}
+
 const SUPABASE_URL = 'https://urssxgknbdorugzxreog.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wjtfW1Aa1YJIMRDLmMGPcA_vfi6yrv3';
 let supabaseClient = null;
@@ -4948,7 +5346,7 @@ function parseRepairActivity(j) {
 }
 
 function getReceivingMeta(j) {
-  if (!j) return { handling: 'In-House', vendor: '', comment: '' };
+  if (!j) return { handling: 'In-House', vendor: '', comment: '', receivedSignature: '' };
   const rep = parseRepairActivity(j);
   let handling = j.receivingHandling || rep.receivingHandling || '';
   if (!handling && (j.status === 'For 3rd Party Repair' || j.status === 'For 3rd Party Fabrication')) {
@@ -4957,7 +5355,8 @@ function getReceivingMeta(j) {
   if (!handling) handling = 'In-House';
   const vendor = String(j.thirdPartyVendor || rep.thirdPartyVendor || '').trim();
   const comment = String(j.receivingComment || rep.receivingComment || '').trim();
-  return { handling, vendor, comment };
+  const receivedSignature = String(j.receivedSignature || rep.receivedSignature || '');
+  return { handling, vendor, comment, receivedSignature };
 }
 
 function hydrateJobRecord(j) {
@@ -4966,6 +5365,7 @@ function hydrateJobRecord(j) {
   j.receivingHandling = meta.handling;
   j.thirdPartyVendor = meta.vendor;
   j.receivingComment = meta.comment;
+  j.receivedSignature = meta.receivedSignature;
   return j;
 }
 
@@ -5511,7 +5911,7 @@ async function fetchCloudData(silent = false) {
         .order('created_at', { ascending: false });
       if (!error && Array.isArray(data)) {
         // Extract Document Control system record if present
-        const dccRow = data.find(r => isSystemRecord(r));
+        const dccRow = data.find(r => isDocControlRecord(r));
         if (dccRow) {
           try {
             const rawJson = dccRow.repairActivity || dccRow.details || '';
@@ -5521,6 +5921,19 @@ async function fetchCloudData(silent = false) {
             }
           } catch (e) {
             console.warn('[MHC DCC] Parse warning:', e);
+          }
+        }
+        // Extract Signature Registry system record if present
+        const sigRow = data.find(r => isSignatureRegistryRecord(r));
+        if (sigRow) {
+          try {
+            const rawSigJson = sigRow.repairActivity || sigRow.details || '';
+            if (rawSigJson) {
+              const parsedSig = typeof rawSigJson === 'string' ? JSON.parse(rawSigJson) : rawSigJson;
+              mergeSignatureRegistryState(parsedSig);
+            }
+          } catch (e) {
+            console.warn('[MHC Sig] Parse warning:', e);
           }
         }
         const realJobs = data.filter(j => !isSystemRecord(j)).map(hydrateJobRecord);
@@ -5555,6 +5968,9 @@ async function fetchCloudData(silent = false) {
     const data = await res.json();
     if (data && data.documentControl) {
       mergeDocControlState(data.documentControl);
+    }
+    if (data && data.signatures) {
+      mergeSignatureRegistryState(data.signatures);
     }
     if (data && Array.isArray(data.jobs)) {
       const jobMap = new Map();
@@ -5609,7 +6025,8 @@ async function syncToCloud(showToast = false, replace = false) {
             ...parseRepairActivity(j),
             receivingHandling: meta.handling,
             thirdPartyVendor: meta.vendor,
-            receivingComment: meta.comment
+            receivingComment: meta.comment,
+            receivedSignature: meta.receivedSignature || ''
           };
           return {
             id: String(j.id),
@@ -6434,7 +6851,7 @@ function render() {
             ${j.problemCauses ? `<div style="margin-top: 4px; font-size: 11px; color: #991b1b; background: #fee2e2; padding: 3px 6px; border-radius: 4px; border: 1px solid #fecaca;">⚙️ ${esc(j.problemCauses)}</div>` : ''}
           </td>
           <td>
-            ${isReceived ? `<b style="color:#0284c7;">✓ ${esc(j.receivedBy)}</b><br><span class="small" style="color:#64748b;">📅 ${esc(j.receivedAt || '--')}</span>` : `<span class="pill" style="background:#fee2e2; color:#991b1b; font-weight:700; border:1px solid #fca5a5;">⏳ For Receiving</span>`}
+            ${isReceived ? `<b style="color:#0284c7;">✓ ${esc(j.receivedBy)}</b><br><span class="small" style="color:#64748b;">📅 ${esc(j.receivedAt || '--')}</span>${(() => { const sigUrl = resolveSignatureDataUrl(j.receivedBy, recMeta.receivedSignature); return sigUrl ? `<img class="table-sig-thumb" src="${sigUrl}" alt="Signature">` : ''; })()}` : `<span class="pill" style="background:#fee2e2; color:#991b1b; font-weight:700; border:1px solid #fca5a5;">⏳ For Receiving</span>`}
             ${renderHandlingBadge(j, isReceived)}
           </td>
           <td>
@@ -6676,6 +7093,13 @@ window.editJob = (id, targetTab = 'repair') => {
   if ($('modalDateRequested')) $('modalDateRequested').textContent = j.requestedAt || '--';
   if ($('modalDateAccepted')) $('modalDateAccepted').value = j.receivedAt || '';
   if ($('receivedBy')) $('receivedBy').value = j.receivedBy || '';
+  if ($('receivedBySelect')) {
+    const matched = findSignatureByName(j.receivedBy || '');
+    $('receivedBySelect').value = matched ? matched.name : '';
+  }
+  if (typeof updateReceivingSignaturePreview === 'function') {
+    updateReceivingSignaturePreview(j.receivedBy || '', recMeta.receivedSignature || '');
+  }
   if ($('receivingComment')) $('receivingComment').value = recMeta.comment || '';
   if ($('thirdPartyVendor')) $('thirdPartyVendor').value = recMeta.vendor || '';
   syncReceivingHandlingUI(recMeta.handling, false);
@@ -6849,6 +7273,7 @@ $('updateForm').addEventListener('submit', async e => {
   const j = jobs.find(x => x && (String(x.id) === String(editVal) || String(x.jobNo) === String(editVal) || x.id == editVal));
   if (!j) return;
 
+  const prevReceiver = j.receivedBy || '';
   const receiver = $('receivedBy').value.trim();
   const customAcceptedAt = $('modalDateAccepted').value.trim();
 
@@ -6864,8 +7289,14 @@ $('updateForm').addEventListener('submit', async e => {
   const selectedHandling = document.querySelector('input[name="receivingHandling"]:checked')?.value || 'In-House';
   const vendorVal = selectedHandling === 'In-House' ? '' : ($('thirdPartyVendor') ? $('thirdPartyVendor').value.trim() : '');
   const commentVal = $('receivingComment').value.trim();
+  const matchedSigObj = findSignatureByName(receiver);
+  const existingSnapshot = getReceivingMeta(j).receivedSignature;
+  const resolvedRecSig = receiver
+    ? (matchedSigObj ? matchedSigObj.dataUrl : (normalizeSignatureName(receiver) === normalizeSignatureName(prevReceiver) ? existingSnapshot : ''))
+    : '';
 
   j.receivedBy = receiver;
+  j.receivedSignature = resolvedRecSig;
   j.receivingHandling = selectedHandling;
   j.thirdPartyVendor = vendorVal;
   j.receivingComment = commentVal;
@@ -6885,13 +7316,14 @@ $('updateForm').addEventListener('submit', async e => {
   j.remarks = $('remarks').value.trim();
   if ($('repairAssignedCrew')) j.assignedCrew = $('repairAssignedCrew').value.trim();
 
-  // Save repair activity details (including receiving handling/vendor metadata for zero-DDL Supabase sync)
+  // Save repair activity details (including receiving handling/vendor/signature metadata for zero-DDL Supabase sync)
   if ($('mRepairStatus')) {
     j.repairActivity = {
       ...parseRepairActivity(j),
       receivingHandling: selectedHandling,
       thirdPartyVendor: vendorVal,
       receivingComment: commentVal,
+      receivedSignature: resolvedRecSig,
       ppeBonet: $('mPpeBonet') ? $('mPpeBonet').checked : false,
       ppeBoots: $('mPpeBoots') ? $('mPpeBoots').checked : false,
       ppeMask: $('mPpeMask') ? $('mPpeMask').checked : false,
@@ -6919,7 +7351,8 @@ $('updateForm').addEventListener('submit', async e => {
       ...parseRepairActivity(j),
       receivingHandling: selectedHandling,
       thirdPartyVendor: vendorVal,
-      receivingComment: commentVal
+      receivingComment: commentVal,
+      receivedSignature: resolvedRecSig
     };
   }
 
@@ -7003,6 +7436,16 @@ function populateSlipModalWithJob(j) {
   $('slipReceivedAt').textContent = j.receivedAt || 'Pending receipt';
   $('slipTargetDate').textContent = j.targetDate || 'As scheduled / standard turn-around';
   const slipRecMeta = getReceivingMeta(j);
+  const slipRecSigUrl = resolveSignatureDataUrl(j.receivedBy, slipRecMeta.receivedSignature);
+  if ($('slipReceivedSigWrap') && $('slipReceivedSigImg')) {
+    if (slipRecSigUrl && j.receivedBy) {
+      $('slipReceivedSigImg').src = slipRecSigUrl;
+      $('slipReceivedSigWrap').style.display = 'block';
+    } else {
+      $('slipReceivedSigImg').removeAttribute('src');
+      $('slipReceivedSigWrap').style.display = 'none';
+    }
+  }
   if ($('slipReceivingHandling')) {
     $('slipReceivingHandling').textContent = slipRecMeta.handling === 'In-House' ? 'In-House (Engineering)' : slipRecMeta.handling;
   }
@@ -7097,9 +7540,30 @@ function populateSlipModalWithJob(j) {
   }
 
   // Signatures
-  if ($('slipCrewPerformed')) $('slipCrewPerformed').textContent = rep.crewPerformed || j.receivedBy || '____________________';
-  if ($('slipLeaderVerified')) $('slipLeaderVerified').textContent = rep.leaderVerified || (j.receivedBy ? (j.receivedBy + ' / In-Charge') : '____________________');
-  if ($('slipDeptAccepted')) $('slipDeptAccepted').textContent = rep.deptAccepted || j.requester || '____________________';
+  const crewName = rep.crewPerformed || j.assignedCrew || j.receivedBy || '';
+  const leaderName = rep.leaderVerified || (j.receivedBy ? (j.receivedBy + ' / In-Charge') : '');
+  const deptName = rep.deptAccepted || j.requester || '';
+
+  if ($('slipCrewPerformed')) $('slipCrewPerformed').textContent = crewName || '____________________';
+  if ($('slipLeaderVerified')) $('slipLeaderVerified').textContent = leaderName || '____________________';
+  if ($('slipDeptAccepted')) $('slipDeptAccepted').textContent = deptName || '____________________';
+
+  const setSlipSigImg = (wrapId, imgId, personName, fallbackSnap = '') => {
+    const wrap = $(wrapId);
+    const img = $(imgId);
+    if (!wrap || !img) return;
+    const url = personName ? resolveSignatureDataUrl(personName, fallbackSnap) : '';
+    if (url) {
+      img.src = url;
+      wrap.style.display = 'flex';
+    } else {
+      img.removeAttribute('src');
+      wrap.style.display = 'none';
+    }
+  };
+  setSlipSigImg('slipCrewPerformedSigWrap', 'slipCrewPerformedSigImg', crewName, crewName === j.receivedBy ? slipRecMeta.receivedSignature : '');
+  setSlipSigImg('slipLeaderVerifiedSigWrap', 'slipLeaderVerifiedSigImg', leaderName, normalizeSignatureName(leaderName) === normalizeSignatureName(j.receivedBy) ? slipRecMeta.receivedSignature : '');
+  setSlipSigImg('slipDeptAcceptedSigWrap', 'slipDeptAcceptedSigImg', deptName);
 
   $('slipPrintTimestamp').textContent = 'Generated: ' + new Date().toLocaleString('en-US', {
     month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
@@ -7358,10 +7822,14 @@ $('btnExecuteReset').addEventListener('click', async () => {
     }
   }
 
-  // 2. Reset Supabase Cloud DB & Server (preserving Document Control system record)
+  // 2. Reset Supabase Cloud DB & Server (preserving Document Control & Signature Registry system records)
   if (supabaseClient) {
     try {
-      await supabaseClient.from('job_orders').delete().neq('id', DOC_CONTROL_RECORD_ID);
+      await supabaseClient
+        .from('job_orders')
+        .delete()
+        .neq('id', DOC_CONTROL_RECORD_ID)
+        .neq('id', SIGNATURE_REGISTRY_RECORD_ID);
     } catch (e) {
       console.warn('[MHC] Supabase reset error:', e);
     }
@@ -7839,12 +8307,447 @@ if ($('btnTvAutoCycle')) {
   });
 }
 
+// =========================================================================
+// SIGNATURE REGISTRATION MODAL, CANVAS DRAW, IMAGE UPLOAD & AUTO-PASTE
+// =========================================================================
+let sigCurrentMode = 'draw'; // 'draw' | 'upload'
+let sigInkColor = '#0f172a';
+let sigCanvasHasInk = false;
+let sigIsDrawing = false;
+let sigLastPt = null;
+let sigUploadedDataUrl = '';
+let sigEditingOriginalDataUrl = '';
+
+function resetSignatureCanvas() {
+  const canvas = $('sigDrawCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  sigCanvasHasInk = false;
+  sigLastPt = null;
+}
+
+function setSignatureMode(mode) {
+  sigCurrentMode = mode === 'upload' ? 'upload' : 'draw';
+  if ($('btnSigModeDraw')) $('btnSigModeDraw').classList.toggle('active', sigCurrentMode === 'draw');
+  if ($('btnSigModeUpload')) $('btnSigModeUpload').classList.toggle('active', sigCurrentMode === 'upload');
+  if ($('sigDrawPanel')) $('sigDrawPanel').style.display = sigCurrentMode === 'draw' ? 'block' : 'none';
+  if ($('sigUploadPanel')) $('sigUploadPanel').style.display = sigCurrentMode === 'upload' ? 'block' : 'none';
+}
+
+function getTrimmedBounds(ctx, w, h) {
+  const imgData = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (imgData[(y * w + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) return null;
+  const pad = 6;
+  minX = Math.max(0, minX - pad);
+  minY = Math.max(0, minY - pad);
+  maxX = Math.min(w - 1, maxX + pad);
+  maxY = Math.min(h - 1, maxY + pad);
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
+function exportTrimmedCanvasDataUrl(sourceCanvas) {
+  const ctx = sourceCanvas.getContext('2d');
+  const bounds = getTrimmedBounds(ctx, sourceCanvas.width, sourceCanvas.height);
+  if (!bounds) return '';
+  const maxW = 420, maxH = 140;
+  const scale = Math.min(1, maxW / bounds.w, maxH / bounds.h);
+  const outW = Math.max(1, Math.round(bounds.w * scale));
+  const outH = Math.max(1, Math.round(bounds.h * scale));
+  const out = document.createElement('canvas');
+  out.width = outW;
+  out.height = outH;
+  out.getContext('2d').drawImage(sourceCanvas, bounds.x, bounds.y, bounds.w, bounds.h, 0, 0, outW, outH);
+  return out.toDataURL('image/png');
+}
+
+function processUploadedSignatureFile(file, removeWhiteBg) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 420, maxH = 140;
+        const scale = Math.min(1, maxW / (img.width || 1), maxH / (img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        if (removeWhiteBg) {
+          const idata = ctx.getImageData(0, 0, w, h);
+          const d = idata.data;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i] > 228 && d[i + 1] > 228 && d[i + 2] > 228) {
+              d[i + 3] = 0;
+            }
+          }
+          ctx.putImageData(idata, 0, 0);
+        }
+        const trimmed = exportTrimmedCanvasDataUrl(off);
+        resolve(trimmed || off.toDataURL('image/png'));
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function resetSignatureForm(prefillName = '') {
+  if ($('sigEditId')) $('sigEditId').value = '';
+  if ($('sigPersonName')) $('sigPersonName').value = prefillName || '';
+  if ($('sigPersonRole')) $('sigPersonRole').value = '';
+  if ($('sigUploadInput')) $('sigUploadInput').value = '';
+  if ($('sigUploadPreviewImg')) $('sigUploadPreviewImg').removeAttribute('src');
+  if ($('sigUploadPreviewWrap')) $('sigUploadPreviewWrap').style.display = 'none';
+  if ($('btnCancelSigEdit')) $('btnCancelSigEdit').style.display = 'none';
+  if ($('btnSaveSignature')) $('btnSaveSignature').textContent = '💾 Save & Register Signature';
+  sigUploadedDataUrl = '';
+  sigEditingOriginalDataUrl = '';
+  resetSignatureCanvas();
+  setSignatureMode('draw');
+}
+
+function updateReceivingSignaturePreview(name, existingSnapshot = '') {
+  const box = $('receivingSignaturePreviewBox');
+  if (!box) return;
+  const trimmed = String(name || '').trim();
+  if (!trimmed) {
+    box.className = 'sig-autopaste-box';
+    box.innerHTML = '<span>✍️ Pumili o mag-type ng registered name para awtomatikong mag-paste ang pirma.</span>';
+    return;
+  }
+  const registered = findSignatureByName(trimmed);
+  const sigUrl = registered ? registered.dataUrl : (existingSnapshot && String(existingSnapshot).startsWith('data:image/') ? existingSnapshot : '');
+  if (sigUrl) {
+    box.className = 'sig-autopaste-box matched';
+    box.innerHTML = `
+      <div>
+        <strong>✓ Signature Auto-Pasted</strong>
+        <div class="small" style="color:#15803d;">${registered ? esc(registered.name) + (registered.role ? ' • ' + esc(registered.role) : '') : esc(trimmed) + ' (Saved on record)'}</div>
+      </div>
+      <img class="sig-autopaste-img" src="${sigUrl}" alt="Auto-pasted Signature">
+    `;
+  } else {
+    box.className = 'sig-autopaste-box unmatched';
+    const safeName = esc(trimmed);
+    box.innerHTML = `
+      <div>
+        <strong>⚠️ Walang registered signature para kay "${safeName}"</strong>
+        <div class="small" style="color:#b45309;">I-register ang pirma para mag-auto-paste sa Receiving &amp; PDF Slip.</div>
+      </div>
+      <button type="button" class="secondary sm" id="btnRegisterMissingSigInline" style="border-color:#d97706; color:#b45309; background:#ffffff;">✍️ Register Now</button>
+    `;
+    const btn = $('btnRegisterMissingSigInline');
+    if (btn) btn.addEventListener('click', () => openSignatureRegistryModal(trimmed));
+  }
+}
+
+function refreshSignatureUI() {
+  const list = Array.isArray(signatureRegistryState.signatures)
+    ? [...signatureRegistryState.signatures].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
+    : [];
+
+  if ($('sigRegistryCountBadge')) $('sigRegistryCountBadge').textContent = list.length;
+  if ($('sigListCountText')) $('sigListCountText').textContent = `${list.length} Registered`;
+
+  if ($('registeredPersonnelDatalist')) {
+    $('registeredPersonnelDatalist').innerHTML = list
+      .map(s => `<option value="${esc(s.name)}">${s.role ? esc(s.role) : ''}</option>`)
+      .join('');
+  }
+
+  if ($('receivedBySelect')) {
+    const prevVal = $('receivedBySelect').value || ($('receivedBy') ? $('receivedBy').value : '');
+    $('receivedBySelect').innerHTML = '<option value="">-- Quick-select Registered Personnel (Auto-paste Signature) --</option>' +
+      list.map(s => `<option value="${esc(s.name)}">✍️ ${esc(s.name)}${s.role ? ' (' + esc(s.role) + ')' : ''}</option>`).join('');
+    const matchedPrev = findSignatureByName(prevVal);
+    if (matchedPrev) $('receivedBySelect').value = matchedPrev.name;
+  }
+
+  const container = $('registeredSignaturesList');
+  if (container) {
+    if (!list.length) {
+      container.innerHTML = '<div class="empty" style="grid-column:1/-1; padding:24px;">Wala pang naka-register na pirma. Mag-draw o mag-upload sa itaas para makapagsimula.</div>';
+    } else {
+      container.innerHTML = list.map(s => `
+        <div class="sig-card">
+          <div>
+            <div style="font-weight:800; font-size:13.5px; color:#0f172a;">${esc(s.name)}</div>
+            <div class="small" style="color:#64748b;">${s.role ? esc(s.role) : 'Engineering / Staff'}</div>
+          </div>
+          <div class="sig-card-img-wrap">
+            <img class="sig-card-img" src="${s.dataUrl}" alt="${esc(s.name)}">
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:6px;">
+            <button type="button" class="secondary sm" onclick="editRegisteredSignature('${esc(s.id)}')">✏️ Edit</button>
+            <button type="button" class="danger sm" onclick="deleteRegisteredSignature('${esc(s.id)}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  if ($('jobModal') && $('jobModal').classList.contains('show') && $('receivedBy')) {
+    updateReceivingSignaturePreview($('receivedBy').value);
+  }
+  if ($('slipModal') && $('slipModal').classList.contains('show') && currentSlipJob) {
+    populateSlipModalWithJob(currentSlipJob);
+  }
+  render();
+}
+
+window.openSignatureRegistryModal = (prefillName = '') => {
+  resetSignatureForm(prefillName);
+  refreshSignatureUI();
+  if ($('signatureRegistryModal')) $('signatureRegistryModal').classList.add('show');
+  setTimeout(() => {
+    if ($('sigPersonName') && !($('sigPersonName').value || '').trim()) {
+      $('sigPersonName').focus();
+    }
+  }, 120);
+};
+
+function closeSignatureRegistryModal() {
+  if ($('signatureRegistryModal')) $('signatureRegistryModal').classList.remove('show');
+}
+
+window.editRegisteredSignature = id => {
+  const sig = (signatureRegistryState.signatures || []).find(s => s && String(s.id) === String(id));
+  if (!sig) return;
+  if ($('sigEditId')) $('sigEditId').value = sig.id;
+  if ($('sigPersonName')) $('sigPersonName').value = sig.name || '';
+  if ($('sigPersonRole')) $('sigPersonRole').value = sig.role || '';
+  if ($('btnCancelSigEdit')) $('btnCancelSigEdit').style.display = 'inline-flex';
+  if ($('btnSaveSignature')) $('btnSaveSignature').textContent = '💾 Update Signature';
+  sigEditingOriginalDataUrl = sig.dataUrl || '';
+  sigUploadedDataUrl = sig.dataUrl || '';
+  resetSignatureCanvas();
+  setSignatureMode('upload');
+  if ($('sigUploadPreviewImg') && $('sigUploadPreviewWrap') && sig.dataUrl) {
+    $('sigUploadPreviewImg').src = sig.dataUrl;
+    $('sigUploadPreviewWrap').style.display = 'block';
+  }
+  toast(`Nag-eedit ng pirma para kay ${sig.name}.`);
+};
+
+window.deleteRegisteredSignature = async id => {
+  const sig = (signatureRegistryState.signatures || []).find(s => s && String(s.id) === String(id));
+  if (!sig) return;
+  if (!confirm(`Tanggalin ang registered signature ni ${sig.name}?`)) return;
+  signatureRegistryState = {
+    signatures: (signatureRegistryState.signatures || []).filter(s => s && String(s.id) !== String(id)),
+    updatedAt: new Date().toISOString()
+  };
+  refreshSignatureUI();
+  await syncSignaturesToCloud(true);
+};
+
+// Setup Canvas Pointer Events
+(function initSignaturePad() {
+  const canvas = $('sigDrawCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  const getCanvasPoint = e => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / (rect.width || 1);
+    const scaleY = canvas.height / (rect.height || 1);
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    sigIsDrawing = true;
+    sigLastPt = getCanvasPoint(e);
+    const lw = parseFloat($('sigStrokeWidth') ? $('sigStrokeWidth').value : '2.8') || 2.8;
+    ctx.fillStyle = sigInkColor;
+    ctx.beginPath();
+    ctx.arc(sigLastPt.x, sigLastPt.y, lw / 2, 0, Math.PI * 2);
+    ctx.fill();
+    sigCanvasHasInk = true;
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!sigIsDrawing || !sigLastPt) return;
+    e.preventDefault();
+    const pt = getCanvasPoint(e);
+    const lw = parseFloat($('sigStrokeWidth') ? $('sigStrokeWidth').value : '2.8') || 2.8;
+    ctx.strokeStyle = sigInkColor;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sigLastPt.x, sigLastPt.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+    sigLastPt = pt;
+    sigCanvasHasInk = true;
+  });
+
+  const endDraw = e => {
+    if (!sigIsDrawing) return;
+    sigIsDrawing = false;
+    sigLastPt = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  };
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+})();
+
+document.querySelectorAll('.sig-ink-dot').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sigInkColor = btn.dataset.color || '#0f172a';
+    document.querySelectorAll('.sig-ink-dot').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+if ($('btnSigModeDraw')) $('btnSigModeDraw').addEventListener('click', () => setSignatureMode('draw'));
+if ($('btnSigModeUpload')) $('btnSigModeUpload').addEventListener('click', () => setSignatureMode('upload'));
+if ($('btnClearSigCanvas')) $('btnClearSigCanvas').addEventListener('click', resetSignatureCanvas);
+if ($('btnCancelSigEdit')) $('btnCancelSigEdit').addEventListener('click', () => resetSignatureForm());
+if ($('btnOpenSignatureRegistry')) $('btnOpenSignatureRegistry').addEventListener('click', () => openSignatureRegistryModal());
+if ($('btnQuickOpenSigRegistry')) {
+  $('btnQuickOpenSigRegistry').addEventListener('click', () => {
+    openSignatureRegistryModal($('receivedBy') ? $('receivedBy').value.trim() : '');
+  });
+}
+if ($('closeSignatureModal')) $('closeSignatureModal').addEventListener('click', closeSignatureRegistryModal);
+if ($('signatureRegistryModal')) {
+  $('signatureRegistryModal').addEventListener('click', e => {
+    if (e.target === $('signatureRegistryModal')) closeSignatureRegistryModal();
+  });
+}
+
+async function handleSigUploadChange() {
+  const file = $('sigUploadInput') && $('sigUploadInput').files ? $('sigUploadInput').files[0] : null;
+  if (!file) return;
+  try {
+    const removeBg = $('sigRemoveWhiteBg') ? $('sigRemoveWhiteBg').checked : true;
+    sigUploadedDataUrl = await processUploadedSignatureFile(file, removeBg);
+    if ($('sigUploadPreviewImg') && $('sigUploadPreviewWrap')) {
+      $('sigUploadPreviewImg').src = sigUploadedDataUrl;
+      $('sigUploadPreviewWrap').style.display = 'block';
+    }
+  } catch (err) {
+    toast('⚠️ Hindi mabasa ang napiling image file.');
+  }
+}
+if ($('sigUploadInput')) $('sigUploadInput').addEventListener('change', handleSigUploadChange);
+if ($('sigRemoveWhiteBg')) $('sigRemoveWhiteBg').addEventListener('change', handleSigUploadChange);
+
+if ($('btnSaveSignature')) {
+  $('btnSaveSignature').addEventListener('click', async () => {
+    const name = ($('sigPersonName') ? $('sigPersonName').value : '').trim();
+    const role = ($('sigPersonRole') ? $('sigPersonRole').value : '').trim();
+    const editId = ($('sigEditId') ? $('sigEditId').value : '').trim();
+
+    if (!name) {
+      toast('⚠️ Pakilagay ang Personnel Full Name.');
+      if ($('sigPersonName')) $('sigPersonName').focus();
+      return;
+    }
+
+    let dataUrl = '';
+    if (sigCurrentMode === 'draw') {
+      if (sigCanvasHasInk && $('sigDrawCanvas')) {
+        dataUrl = exportTrimmedCanvasDataUrl($('sigDrawCanvas'));
+      } else if (editId && sigEditingOriginalDataUrl) {
+        dataUrl = sigEditingOriginalDataUrl;
+      }
+    } else {
+      dataUrl = sigUploadedDataUrl || (editId ? sigEditingOriginalDataUrl : '');
+    }
+
+    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+      toast('⚠️ Pakipirma sa canvas o mag-upload ng signature image muna.');
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    const list = Array.isArray(signatureRegistryState.signatures) ? [...signatureRegistryState.signatures] : [];
+    const norm = normalizeSignatureName(name);
+    const existingIdx = list.findIndex(s =>
+      (editId && String(s.id) === editId) ||
+      (!editId && normalizeSignatureName(s.name) === norm)
+    );
+
+    const entry = {
+      id: existingIdx >= 0 ? list[existingIdx].id : ('sig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+      name,
+      role,
+      dataUrl,
+      updatedAt: nowIso
+    };
+
+    if (existingIdx >= 0) {
+      list[existingIdx] = entry;
+    } else {
+      list.push(entry);
+    }
+
+    signatureRegistryState = { signatures: list, updatedAt: nowIso };
+    refreshSignatureUI();
+
+    if ($('jobModal') && $('jobModal').classList.contains('show') && $('receivedBy')) {
+      if (!$('receivedBy').value.trim() || normalizeSignatureName($('receivedBy').value) === norm) {
+        $('receivedBy').value = entry.name;
+        if ($('receivedBySelect')) $('receivedBySelect').value = entry.name;
+        updateReceivingSignaturePreview(entry.name);
+      }
+    }
+
+    resetSignatureForm();
+    await syncSignaturesToCloud(true);
+  });
+}
+
+if ($('receivedBySelect')) {
+  $('receivedBySelect').addEventListener('change', function() {
+    if (this.value && $('receivedBy')) {
+      $('receivedBy').value = this.value;
+    }
+    updateReceivingSignaturePreview($('receivedBy') ? $('receivedBy').value : '');
+  });
+}
+
+if ($('receivedBy')) {
+  $('receivedBy').addEventListener('input', function() {
+    const matched = findSignatureByName(this.value);
+    if ($('receivedBySelect')) {
+      $('receivedBySelect').value = matched ? matched.name : '';
+    }
+    updateReceivingSignaturePreview(this.value);
+  });
+}
+
 // Startup Initialization
 loadSessionAuth();
 loadDocControlLocal();
-applyDocControlToUI();
-checkInitialPortal();
+loadSignaturesLocal();
 loadLocalStorage();
+applyDocControlToUI();
+refreshSignatureUI();
+checkInitialPortal();
 updateDesktopNotifUI();
 updateAlarmToggleUI();
 render();
