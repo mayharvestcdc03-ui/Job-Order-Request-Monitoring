@@ -129,6 +129,7 @@ function mergeJobs(serverJobs, incomingJobs) {
         receivingHandling: inc.receivingHandling !== undefined ? inc.receivingHandling : (existing.receivingHandling || ''),
         thirdPartyVendor: inc.thirdPartyVendor !== undefined ? inc.thirdPartyVendor : (existing.thirdPartyVendor || ''),
         receivedSignature: inc.receivedSignature !== undefined ? inc.receivedSignature : (existing.receivedSignature || ''),
+        requestPhoto: inc.requestPhoto !== undefined ? inc.requestPhoto : (existing.requestPhoto || ''),
         completedAt: inc.completedAt || existing.completedAt || ''
       });
     }

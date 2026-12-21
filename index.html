@@ -1589,6 +1589,143 @@ footer {
   box-shadow: none;
 }
 
+/* =========================================================================
+   REQUEST PHOTO ATTACHMENT (AUTO-COMPRESSED <= 45 KB)
+   ========================================================================= */
+.req-photo-box {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.req-photo-box.is-dragover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.req-photo-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.req-photo-pick-btn {
+  width: auto;
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #93c5fd;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.req-photo-pick-btn:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+  transform: none;
+}
+.req-photo-preview-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.req-photo-preview-img {
+  width: 92px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: #f1f5f9;
+}
+.req-photo-meta {
+  flex: 1;
+  min-width: 160px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.4;
+}
+.req-photo-size-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.table-photo-btn {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 8px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none;
+}
+.table-photo-btn:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0c4a6e;
+  transform: none;
+  box-shadow: none;
+}
+.table-photo-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  flex-shrink: 0;
+}
+#photoViewerModal {
+  z-index: 1200;
+}
+#photoViewerImg {
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: block;
+  margin: 0 auto;
+}
+#slipPhotoRow {
+  border-top: 1px solid #cbd5e1;
+  padding: 8px 10px;
+}
+.slip-photo-img {
+  max-height: 150px;
+  max-width: 280px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  display: block;
+  margin-top: 4px;
+  cursor: pointer;
+}
+
 .portal-quick-chips {
   display: flex;
   gap: 6px;
@@ -3145,6 +3282,32 @@ footer {
           <label for="details">Detailed Description of Request / Problem *</label>
           <textarea id="details" required placeholder="Describe the specific malfunction, repair requirements, or facility concern..."></textarea>
         </div>
+
+        <div class="full">
+          <div id="requestPhotoDropzone" class="req-photo-box">
+            <label for="requestPhotoInput" style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 3px;">
+              📷 Attach Photo of Request / Problem (Optional — Auto-Compressed)
+            </label>
+            <div class="small" style="color: #64748b;">
+              Opsyonal: Mag-upload o kumuha ng larawan ng sira/request. Awtomatikong pinapaliit (&le; 45 KB) para tipid sa storage at mabilis i-sync.
+            </div>
+            <input type="file" id="requestPhotoInput" accept="image/*" style="display: none;">
+            <div class="req-photo-bar">
+              <button type="button" id="btnPickRequestPhoto" class="secondary req-photo-pick-btn">
+                <span>📷</span> Pumili / Kumuha ng Larawan
+              </button>
+              <span id="requestPhotoStatus" class="small" style="color: #64748b;">Walang napiling larawan (pwede rin mag-drag &amp; drop dito).</span>
+            </div>
+            <div id="requestPhotoPreviewWrap" class="req-photo-preview-wrap" style="display: none;">
+              <img id="requestPhotoPreviewImg" class="req-photo-preview-img" alt="Request Photo Preview" title="I-click para palakihin">
+              <div class="req-photo-meta">
+                <div><span id="requestPhotoSizeInfo" class="req-photo-size-pill">Compressed</span></div>
+                <div class="small" style="color: #64748b;">I-click ang thumbnail para tingnan nang buo.</div>
+              </div>
+              <button type="button" id="btnRemoveRequestPhoto" class="danger sm" style="width: auto;">✕ Remove</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="actions">
@@ -3839,6 +4002,14 @@ footer {
           <div id="modalCausesText" style="font-size: 13.5px; font-weight: 600; color: #0369a1; margin-top: 3px;"></div>
         </div>
 
+        <div id="modalRequestPhotoBox" style="display: none; margin-bottom: 14px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 11.5px; font-weight: 700; color: #0369a1; text-transform: uppercase; margin-bottom: 8px;">📷 Attached Request Photo</div>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <img id="modalRequestPhotoImg" alt="Attached Request Photo" style="max-height: 110px; max-width: 180px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer; background: #ffffff;">
+            <button type="button" class="secondary sm" id="btnModalViewPhoto" style="width: auto; border-color: #7dd3fc; color: #0369a1; background: #ffffff;">🔍 View Full Photo</button>
+          </div>
+        </div>
+
         <div class="grid grid-2" style="margin-bottom: 14px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
           <div>
             <label style="font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 3px;">Submission Date (Date Requested)</label>
@@ -4153,6 +4324,10 @@ footer {
                 JOB ORDER No. <span id="slipHeaderJobNo" style="color:#1e3a8a; margin-left:4px;">MHC-JO-000</span>
               </td>
             </tr>
+            <tr>
+              <td class="slip-oh-doc-label">Status</td>
+              <td class="slip-oh-doc-val"><span id="slipHeaderStatus" class="pill p-Pending" style="font-size:10px; padding:2px 7px;">Pending</span></td>
+            </tr>
           </table>
         </div>
       </div>
@@ -4178,6 +4353,7 @@ footer {
         <div class="slip-meta-item">
           <label>Current Status</label>
           <div><span id="slipStatusBadge" class="pill">Pending</span></div>
+          <div id="slipOverdueNote" style="display:none; font-size:10px; font-weight:800; color:#b91c1c; margin-top:3px;"></div>
         </div>
       </div>
 
@@ -4212,6 +4388,10 @@ footer {
           <label>Details of Problem / Nature of Work Requested</label>
           <div class="val" id="slipDetails" style="min-height: 50px; white-space: pre-line;">--</div>
         </div>
+        <div id="slipPhotoRow" class="slip-cell border-b-0" style="display: none; border-top: 1px solid #cbd5e1;">
+          <label>Attached Request Photo (Reference)</label>
+          <img id="slipPhotoImg" class="slip-photo-img" alt="Attached Request Photo" title="I-click para palakihin">
+        </div>
       </div>
 
       <!-- Section B: Engineering Receiving & Assessment -->
@@ -4234,7 +4414,11 @@ footer {
             <div class="val" id="slipTargetDate">As Scheduled</div>
           </div>
         </div>
-        <div class="slip-grid-2">
+        <div class="slip-grid-3">
+          <div class="slip-cell">
+            <label>Job Order Status</label>
+            <div class="val" id="slipSectionBStatus">Pending</div>
+          </div>
           <div class="slip-cell">
             <label>Execution / Handling Type</label>
             <div class="val" id="slipReceivingHandling">In-House (Engineering)</div>
@@ -4338,6 +4522,7 @@ footer {
                 <div style="font-size: 9.5px; line-height: 1.5; min-width: 100px;">
                   <div style="display:flex; justify-content:space-between;"><span>Done</span> <span id="slipStDone" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>Done with concern</span> <span id="slipStConcern" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>Ongoing</span> <span id="slipStOngoing" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>Pending</span> <span id="slipStPending" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>For pull out</span> <span id="slipStPullout" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
                   <div style="display:flex; justify-content:space-between;"><span>3rd Party Repair</span> <span id="slipSt3rdRepair" style="border:1px solid #0f172a; width:12px; height:12px; display:inline-flex; align-items:center; justify-content:center; font-size:9px;"></span></div>
@@ -4586,6 +4771,18 @@ footer {
       </div>
       <div id="registeredSignaturesList" class="sig-cards-grid"></div>
     </div>
+  </div>
+</div>
+
+<!-- Modal: Enlarged Request Photo Viewer -->
+<div class="modal" id="photoViewerModal">
+  <div class="modal-box" style="max-width: 760px;">
+    <div class="modal-head">
+      <h3 id="photoViewerTitle">📷 Request Photo</h3>
+      <button type="button" class="secondary sm" id="closePhotoViewer">✕ Close</button>
+    </div>
+    <div id="photoViewerMeta" class="small" style="margin-bottom: 10px; color: #475569; font-weight: 600;"></div>
+    <img id="photoViewerImg" alt="Request Photo">
   </div>
 </div>
 
@@ -5643,6 +5840,15 @@ function getReceivingMeta(j) {
   return { handling, vendor, comment, receivedSignature };
 }
 
+function getJobRequestPhoto(j) {
+  if (!j || typeof j !== 'object') return '';
+  const rep = parseRepairActivity(j);
+  const raw = typeof j.requestPhoto === 'string' && j.requestPhoto
+    ? j.requestPhoto
+    : (typeof rep.requestPhoto === 'string' ? rep.requestPhoto : '');
+  return raw && raw.startsWith('data:image/') ? raw : '';
+}
+
 function hydrateJobRecord(j) {
   if (!j || typeof j !== 'object') return j;
   const meta = getReceivingMeta(j);
@@ -5650,8 +5856,247 @@ function hydrateJobRecord(j) {
   j.thirdPartyVendor = meta.vendor;
   j.receivingComment = meta.comment;
   j.receivedSignature = meta.receivedSignature;
+  j.requestPhoto = getJobRequestPhoto(j);
   return j;
 }
+
+function renderTablePhotoChip(j) {
+  const photo = getJobRequestPhoto(j);
+  if (!photo) return '';
+  return `<div style="margin-top:6px;"><button type="button" class="table-photo-btn" onclick="openPhotoViewer('${esc(j.id)}')" title="I-click para tingnan ang buong larawan"><img class="table-photo-thumb" src="${photo}" alt="Request photo"><span>📷 View Photo</span></button></div>`;
+}
+
+// =========================================================================
+// REQUEST PHOTO UPLOAD, AUTO-COMPRESSION (<= 45 KB) & LIGHTBOX VIEWER
+// =========================================================================
+let pendingRequestPhoto = '';
+let isCompressingRequestPhoto = false;
+
+function formatBytesCompact(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${Math.round(n)} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function detectWebpEncoderSupport() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 2;
+    c.height = 2;
+    return c.toDataURL('image/webp', 0.6).startsWith('data:image/webp');
+  } catch (_) {
+    return false;
+  }
+}
+
+async function compressRequestPhoto(file) {
+  const isImage = file && (
+    (file.type && file.type.startsWith('image/')) ||
+    /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name || '')
+  );
+  if (!isImage) {
+    throw new Error('Pumili lamang ng valid image file (JPG, PNG, WEBP).');
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    throw new Error('Masyadong malaki ang file (max 20 MB bago i-compress).');
+  }
+
+  const objUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Hindi mabasa ang larawan. Subukan ang ibang photo.'));
+      el.src = objUrl;
+    });
+
+    const natW = img.naturalWidth || img.width || 1;
+    const natH = img.naturalHeight || img.height || 1;
+    const useWebp = detectWebpEncoderSupport();
+    const mime = useWebp ? 'image/webp' : 'image/jpeg';
+    const format = useWebp ? 'WebP' : 'JPEG';
+    const MAX_PHOTO_BYTES = 45 * 1024;
+
+    const encodeAt = (maxEdge, quality) => {
+      const scale = Math.min(1, maxEdge / Math.max(natW, natH));
+      const width = Math.max(1, Math.round(natW * scale));
+      const height = Math.max(1, Math.round(natH * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL(mime, quality);
+      const b64Len = dataUrl.length - dataUrl.indexOf(',') - 1;
+      const bytes = Math.round(b64Len * 0.75);
+      return { dataUrl, bytes, width, height };
+    };
+
+    const attempts = [
+      [720, 0.68], [720, 0.56], [720, 0.46], [720, 0.36],
+      [560, 0.55], [560, 0.44], [560, 0.34],
+      [440, 0.38]
+    ];
+
+    let best = null;
+    for (const [maxEdge, q] of attempts) {
+      const res = encodeAt(maxEdge, q);
+      best = res;
+      if (res.bytes <= MAX_PHOTO_BYTES) break;
+    }
+
+    return {
+      dataUrl: best.dataUrl,
+      originalBytes: file.size,
+      compressedBytes: best.bytes,
+      width: best.width,
+      height: best.height,
+      format
+    };
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+}
+
+function resetRequestPhotoUI() {
+  pendingRequestPhoto = '';
+  isCompressingRequestPhoto = false;
+  if ($('requestPhotoInput')) $('requestPhotoInput').value = '';
+  if ($('requestPhotoPreviewWrap')) $('requestPhotoPreviewWrap').style.display = 'none';
+  if ($('requestPhotoPreviewImg')) $('requestPhotoPreviewImg').removeAttribute('src');
+  if ($('requestPhotoStatus')) {
+    $('requestPhotoStatus').textContent = 'Walang napiling larawan (pwede rin mag-drag & drop dito).';
+    $('requestPhotoStatus').style.color = '#64748b';
+  }
+  if ($('requestPhotoSizeInfo')) $('requestPhotoSizeInfo').textContent = '';
+}
+
+async function handleSelectedRequestPhoto(file) {
+  if (!file) return;
+  isCompressingRequestPhoto = true;
+  if ($('requestPhotoStatus')) {
+    $('requestPhotoStatus').textContent = '⏳ Pinapaliit ang larawan...';
+    $('requestPhotoStatus').style.color = '#2563eb';
+  }
+  try {
+    const res = await compressRequestPhoto(file);
+    pendingRequestPhoto = res.dataUrl;
+    if ($('requestPhotoPreviewImg')) $('requestPhotoPreviewImg').src = res.dataUrl;
+    if ($('requestPhotoPreviewWrap')) $('requestPhotoPreviewWrap').style.display = 'flex';
+    const summary = `✓ ${formatBytesCompact(res.originalBytes)} → ${formatBytesCompact(res.compressedBytes)} (${res.format} • ${res.width}×${res.height})`;
+    if ($('requestPhotoSizeInfo')) $('requestPhotoSizeInfo').textContent = summary;
+    if ($('requestPhotoStatus')) {
+      $('requestPhotoStatus').textContent = 'Handa nang i-submit kasama ang request.';
+      $('requestPhotoStatus').style.color = '#047857';
+    }
+  } catch (err) {
+    resetRequestPhotoUI();
+    const msg = err && err.message ? err.message : 'Hindi ma-upload ang larawan.';
+    if ($('requestPhotoStatus')) {
+      $('requestPhotoStatus').textContent = '❌ ' + msg;
+      $('requestPhotoStatus').style.color = '#dc2626';
+    }
+    toast('⚠️ ' + msg);
+  } finally {
+    isCompressingRequestPhoto = false;
+  }
+}
+
+window.openPhotoViewer = (jobIdOrDirect, customTitle = '', customMeta = '') => {
+  const modal = $('photoViewerModal');
+  const img = $('photoViewerImg');
+  const titleEl = $('photoViewerTitle');
+  const metaEl = $('photoViewerMeta');
+  if (!modal || !img) return;
+
+  if (typeof jobIdOrDirect === 'string' && jobIdOrDirect.startsWith('data:image/')) {
+    img.src = jobIdOrDirect;
+    if (titleEl) titleEl.textContent = customTitle || '📷 Request Photo Preview';
+    if (metaEl) metaEl.textContent = customMeta || '';
+    modal.classList.add('show');
+    return;
+  }
+
+  const j = jobs.find(x => x && (String(x.id) === String(jobIdOrDirect) || String(x.jobNo) === String(jobIdOrDirect)));
+  if (!j) {
+    toast('Hindi mahanap ang Job Order para sa larawan.');
+    return;
+  }
+  const photo = getJobRequestPhoto(j);
+  if (!photo) {
+    toast('Walang naka-attach na larawan ang request na ito.');
+    return;
+  }
+  img.src = photo;
+  if (titleEl) titleEl.textContent = `📷 Request Photo — ${j.jobNo}`;
+  if (metaEl) metaEl.textContent = `${j.department || ''} • ${j.area || ''}${j.equipment ? ' • ' + j.equipment : ''}`;
+  modal.classList.add('show');
+};
+
+function closePhotoViewer() {
+  if ($('photoViewerModal')) $('photoViewerModal').classList.remove('show');
+  if ($('photoViewerImg')) $('photoViewerImg').removeAttribute('src');
+}
+
+if ($('btnPickRequestPhoto') && $('requestPhotoInput')) {
+  $('btnPickRequestPhoto').addEventListener('click', () => $('requestPhotoInput').click());
+}
+if ($('requestPhotoInput')) {
+  $('requestPhotoInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) handleSelectedRequestPhoto(file);
+  });
+}
+if ($('btnRemoveRequestPhoto')) {
+  $('btnRemoveRequestPhoto').addEventListener('click', resetRequestPhotoUI);
+}
+if ($('requestPhotoPreviewImg')) {
+  $('requestPhotoPreviewImg').addEventListener('click', () => {
+    if (pendingRequestPhoto) {
+      openPhotoViewer(pendingRequestPhoto, '📷 Request Photo Preview', $('requestPhotoSizeInfo') ? $('requestPhotoSizeInfo').textContent : '');
+    }
+  });
+}
+if ($('requestPhotoDropzone')) {
+  const dz = $('requestPhotoDropzone');
+  ['dragenter', 'dragover'].forEach(evName => {
+    dz.addEventListener(evName, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dz.classList.add('is-dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(evName => {
+    dz.addEventListener(evName, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dz.classList.remove('is-dragover');
+    });
+  });
+  dz.addEventListener('drop', e => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) handleSelectedRequestPhoto(file);
+  });
+}
+if ($('requestForm')) {
+  $('requestForm').addEventListener('reset', () => {
+    setTimeout(resetRequestPhotoUI, 0);
+  });
+}
+if ($('closePhotoViewer')) $('closePhotoViewer').addEventListener('click', closePhotoViewer);
+if ($('photoViewerModal')) {
+  $('photoViewerModal').addEventListener('click', e => {
+    if (e.target === $('photoViewerModal')) closePhotoViewer();
+  });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('photoViewerModal') && $('photoViewerModal').classList.contains('show')) {
+    closePhotoViewer();
+  }
+});
 
 function renderHandlingBadge(j, showInHouse = false) {
   const { handling, vendor } = getReceivingMeta(j);
@@ -5667,6 +6112,28 @@ function renderHandlingBadge(j, showInHouse = false) {
     ? `<div class="small" style="color:#4338ca; font-weight:600; margin-top:2px;">🏭 ${esc(vendor)}</div>`
     : '';
   return badge ? `<div style="margin-top:2px;">${badge}${vendorHtml}</div>` : '';
+}
+
+function getDisplayJobStatus(j) {
+  if (j && (j.deletedBy || j.status === 'Deleted')) return 'Deleted';
+  return String((j && j.status) || 'Pending');
+}
+
+function getStatusPillClass(statusLabel) {
+  if (statusLabel === 'Deleted') return 'p-Rework';
+  if (statusLabel === 'Done with concern') return 'p-Done-with-concern';
+  if (statusLabel === 'For pull out') return 'p-For-pull-out';
+  return 'p-' + String(statusLabel || 'Pending').replace(/\s+/g, '-');
+}
+
+function getScheduleStatusLabel(j) {
+  if (!j) return 'On Track';
+  if (j.deletedBy || j.status === 'Cancelled' || j.status === 'Deleted') return 'Deleted';
+  if (j.status === 'Done' || j.status === 'Done with concern') return 'Completed';
+  if (typeof isJobOverdue === 'function' && isJobOverdue(j)) {
+    return 'Overdue (' + getDaysOverdue(j) + 'd)';
+  }
+  return 'On Track';
 }
 
 function renderStatusBadge(j) {
@@ -6169,6 +6636,38 @@ function updateAlarmStatusUI(overdueCount) {
   updateAlarmToggleUI();
 }
 
+function saveJobsToLocalStorage(list) {
+  const arr = Array.isArray(list) ? list : [];
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    return true;
+  } catch (e) {
+    // QuotaExceededError fallback: keep requestPhoto only on the latest 25 jobs with photos
+    try {
+      let photoKept = 0;
+      const trimmed = arr.map(j => {
+        if (!j || typeof j !== 'object') return j;
+        const photo = getJobRequestPhoto(j);
+        if (!photo) return j;
+        if (photoKept < 25) {
+          photoKept++;
+          return j;
+        }
+        const clone = { ...j, requestPhoto: '' };
+        if (clone.repairActivity && typeof clone.repairActivity === 'object') {
+          clone.repairActivity = { ...clone.repairActivity, requestPhoto: '' };
+        }
+        return clone;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      return true;
+    } catch (e2) {
+      console.warn('[MHC] localStorage save quota warning:', e2);
+      return false;
+    }
+  }
+}
+
 function loadLocalStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -6228,7 +6727,7 @@ async function fetchCloudData(silent = false) {
         realJobs.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
         isFirstDataLoad = false;
         jobs = realJobs;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+        saveJobsToLocalStorage(jobs);
         setSyncStatus('online');
         if (!silent) toast('Connected to Supabase Cloud DB (Live Sync Active)');
         render();
@@ -6274,7 +6773,7 @@ async function fetchCloudData(silent = false) {
       updatedList.forEach(j => { if (j && (j.id || j.jobNo)) knownJobIds.add(j.id || j.jobNo); });
       isFirstDataLoad = false;
       jobs = updatedList;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+      saveJobsToLocalStorage(jobs);
       setSyncStatus('online');
       if (!silent) toast('Synchronized with local server.');
       render();
@@ -6293,24 +6792,28 @@ async function fetchCloudData(silent = false) {
 }
 
 // Cloud Push (Sync)
-async function syncToCloud(showToast = false, replace = false) {
+async function syncToCloud(showToast = false, replace = false, targetJob = null) {
   setSyncStatus('syncing');
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+  saveJobsToLocalStorage(jobs);
+
+  const jobsToPush = (targetJob && !replace && !isSystemRecord(targetJob))
+    ? [targetJob]
+    : jobs.filter(j => j && !isSystemRecord(j));
 
   let supabaseSuccess = false;
   // 1. Sync to Supabase Cloud DB
   if (supabaseClient) {
     try {
-      const cleanRealJobs = jobs.filter(j => j && !isSystemRecord(j));
-      if (cleanRealJobs.length > 0) {
-        const cleanJobs = cleanRealJobs.map(j => {
+      if (jobsToPush.length > 0) {
+        const cleanJobs = jobsToPush.map(j => {
           const meta = getReceivingMeta(j);
           const repObj = {
             ...parseRepairActivity(j),
             receivingHandling: meta.handling,
             thirdPartyVendor: meta.vendor,
             receivingComment: meta.comment,
-            receivedSignature: meta.receivedSignature || ''
+            receivedSignature: meta.receivedSignature || '',
+            requestPhoto: getJobRequestPhoto(j) || ''
           };
           return {
             id: String(j.id),
@@ -6348,10 +6851,11 @@ async function syncToCloud(showToast = false, replace = false) {
 
   // 2. Also push to Local Server if present
   try {
+    const serverPayloadJobs = (targetJob && !replace && !isSystemRecord(targetJob)) ? [targetJob] : jobs;
     const res = await fetch(SYNC_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jobs: jobs, replace: replace })
+      body: JSON.stringify({ jobs: serverPayloadJobs, replace: replace })
     });
     if (res.ok) setSyncStatus('online');
   } catch (err) {}
@@ -6577,6 +7081,10 @@ $('btnManualSync').addEventListener('click', async () => {
 // Form Submission
 $('requestForm').addEventListener('submit', async e => {
   e.preventDefault();
+  if (isCompressingRequestPhoto) {
+    toast('⏳ Sandali lang, pinapaliit pa ang larawan...');
+    return;
+  }
   const dept = $('department').value;
   const selectedPriorityEl = document.querySelector('input[name="reqPriority"]:checked');
   const selectedPriority = selectedPriorityEl ? selectedPriorityEl.value : '';
@@ -6590,6 +7098,7 @@ $('requestForm').addEventListener('submit', async e => {
     .map(cb => cb.value)
     .join(', ');
 
+  const attachedPhoto = pendingRequestPhoto || '';
   const job = {
     id: crypto.randomUUID ? crypto.randomUUID() : 'jo_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
     jobNo: newJobNo,
@@ -6601,6 +7110,8 @@ $('requestForm').addEventListener('submit', async e => {
     priority: selectedPriority,
     problemCauses: selectedCauses,
     details: $('details').value.trim(),
+    requestPhoto: attachedPhoto,
+    repairActivity: attachedPhoto ? { requestPhoto: attachedPhoto } : {},
     requestedAt: dateTimeNow(),
     receivedBy: '',
     receivedAt: '',
@@ -6612,15 +7123,17 @@ $('requestForm').addEventListener('submit', async e => {
 
   jobs.unshift(job);
   triggerNewRequestAlarm([job]);
-  await syncToCloud(false);
+  await syncToCloud(false, false, job);
   $('requestForm').reset();
+  resetRequestPhotoUI();
 
   $('submitMessage').innerHTML = `
     <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 10px; padding: 16px; color: #065f46;">
       <div style="font-weight: 800; font-size: 16px; margin-bottom: 4px;">✓ Job Order Submitted Successfully!</div>
       <div style="font-size: 13.5px; margin-bottom: 12px;">
         Your Job Order Tracking Number is <strong>${job.jobNo}</strong>
-        &bull; <span class="pill ${getPriorityClass(job.priority)}">${esc(formatPriorityBadge(job.priority))}</span>.
+        &bull; <span class="pill ${getPriorityClass(job.priority)}">${esc(formatPriorityBadge(job.priority))}</span>
+        ${job.requestPhoto ? '&bull; <span class="pill" style="background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;">📷 Photo Attached</span>' : ''}.
         It has been registered on the Engineering Board.
       </div>
       <button type="button" class="success sm" onclick="openSlipModal('${job.id}')">
@@ -6807,6 +7320,7 @@ function renderDepartmentDashboard() {
         ${j.problemCauses ? `<div style="margin-top: 6px; font-size: 11.5px; line-height: 1.35; color: #334155; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
           <b style="color: #0369a1;">⚙️ Cause/Nature:</b> ${esc(j.problemCauses)}
         </div>` : ''}
+        ${renderTablePhotoChip(j)}
       </td>
       <td>${esc(j.requestedAt)}</td>
       <td>${esc(j.receivedAt) || '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}${getReceivingMeta(j).handling !== 'In-House' ? renderHandlingBadge(j, false) : ''}</td>
@@ -6925,6 +7439,7 @@ function render() {
           <b style="color: #0369a1;">⚙️ Cause/Nature:</b> ${esc(j.problemCauses)}
         </div>` : ''}
         ${j.actionTaken ? '<div class="small" style="color:#059669; margin-top: 4px;"><b>Action:</b> ' + esc(j.actionTaken) + '</div>' : ''}
+        ${renderTablePhotoChip(j)}
       </td>
       <td style="white-space: nowrap;">${esc(j.requestedAt)}${isJobOverdue(j) ? `<br><span class="pill-overdue-tag">⚠️ Overdue (${getDaysOverdue(j)}d)</span>` : ''}</td>
       <td>
@@ -7059,6 +7574,7 @@ function render() {
           <td style="min-width: 230px; max-width: 360px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 4px; font-size: 11px; color: #0369a1; background: #f0f9ff; padding: 3px 6px; border-radius: 4px;">⚙️ ${esc(j.problemCauses)}</div>` : ''}
+            ${renderTablePhotoChip(j)}
           </td>
           <td>
             ${assignedTech ? `<b style="color:#0f172a;">👤 ${esc(assignedTech)}</b>` : '<span class="pill" style="background:#fef3c7;color:#b45309;font-size:11px;border:1px solid #fde68a;">⚠️ Unassigned</span>'}
@@ -7168,6 +7684,7 @@ function render() {
           <td style="min-width: 300px; max-width: 480px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 4px; font-size: 11px; color: #991b1b; background: #fee2e2; padding: 3px 6px; border-radius: 4px; border: 1px solid #fecaca;">⚙️ ${esc(j.problemCauses)}</div>` : ''}
+            ${renderTablePhotoChip(j)}
           </td>
           <td>
             ${isReceived ? `<b style="color:#0284c7;">✓ ${esc(j.receivedBy)}</b><br><span class="small" style="color:#64748b;">📅 ${esc(j.receivedAt || '--')}</span>${(() => { const sigUrl = resolveSignatureDataUrl(j.receivedBy, recMeta.receivedSignature); return sigUrl ? `<img class="table-sig-thumb" src="${sigUrl}" alt="Signature">` : ''; })()}` : `<span class="pill" style="background:#fee2e2; color:#991b1b; font-weight:700; border:1px solid #fca5a5;">⏳ For Receiving</span>`}
@@ -7363,19 +7880,25 @@ window.quickUpdateStatus = async (id, newStatus) => {
   if (!j) return;
   const oldStatus = j.status;
   j.status = newStatus;
+  const existingRep = parseRepairActivity(j);
+  const updatedRep = {
+    ...existingRep,
+    repairStatus: newStatus
+  };
   if (newStatus === 'For 3rd Party Repair' || newStatus === 'For 3rd Party Fabrication') {
     j.receivingHandling = newStatus;
-    j.repairActivity = {
-      ...parseRepairActivity(j),
-      receivingHandling: newStatus
-    };
+    updatedRep.receivingHandling = newStatus;
   }
+  if ((newStatus === 'Done' || newStatus === 'Done with concern') && !updatedRep.dateCompleted) {
+    updatedRep.dateCompleted = new Date().toISOString().slice(0, 10);
+  }
+  j.repairActivity = updatedRep;
   if (newStatus === 'Done' && !j.completedAt) {
     j.completedAt = dateTimeNow();
   } else if (newStatus !== 'Done' && oldStatus === 'Done') {
     j.completedAt = '';
   }
-  await syncToCloud(true);
+  await syncToCloud(true, false, j);
   render();
   if ($('departmentDashboard') && !$('departmentDashboard').hidden) {
     renderDepartmentDashboard();
@@ -7407,7 +7930,22 @@ window.editJob = (id, targetTab = 'repair') => {
       </div>
       <div style="color:#0f172a;"><b>Request Details:</b> ${esc(j.details || '--')}</div>
       ${j.problemCauses ? `<div style="margin-top:4px; color:#0369a1; font-size:12px;"><b>⚙️ Reported Cause/Nature:</b> ${esc(j.problemCauses)}</div>` : ''}
+      ${renderTablePhotoChip(j)}
     `;
+  }
+  const reqPhoto = getJobRequestPhoto(j);
+  if ($('modalRequestPhotoBox') && $('modalRequestPhotoImg')) {
+    if (reqPhoto) {
+      $('modalRequestPhotoImg').src = reqPhoto;
+      $('modalRequestPhotoImg').onclick = () => openPhotoViewer(j.id);
+      if ($('btnModalViewPhoto')) $('btnModalViewPhoto').onclick = () => openPhotoViewer(j.id);
+      $('modalRequestPhotoBox').style.display = 'block';
+    } else {
+      $('modalRequestPhotoImg').removeAttribute('src');
+      $('modalRequestPhotoImg').onclick = null;
+      if ($('btnModalViewPhoto')) $('btnModalViewPhoto').onclick = null;
+      $('modalRequestPhotoBox').style.display = 'none';
+    }
   }
   if ($('modalDateRequested')) $('modalDateRequested').textContent = j.requestedAt || '--';
   if ($('modalDateAccepted')) $('modalDateAccepted').value = j.receivedAt || '';
@@ -7538,7 +8076,7 @@ window.deleteJob = async id => {
   j.deletedAt = dateTimeNow();
   j.deletionReason = reason.trim();
 
-  await syncToCloud(true);
+  await syncToCloud(true, false, j);
   render();
   if ($('departmentDashboard') && !$('departmentDashboard').hidden) {
     renderDepartmentDashboard();
@@ -7554,7 +8092,7 @@ window.restoreJob = async id => {
     j.deletedBy = null;
     j.deletedAt = null;
     j.deletionReason = null;
-    await syncToCloud(true);
+    await syncToCloud(true, false, j);
     render();
     if ($('departmentDashboard') && !$('departmentDashboard').hidden) {
       renderDepartmentDashboard();
@@ -7610,12 +8148,14 @@ $('updateForm').addEventListener('submit', async e => {
   const commentVal = $('receivingComment').value.trim();
   const matchedSigObj = findSignatureByName(receiver);
   const existingSnapshot = getReceivingMeta(j).receivedSignature;
+  const existingRequestPhoto = getJobRequestPhoto(j);
   const resolvedRecSig = receiver
     ? (matchedSigObj ? matchedSigObj.dataUrl : (normalizeSignatureName(receiver) === normalizeSignatureName(prevReceiver) ? existingSnapshot : ''))
     : '';
 
   j.receivedBy = receiver;
   j.receivedSignature = resolvedRecSig;
+  j.requestPhoto = existingRequestPhoto;
   j.receivingHandling = selectedHandling;
   j.thirdPartyVendor = vendorVal;
   j.receivingComment = commentVal;
@@ -7635,7 +8175,7 @@ $('updateForm').addEventListener('submit', async e => {
   j.remarks = $('remarks').value.trim();
   if ($('repairAssignedCrew')) j.assignedCrew = $('repairAssignedCrew').value.trim();
 
-  // Save repair activity details (including receiving handling/vendor/signature metadata for zero-DDL Supabase sync)
+  // Save repair activity details (including receiving handling/vendor/signature/photo metadata for zero-DDL Supabase sync)
   if ($('mRepairStatus')) {
     j.repairActivity = {
       ...parseRepairActivity(j),
@@ -7643,6 +8183,7 @@ $('updateForm').addEventListener('submit', async e => {
       thirdPartyVendor: vendorVal,
       receivingComment: commentVal,
       receivedSignature: resolvedRecSig,
+      requestPhoto: existingRequestPhoto,
       ppeBonet: $('mPpeBonet') ? $('mPpeBonet').checked : false,
       ppeBoots: $('mPpeBoots') ? $('mPpeBoots').checked : false,
       ppeMask: $('mPpeMask') ? $('mPpeMask').checked : false,
@@ -7671,11 +8212,12 @@ $('updateForm').addEventListener('submit', async e => {
       receivingHandling: selectedHandling,
       thirdPartyVendor: vendorVal,
       receivingComment: commentVal,
-      receivedSignature: resolvedRecSig
+      receivedSignature: resolvedRecSig,
+      requestPhoto: existingRequestPhoto
     };
   }
 
-  await syncToCloud(true);
+  await syncToCloud(true, false, j);
   closeModal();
   render();
   if ($('departmentDashboard') && !$('departmentDashboard').hidden) {
@@ -7738,9 +8280,30 @@ function populateSlipModalWithJob(j) {
   pb.className = 'pill ' + getPriorityClass(prioVal);
   pb.textContent = prioVal;
 
+  const displayStatus = getDisplayJobStatus(j);
+  const statusPillCls = 'pill ' + getStatusPillClass(displayStatus);
+  const overdueDays = isJobOverdue(j) ? getDaysOverdue(j) : 0;
+
   const sb = $('slipStatusBadge');
-  sb.className = 'pill p-' + (j.status || 'Pending').replace(/\s+/g, '-');
-  sb.textContent = j.status || 'Pending';
+  sb.className = statusPillCls;
+  sb.textContent = displayStatus;
+
+  if ($('slipHeaderStatus')) {
+    $('slipHeaderStatus').className = statusPillCls;
+    $('slipHeaderStatus').textContent = displayStatus;
+  }
+  if ($('slipOverdueNote')) {
+    if (overdueDays > 0) {
+      $('slipOverdueNote').textContent = `⚠️ Overdue (${overdueDays}d)`;
+      $('slipOverdueNote').style.display = 'block';
+    } else {
+      $('slipOverdueNote').textContent = '';
+      $('slipOverdueNote').style.display = 'none';
+    }
+  }
+  if ($('slipSectionBStatus')) {
+    $('slipSectionBStatus').textContent = displayStatus + (overdueDays > 0 ? ` (Overdue ${overdueDays}d)` : '');
+  }
 
   $('slipDept').textContent = j.department || '--';
   $('slipRequester').textContent = j.requester || '--';
@@ -7749,6 +8312,18 @@ function populateSlipModalWithJob(j) {
   $('slipDetails').textContent = j.details || '--';
   if ($('slipCauses')) {
     $('slipCauses').textContent = j.problemCauses || 'None specified / General concern';
+  }
+  const slipPhoto = getJobRequestPhoto(j);
+  if ($('slipPhotoRow') && $('slipPhotoImg')) {
+    if (slipPhoto) {
+      $('slipPhotoImg').src = slipPhoto;
+      $('slipPhotoImg').onclick = () => openPhotoViewer(j.id);
+      $('slipPhotoRow').style.display = 'block';
+    } else {
+      $('slipPhotoImg').removeAttribute('src');
+      $('slipPhotoImg').onclick = null;
+      $('slipPhotoRow').style.display = 'none';
+    }
   }
 
   $('slipReceivedBy').textContent = j.receivedBy || 'Not yet received';
@@ -7811,9 +8386,11 @@ function populateSlipModalWithJob(j) {
   if ($('slipRepairDetailText')) {
     $('slipRepairDetailText').textContent = rep.repairDetails || j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : '');
   }
-  const rStatus = rep.repairStatus || (j.status === 'Done' ? 'Done' : (j.status === 'For 3rd Party Repair' || j.status === 'For 3rd Party Fabrication' ? j.status : (j.status === 'Ongoing' ? 'Pending' : '')));
+  const validCheckboxStatuses = ['Done', 'Done with concern', 'Ongoing', 'Pending', 'For pull out', 'For 3rd Party Repair', 'For 3rd Party Fabrication', 'Rework'];
+  const rStatus = validCheckboxStatuses.includes(j.status) ? j.status : (rep.repairStatus || '');
   if ($('slipStDone')) $('slipStDone').textContent = rStatus === 'Done' ? '✓' : '';
   if ($('slipStConcern')) $('slipStConcern').textContent = rStatus === 'Done with concern' ? '✓' : '';
+  if ($('slipStOngoing')) $('slipStOngoing').textContent = rStatus === 'Ongoing' ? '✓' : '';
   if ($('slipStPending')) $('slipStPending').textContent = rStatus === 'Pending' ? '✓' : '';
   if ($('slipStPullout')) $('slipStPullout').textContent = rStatus === 'For pull out' ? '✓' : '';
   if ($('slipSt3rdRepair')) $('slipSt3rdRepair').textContent = rStatus === 'For 3rd Party Repair' ? '✓' : '';
@@ -7944,8 +8521,9 @@ $('btnDownloadSlipPdf').addEventListener('click', () => {
   const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
   const safeDoc = String(curDoc.documentCode || 'MNF042').replace(/[^a-zA-Z0-9-_]/g, '_');
   const safeRev = String(curDoc.revisionNo || '05').replace(/[^a-zA-Z0-9-_]/g, '_');
+  const safeStatus = getDisplayJobStatus(currentSlipJob).replace(/[^a-zA-Z0-9-_]+/g, '_').replace(/^_+|_+$/g, '') || 'Pending';
   const element = $('printSlipContent');
-  const filename = `MHC_${safeDoc}_Rev${safeRev}_${currentSlipJob.jobNo.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`;
+  const filename = `MHC_${safeDoc}_Rev${safeRev}_${currentSlipJob.jobNo.replace(/[^a-zA-Z0-9-_]/g, '_')}_${safeStatus}.pdf`;
 
   toast('Generating high-resolution Job Order PDF...');
 
@@ -7971,14 +8549,21 @@ $('btnDownloadSlipPdf').addEventListener('click', () => {
 
 // Export CSV
 $('exportCsv').addEventListener('click', () => {
-  const cols = ['jobNo', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'priority', 'status', 'actionTaken', 'materialsUsed', 'remarks', 'deletedBy', 'deletedAt', 'deletionReason'];
-  const headers = ['Job Order No', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Priority', 'Status', 'Action Taken', 'Materials Used', 'Remarks', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
-  const csv = [
+  const cols = ['jobNo', 'status', 'repairStatus', 'scheduleStatus', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'dateCompleted', 'priority', 'actionTaken', 'materialsUsed', 'remarks', 'hasRequestPhoto', 'deletedBy', 'deletedAt', 'deletionReason'];
+  const headers = ['Job Order No', 'Status', 'Repair Status', 'Schedule Status', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Date Completed', 'Priority', 'Action Taken', 'Materials Used', 'Remarks', 'Has Request Photo', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
+  const csv = '\uFEFF' + [
     headers.join(','),
     ...jobs.map(j => {
       const meta = getReceivingMeta(j);
+      const rep = parseRepairActivity(j);
+      const displayStatus = getDisplayJobStatus(j);
       const rowObj = {
         ...j,
+        status: displayStatus,
+        repairStatus: rep.repairStatus || displayStatus,
+        scheduleStatus: getScheduleStatusLabel(j),
+        dateCompleted: rep.dateCompleted || j.completedAt || '',
+        hasRequestPhoto: getJobRequestPhoto(j) ? 'Yes' : 'No',
         receivingHandling: meta.handling,
         thirdPartyVendor: meta.vendor,
         receivingComment: meta.comment
