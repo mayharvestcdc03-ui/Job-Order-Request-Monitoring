@@ -1490,6 +1490,105 @@ footer {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
 }
 
+.portal-remember-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.portal-remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-transform: none;
+}
+.portal-remember-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  accent-color: #3b82f6;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#portalDeptRemember { accent-color: #f59e0b; }
+#portalDccRemember { accent-color: #8b5cf6; }
+.portal-remember-clear {
+  width: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.portal-remember-clear:hover {
+  background: transparent;
+  color: #f87171;
+  transform: none;
+  box-shadow: none;
+}
+
+.modal-remember-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0 14px;
+}
+.modal-remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+.modal-remember-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  accent-color: #3b82f6;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.modal-remember-clear {
+  width: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.modal-remember-clear:hover {
+  background: transparent;
+  color: #dc2626;
+  transform: none;
+  box-shadow: none;
+}
+
 .portal-quick-chips {
   display: flex;
   gap: 6px;
@@ -2690,14 +2789,21 @@ footer {
           <form id="portalEngrForm">
             <div class="portal-form-group">
               <label>Username</label>
-              <input id="portalEngrUser" placeholder="Username (hal. engr.admin)" required autocomplete="username">
+              <input id="portalEngrUser" name="username" placeholder="Username (hal. engr.admin)" required autocomplete="username">
             </div>
             <div class="portal-form-group">
               <label>Password</label>
               <div style="position:relative; display:flex; align-items:center;">
-                <input id="portalEngrPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
+                <input id="portalEngrPass" name="password" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
                 <button type="button" id="btnToggleEngrPass" style="position:absolute; right:6px; background:none; border:none; color:#94a3b8; padding:4px 6px; cursor:pointer; font-size:15px; box-shadow:none; line-height:1;" title="Ipakita / Itago ang Password">👁️</button>
               </div>
+            </div>
+            <div class="portal-remember-row">
+              <label class="portal-remember-label" for="portalEngrRemember">
+                <input type="checkbox" id="portalEngrRemember" checked>
+                <span>Tandaan sa device na ito</span>
+              </label>
+              <button type="button" class="portal-remember-clear" id="btnClearEngrRemember" style="display:none;" title="Burahin ang naka-save na username at password">Kalimutan</button>
             </div>
             <button type="submit" class="portal-btn portal-btn-blue">
               <span>🔓</span> Login sa Engineering →
@@ -2720,14 +2826,21 @@ footer {
           <form id="portalDeptForm">
             <div class="portal-form-group">
               <label>Username</label>
-              <input id="portalDeptUser" placeholder="Username (hal. dept.user1)" required autocomplete="username">
+              <input id="portalDeptUser" name="username" placeholder="Username (hal. dept.user1)" required autocomplete="username">
             </div>
             <div class="portal-form-group">
               <label>Password</label>
               <div style="position:relative; display:flex; align-items:center;">
-                <input id="portalDeptPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
+                <input id="portalDeptPass" name="password" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
                 <button type="button" id="btnToggleDeptPass" style="position:absolute; right:6px; background:none; border:none; color:#94a3b8; padding:4px 6px; cursor:pointer; font-size:15px; box-shadow:none; line-height:1;" title="Ipakita / Itago ang Password">👁️</button>
               </div>
+            </div>
+            <div class="portal-remember-row">
+              <label class="portal-remember-label" for="portalDeptRemember">
+                <input type="checkbox" id="portalDeptRemember" checked>
+                <span>Tandaan sa device na ito</span>
+              </label>
+              <button type="button" class="portal-remember-clear" id="btnClearDeptRemember" style="display:none;" title="Burahin ang naka-save na username at password">Kalimutan</button>
             </div>
             <button type="submit" class="portal-btn portal-btn-amber">
               <span>🔑</span> Login sa Department →
@@ -2750,14 +2863,21 @@ footer {
           <form id="portalDccForm">
             <div class="portal-form-group">
               <label>Username</label>
-              <input id="portalDccUser" placeholder="Username (hal. doc.control)" required autocomplete="username">
+              <input id="portalDccUser" name="username" placeholder="Username (hal. doc.control)" required autocomplete="username">
             </div>
             <div class="portal-form-group">
               <label>Password</label>
               <div style="position:relative; display:flex; align-items:center;">
-                <input id="portalDccPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
+                <input id="portalDccPass" name="password" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
                 <button type="button" id="btnToggleDccPass" style="position:absolute; right:6px; background:none; border:none; color:#94a3b8; padding:4px 6px; cursor:pointer; font-size:15px; box-shadow:none; line-height:1;" title="Ipakita / Itago ang Password">👁️</button>
               </div>
+            </div>
+            <div class="portal-remember-row">
+              <label class="portal-remember-label" for="portalDccRemember">
+                <input type="checkbox" id="portalDccRemember" checked>
+                <span>Tandaan sa device na ito</span>
+              </label>
+              <button type="button" class="portal-remember-clear" id="btnClearDccRemember" style="display:none;" title="Burahin ang naka-save na username at password">Kalimutan</button>
             </div>
             <button type="submit" class="portal-btn portal-btn-purple">
               <span>📑</span> Login sa Document Control →
@@ -3617,17 +3737,24 @@ footer {
     <form id="loginForm">
       <div style="margin-bottom: 14px;">
         <label for="loginUsername">Authorized Username *</label>
-        <input id="loginUsername" required autocomplete="username" placeholder="hal. engr.admin o admin">
+        <input id="loginUsername" name="username" required autocomplete="username" placeholder="hal. engr.admin o admin">
       </div>
       <div style="margin-bottom: 16px;">
         <label for="loginPassword">Password *</label>
         <div style="position:relative; display:flex; align-items:center;">
-          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter password" style="padding-right:45px;">
+          <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter password" style="padding-right:45px;">
           <button type="button" id="btnToggleShowPass" style="position:absolute; right:8px; background:none; border:none; color:#64748b; padding:4px 8px; cursor:pointer; font-size:14px; box-shadow:none;" title="Show/Hide Password">👁️</button>
         </div>
       </div>
+      <div class="modal-remember-row">
+        <label class="modal-remember-label" for="loginRemember">
+          <input type="checkbox" id="loginRemember" checked>
+          <span>Tandaan ang username at password sa device na ito</span>
+        </label>
+        <button type="button" class="modal-remember-clear" id="btnClearModalRemember" style="display:none;" title="Burahin ang naka-save na username at password">Kalimutan</button>
+      </div>
       <div class="actions" style="margin-top: 10px;">
-        <button type="submit" class="success" style="width: 100%;">
+        <button type="submit" class="success" id="btnSubmitLoginModal" style="width: 100%;">
           <span>🔓</span> Verify & Login
         </button>
         <button type="button" class="secondary" id="btnCancelLogin" style="width: 100%;">
@@ -4563,6 +4690,133 @@ let unlockedDepartments = new Set();
 let pendingTargetTab = null;
 let pendingDeptVerification = null;
 
+// Remembered Credentials on This Device (localStorage)
+const REMEMBERED_LOGINS_STORAGE_KEY = 'mhc_remembered_logins_v1';
+const PORTAL_LOGIN_FIELDS = {
+  engineering: {
+    user: 'portalEngrUser',
+    pass: 'portalEngrPass',
+    toggle: 'btnToggleEngrPass',
+    remember: 'portalEngrRemember',
+    clear: 'btnClearEngrRemember',
+    alert: 'portalEngrAlert'
+  },
+  department: {
+    user: 'portalDeptUser',
+    pass: 'portalDeptPass',
+    toggle: 'btnToggleDeptPass',
+    remember: 'portalDeptRemember',
+    clear: 'btnClearDeptRemember',
+    alert: 'portalDeptAlert'
+  },
+  doc_control: {
+    user: 'portalDccUser',
+    pass: 'portalDccPass',
+    toggle: 'btnToggleDccPass',
+    remember: 'portalDccRemember',
+    clear: 'btnClearDccRemember',
+    alert: 'portalDccAlert'
+  }
+};
+
+function tabToLoginScope(targetTab) {
+  if (targetTab === 'engineering') return 'engineering';
+  if (targetTab === 'departmentDashboard' || targetTab === 'department') return 'department';
+  if (targetTab === 'documentControl' || targetTab === 'doc_control') return 'doc_control';
+  return null;
+}
+
+function loadRememberedLogins() {
+  try {
+    const raw = localStorage.getItem(REMEMBERED_LOGINS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function writeRememberedLogins(map) {
+  try {
+    localStorage.setItem(REMEMBERED_LOGINS_STORAGE_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+function getRememberedLogin(scope) {
+  if (!scope) return null;
+  const map = loadRememberedLogins();
+  const entry = map[scope];
+  if (!entry || typeof entry.username !== 'string' || typeof entry.password !== 'string') return null;
+  const username = entry.username.trim();
+  const password = entry.password.trim();
+  if (!username || !password) return null;
+  const acc = findAccount(username);
+  if (!acc || !verifyPassword(acc, password)) return null;
+  return { username, password };
+}
+
+function resetPasswordFieldMask(passId, toggleId) {
+  const input = $(passId);
+  const btn = $(toggleId);
+  if (input) input.type = 'password';
+  if (btn) {
+    btn.textContent = '👁️';
+    btn.title = 'Ipakita ang Password';
+  }
+}
+
+function saveRememberedLogin(scope, username, password) {
+  if (!scope) return;
+  const u = String(username || '').trim();
+  const p = String(password || '').trim();
+  if (!u || !p) return;
+  const map = loadRememberedLogins();
+  map[scope] = { username: u, password: p, savedAt: new Date().toISOString() };
+  writeRememberedLogins(map);
+  hydratePortalRememberedLogins();
+}
+
+function clearRememberedLogin(scope, opts = {}) {
+  if (!scope) return;
+  const map = loadRememberedLogins();
+  delete map[scope];
+  writeRememberedLogins(map);
+
+  const cfg = PORTAL_LOGIN_FIELDS[scope];
+  if (cfg) {
+    if ($(cfg.user)) $(cfg.user).value = '';
+    if ($(cfg.pass)) $(cfg.pass).value = '';
+    if ($(cfg.clear)) $(cfg.clear).style.display = 'none';
+    resetPasswordFieldMask(cfg.pass, cfg.toggle);
+  }
+  if (opts.clearModal) {
+    if ($('loginUsername')) $('loginUsername').value = '';
+    if ($('loginPassword')) $('loginPassword').value = '';
+    if ($('btnClearModalRemember')) $('btnClearModalRemember').style.display = 'none';
+    resetPasswordFieldMask('loginPassword', 'btnToggleShowPass');
+  }
+  if (!opts.silent) {
+    toast('Na-clear ang naka-save na username at password.');
+  }
+}
+
+function hydratePortalRememberedLogins() {
+  Object.entries(PORTAL_LOGIN_FIELDS).forEach(([scope, cfg]) => {
+    resetPasswordFieldMask(cfg.pass, cfg.toggle);
+    if ($(cfg.alert)) $(cfg.alert).style.display = 'none';
+    const saved = getRememberedLogin(scope);
+    if (saved) {
+      if ($(cfg.user)) $(cfg.user).value = saved.username;
+      if ($(cfg.pass)) $(cfg.pass).value = saved.password;
+      if ($(cfg.remember)) $(cfg.remember).checked = true;
+      if ($(cfg.clear)) $(cfg.clear).style.display = 'inline-block';
+    } else {
+      if ($(cfg.clear)) $(cfg.clear).style.display = 'none';
+    }
+  });
+}
+
 
 // =========================================================================
 // PORTAL GATEKEEPER LOGIC
@@ -4570,6 +4824,7 @@ let pendingDeptVerification = null;
 function showPortal() {
   const gate = $('portalGate');
   if (gate) gate.classList.remove('hidden');
+  hydratePortalRememberedLogins();
 }
 
 function hidePortal() {
@@ -4588,6 +4843,12 @@ function doEngrLogin(u, p) {
     return;
   }
 
+  if (alertEl) alertEl.style.display = 'none';
+  if ($('portalEngrRemember') && $('portalEngrRemember').checked) {
+    saveRememberedLogin('engineering', u.trim(), p.trim());
+  } else {
+    clearRememberedLogin('engineering', { silent: true });
+  }
   currentSessionUser = acc;
   saveSessionAuth();
   sessionStorage.setItem('mhc_portal_entered', 'true');
@@ -4607,6 +4868,12 @@ function doDeptLogin(u, p) {
     return;
   }
 
+  if (alertEl) alertEl.style.display = 'none';
+  if ($('portalDeptRemember') && $('portalDeptRemember').checked) {
+    saveRememberedLogin('department', u.trim(), p.trim());
+  } else {
+    clearRememberedLogin('department', { silent: true });
+  }
   currentSessionUser = acc;
   saveSessionAuth();
   sessionStorage.setItem('mhc_portal_entered', 'true');
@@ -4626,6 +4893,12 @@ function doDccLogin(u, p) {
     return;
   }
 
+  if (alertEl) alertEl.style.display = 'none';
+  if ($('portalDccRemember') && $('portalDccRemember').checked) {
+    saveRememberedLogin('doc_control', u.trim(), p.trim());
+  } else {
+    clearRememberedLogin('doc_control', { silent: true });
+  }
   currentSessionUser = acc;
   saveSessionAuth();
   sessionStorage.setItem('mhc_portal_entered', 'true');
@@ -4698,6 +4971,17 @@ if ($('portalDccForm')) {
     doDccLogin($('portalDccUser').value, $('portalDccPass').value);
   });
 }
+
+// Clear remembered credentials buttons on Portal cards
+Object.entries(PORTAL_LOGIN_FIELDS).forEach(([scope, cfg]) => {
+  const clearBtn = $(cfg.clear);
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      clearRememberedLogin(scope);
+      if ($(cfg.user)) $(cfg.user).focus();
+    });
+  }
+});
 
 // Check on initial startup: If user hasn't entered through portal yet, show portal!
 function checkInitialPortal() {
@@ -6145,11 +6429,38 @@ function openLoginModal(targetTab, title, desc) {
   pendingTargetTab = targetTab;
   $('loginModalTitle').textContent = title;
   $('loginModalDesc').textContent = desc;
-  $('loginUsername').value = '';
-  $('loginPassword').value = '';
+  resetPasswordFieldMask('loginPassword', 'btnToggleShowPass');
+  const scope = tabToLoginScope(targetTab);
+  const saved = getRememberedLogin(scope);
+  if (saved) {
+    $('loginUsername').value = saved.username;
+    $('loginPassword').value = saved.password;
+    if ($('loginRemember')) $('loginRemember').checked = true;
+    if ($('btnClearModalRemember')) $('btnClearModalRemember').style.display = 'inline-block';
+  } else {
+    $('loginUsername').value = '';
+    $('loginPassword').value = '';
+    if ($('loginRemember')) $('loginRemember').checked = true;
+    if ($('btnClearModalRemember')) $('btnClearModalRemember').style.display = 'none';
+  }
   $('loginAlert').style.display = 'none';
   $('loginModal').classList.add('show');
-  setTimeout(() => $('loginUsername').focus(), 150);
+  setTimeout(() => {
+    if (saved && $('btnSubmitLoginModal')) {
+      $('btnSubmitLoginModal').focus();
+    } else if ($('loginUsername')) {
+      $('loginUsername').focus();
+    }
+  }, 150);
+}
+
+if ($('btnClearModalRemember')) {
+  $('btnClearModalRemember').addEventListener('click', () => {
+    const scope = tabToLoginScope(pendingTargetTab);
+    clearRememberedLogin(scope, { clearModal: true });
+    if ($('btnClearModalRemember')) $('btnClearModalRemember').style.display = 'none';
+    if ($('loginUsername')) $('loginUsername').focus();
+  });
 }
 
 function closeLoginModal() {
@@ -6231,6 +6542,14 @@ $('loginForm').addEventListener('submit', e => {
     alertEl.style.border = '1px solid #fde68a';
     alertEl.textContent = '⚠️ Ang account na ito ay para sa Document Control. Department o Engineering account ang kailangan dito.';
     return;
+  }
+
+  // Success: Remember or clear credentials on this device
+  const rememberScope = tabToLoginScope(targetDestination);
+  if ($('loginRemember') && $('loginRemember').checked) {
+    saveRememberedLogin(rememberScope, u.trim(), p.trim());
+  } else {
+    clearRememberedLogin(rememberScope, { silent: true });
   }
 
   // Success: Save user session
@@ -8747,6 +9066,7 @@ loadSignaturesLocal();
 loadLocalStorage();
 applyDocControlToUI();
 refreshSignatureUI();
+hydratePortalRememberedLogins();
 checkInitialPortal();
 updateDesktopNotifUI();
 updateAlarmToggleUI();
