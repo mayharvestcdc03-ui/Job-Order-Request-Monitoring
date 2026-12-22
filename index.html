@@ -3429,6 +3429,8 @@ footer {
           <option value="Ongoing">Ongoing</option>
           <option value="Done">Done</option>
           <option value="Done with concern">Done with concern</option>
+          <option value="For Acceptance">⏳ For Process Owner Acceptance</option>
+          <option value="Closed">🔒 Closed (Accepted by Process Owner)</option>
           <option value="For pull out">For pull out</option>
           <option value="For 3rd Party Repair">🏢 For 3rd Party Repair</option>
           <option value="For 3rd Party Fabrication">⚙️ For 3rd Party Fabrication</option>
@@ -3633,6 +3635,8 @@ footer {
       <div class="stat stat-pending"><span>Pending</span><strong id="deptPending">0</strong></div>
       <div class="stat stat-ongoing"><span>Ongoing</span><strong id="deptOngoing">0</strong></div>
       <div class="stat stat-done"><span>Done</span><strong id="deptDone">0</strong></div>
+      <div class="stat" style="border-left: 4px solid #f59e0b; background: #fffbeb;"><span>For Acceptance</span><strong id="deptForAcceptance" style="color: #b45309;">0</strong></div>
+      <div class="stat" style="border-left: 4px solid #059669; background: #ecfdf5;"><span>Closed (Accepted)</span><strong id="deptClosed" style="color: #065f46;">0</strong></div>
     </div>
 
     <div id="deptChart" class="charts" style="max-width: 280px; margin-top: 16px;" hidden></div>
@@ -3649,7 +3653,8 @@ footer {
             <th>Date Received</th>
             <th>Priority</th>
             <th>Status</th>
-            <th class="no-print" style="text-align: center;">Print Slip</th>
+            <th>Accepted By (Closure)</th>
+            <th class="no-print" style="text-align: center;">Actions</th>
           </tr>
         </thead>
         <tbody id="departmentJobsBody"></tbody>
@@ -4267,6 +4272,113 @@ footer {
   </div>
 </div>
 
+<!-- Modal: Process Owner Acceptance & Request Closure -->
+<div class="modal" id="acceptModal">
+  <div class="modal-box" style="max-width: 720px;">
+    <div class="modal-head">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h3 style="margin:0;">✅ Process Owner Acceptance &amp; Request Closure</h3>
+        <span class="pill" id="acceptModalJobNo" style="background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; font-weight:800;">MHC-JO-000</span>
+      </div>
+      <button type="button" class="secondary sm" id="closeAcceptModal">✕ Close</button>
+    </div>
+
+    <!-- 4-Stage Chain of Custody -->
+    <div id="acceptStageChain" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; margin-bottom:14px;">
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px;">
+        <div style="font-size:10.5px; font-weight:800; color:#475569; text-transform:uppercase;">1️⃣ Requested By</div>
+        <div id="acceptInfoRequester" style="font-weight:700; font-size:12.5px; color:#0f172a; margin-top:2px;">--</div>
+        <div id="acceptInfoRequestedAt" class="small" style="color:#64748b;">--</div>
+      </div>
+      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:8px 10px;">
+        <div style="font-size:10.5px; font-weight:800; color:#0369a1; text-transform:uppercase;">2️⃣ Received By</div>
+        <div id="acceptInfoReceived" style="font-weight:700; font-size:12.5px; color:#0f172a; margin-top:2px;">--</div>
+        <div id="acceptInfoReceivedAt" class="small" style="color:#64748b;">--</div>
+      </div>
+      <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px;">
+        <div style="font-size:10.5px; font-weight:800; color:#b45309; text-transform:uppercase;">3️⃣ Repaired By</div>
+        <div id="acceptInfoRepaired" style="font-weight:700; font-size:12.5px; color:#0f172a; margin-top:2px;">--</div>
+        <div id="acceptInfoCompletedAt" class="small" style="color:#64748b;">--</div>
+      </div>
+      <div id="acceptStage4Box" style="background:#ecfdf5; border:1.5px solid #34d399; border-radius:8px; padding:8px 10px;">
+        <div style="font-size:10.5px; font-weight:800; color:#065f46; text-transform:uppercase;">4️⃣ Accepted By</div>
+        <div id="acceptInfoAcceptedStatus" style="font-weight:800; font-size:12.5px; color:#065f46; margin-top:2px;">Current Step</div>
+        <div id="acceptInfoAcceptedAt" class="small" style="color:#047857;">Process Owner</div>
+      </div>
+    </div>
+
+    <!-- Repair Summary Card -->
+    <div id="acceptRepairSummary" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; line-height:1.45;">
+      <div class="grid grid-2" style="gap:8px; margin-bottom:6px;">
+        <div><b>Department:</b> <span id="acceptSumDept">--</span></div>
+        <div><b>Repair Status:</b> <span id="acceptSumStatus">--</span></div>
+        <div><b>Area / Equipment:</b> <span id="acceptSumAreaEquip">--</span></div>
+        <div><b>Materials Used:</b> <span id="acceptSumMaterials">None recorded</span></div>
+      </div>
+      <div style="margin-top:4px;"><b>Request Details:</b> <span id="acceptSumDetails">--</span></div>
+      <div style="margin-top:4px; color:#047857;"><b>Engineering Action Taken:</b> <span id="acceptSumAction">--</span></div>
+    </div>
+
+    <form id="acceptForm">
+      <input type="hidden" id="acceptJobId">
+
+      <!-- Sanitation Handover (by Process Owner) -->
+      <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+        <div style="font-weight:800; color:#0f172a; font-size:13px; margin-bottom:8px;">🧼 Sanitation Handover (by Process Owner)</div>
+        <div style="display:flex; align-items:center; gap:16px; font-size:12.5px; margin-bottom:8px; flex-wrap:wrap;">
+          <span><b>Was the equipment cleaned and sanitized?</b></span>
+          <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="radio" name="acceptCleanedSanitized" value="Yes" checked> YES</label>
+          <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="radio" name="acceptCleanedSanitized" value="No"> NO</label>
+        </div>
+        <label style="font-size:11px; text-transform:uppercase; font-weight:700; color:#475569; margin-bottom:4px; display:block;">Cleaning Chemicals Used:</label>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;"><input type="checkbox" id="acceptChemLeader"> LEADER 3%</label>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;"><input type="checkbox" id="acceptChemTechno"> TECHNO DET 1% - 3%</label>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;"><input type="checkbox" id="acceptChemAllFresh"> ALL FRESH 200 ppm</label>
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;"><input type="checkbox" id="acceptChemSodium"> SODIUM HYPOCHLORITE 200ppm</label>
+        </div>
+        <label for="acceptSanitizedParts" style="font-size:11px; text-transform:uppercase; font-weight:700; color:#475569;">Specific Equipment / Parts Cleaned and Sanitized:</label>
+        <input id="acceptSanitizedParts" placeholder="e.g. Conveyor belt, chute, hopper, blade cover">
+      </div>
+
+      <!-- Process Owner Sign-off & Closure -->
+      <div style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+        <div style="font-weight:800; color:#065f46; font-size:13px; margin-bottom:10px;">🔒 Process Owner Sign-Off &amp; Closure</div>
+        <div class="grid grid-2" style="gap:10px; margin-bottom:10px;">
+          <div>
+            <label for="acceptPersonName" style="font-weight:700; color:#065f46;">Accepted By — Process Owner / Dept. Team Leader *</label>
+            <input id="acceptPersonName" list="registeredPersonnelDatalist" required placeholder="Buong pangalan ng nag-accept">
+            <div id="acceptSigPreviewHint" class="small" style="color:#047857; margin-top:4px;"></div>
+            <div id="acceptSigPreviewWrap" style="display:none; margin-top:6px; background:#fff; border:1px solid #a7f3d0; border-radius:6px; padding:6px 10px; text-align:center;">
+              <img id="acceptSigPreviewImg" style="max-height:42px; max-width:180px; object-fit:contain;" alt="Process Owner Signature Preview">
+            </div>
+          </div>
+          <div>
+            <label for="acceptDateTime" style="font-weight:700; color:#065f46;">Date &amp; Time Accepted</label>
+            <input id="acceptDateTime" placeholder="Auto-stamped on accept">
+          </div>
+        </div>
+        <div>
+          <label for="acceptRemarks" style="font-weight:700; color:#065f46;">Acceptance Remarks / Verification Notes (Optional)</label>
+          <textarea id="acceptRemarks" style="min-height:62px;" placeholder="e.g. Tested and running smoothly, area cleaned and cleared for production..."></textarea>
+        </div>
+      </div>
+
+      <div class="actions" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid #e2e8f0; padding-top:14px;">
+        <button type="button" class="secondary" id="btnReopenAcceptance" style="display:none; color:#b91c1c; border-color:#fca5a5; background:#fef2f2; font-weight:700;">
+          ↺ Reopen / Undo Acceptance
+        </button>
+        <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
+          <button type="button" class="secondary" id="btnCancelAcceptModal">Cancel</button>
+          <button type="submit" class="success" id="btnConfirmAccept" style="font-weight:800;">
+            ✅ Accept Repair &amp; Close Request
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Modal: Official Job Order Report Preview & PDF Export -->
 <div class="modal" id="slipModal">
   <div class="modal-box large">
@@ -4602,6 +4714,19 @@ footer {
           </div>
         </div>
 
+        <!-- Process Owner Acceptance & Request Closure Band -->
+        <div style="padding: 6px 10px; background: #ecfdf5; border-bottom: 1px solid #0f172a; font-size: 10.5px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
+            <span style="font-weight: 800; color: #065f46; text-transform: uppercase;">Process Owner Acceptance &amp; Request Closure</span>
+            <span id="slipClosureStatusBadge" class="pill" style="font-size: 9.5px; padding: 2px 8px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-weight: 800;">OPEN</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1.15fr 1fr 1.35fr; gap: 8px; color: #0f172a;">
+            <div><b>Accepted By (Process Owner):</b> <span id="slipAcceptanceName">Pending acceptance</span></div>
+            <div><b>Date Accepted:</b> <span id="slipAcceptanceDate">--</span></div>
+            <div><b>Process Owner Remarks:</b> <span id="slipAcceptanceRemarks">--</span></div>
+          </div>
+        </div>
+
         <!-- Signatures & Verification (Performed, Verified, Accepted - As in physical form) -->
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; background: #ffffff;">
           <div style="padding: 8px 12px; border-right: 1px solid #0f172a; text-align: center; display: flex; flex-direction: column; justify-content: space-between; min-height: 76px;">
@@ -4623,7 +4748,10 @@ footer {
             <div id="slipDeptAcceptedSigWrap" style="display:none; min-height: 36px; align-items: center; justify-content: center;">
               <img id="slipDeptAcceptedSigImg" class="slip-sig-img" alt="Accepted By Signature">
             </div>
-            <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px; margin-top: 4px;">PLI/Dept. Team Leader</div>
+            <div>
+              <div style="font-size: 10.5px; font-weight: 800; border-top: 1px solid #0f172a; padding-top: 2px; margin-top: 4px;">PLI/Dept. Team Leader</div>
+              <div style="font-size: 9px; color: #475569; margin-top: 2px;">Date Accepted: <span id="slipDeptAcceptedAt">________________</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -5847,6 +5975,26 @@ function getReceivingMeta(j) {
   return { handling, vendor, comment, receivedSignature };
 }
 
+function getAcceptanceMeta(j) {
+  if (!j) return { acceptedBy: '', acceptedAt: '', remarks: '', signature: '', isClosed: false };
+  const rep = parseRepairActivity(j);
+  const acceptedBy = String(j.deptAccepted || rep.deptAccepted || '').trim();
+  const acceptedAt = String(j.deptAcceptedAt || rep.deptAcceptedAt || '').trim();
+  const remarks = String(j.deptAcceptanceRemarks || rep.deptAcceptanceRemarks || '').trim();
+  const signature = String(j.deptAcceptedSignature || rep.deptAcceptedSignature || '');
+  const statusFlag = String(j.deptAcceptedStatus || rep.deptAcceptedStatus || '').trim();
+  const isClosed = Boolean(acceptedBy && (acceptedAt || statusFlag === 'Accepted'));
+  return { acceptedBy, acceptedAt, remarks, signature, isClosed };
+}
+
+function getClosureStatusLabel(j) {
+  if (!j) return 'Open';
+  if (j.deletedBy || j.status === 'Cancelled' || j.status === 'Deleted') return 'Deleted';
+  if (getAcceptanceMeta(j).isClosed) return 'Closed (Accepted)';
+  if (j.status === 'Done' || j.status === 'Done with concern') return 'For Process Owner Acceptance';
+  return 'Open';
+}
+
 function getJobRequestPhoto(j) {
   if (!j || typeof j !== 'object') return '';
   const rep = parseRepairActivity(j);
@@ -5864,6 +6012,12 @@ function hydrateJobRecord(j) {
   j.receivingComment = meta.comment;
   j.receivedSignature = meta.receivedSignature;
   j.requestPhoto = getJobRequestPhoto(j);
+  const accMeta = getAcceptanceMeta(j);
+  j.deptAccepted = accMeta.acceptedBy;
+  j.deptAcceptedAt = accMeta.acceptedAt;
+  j.deptAcceptanceRemarks = accMeta.remarks;
+  j.deptAcceptedSignature = accMeta.signature;
+  j.deptAcceptedStatus = accMeta.isClosed ? 'Accepted' : '';
   return j;
 }
 
@@ -6151,10 +6305,18 @@ function renderStatusBadge(j) {
     return `<span class="pill p-Cancelled" title="${tip}" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;">🚫 Deleted</span>`;
   }
   if (status === 'Done') {
-    return `<span class="pill p-Done">Done</span>`;
+    const accMeta = getAcceptanceMeta(j);
+    const closureHtml = accMeta.isClosed
+      ? `<div style="margin-top:4px;"><span class="pill" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;font-size:10.5px;font-weight:800;">🔒 Closed • ${esc(accMeta.acceptedBy)}</span></div>`
+      : `<div style="margin-top:4px;"><span class="pill" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10.5px;font-weight:700;">⏳ For PO Acceptance</span></div>`;
+    return `<span class="pill p-Done">Done</span>${closureHtml}`;
   }
   if (status === 'Done with concern') {
-    return `<span class="pill" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; font-weight:700;">Done w/ concern</span>`;
+    const accMeta = getAcceptanceMeta(j);
+    const closureHtml = accMeta.isClosed
+      ? `<div style="margin-top:4px;"><span class="pill" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;font-size:10.5px;font-weight:800;">🔒 Closed • ${esc(accMeta.acceptedBy)}</span></div>`
+      : `<div style="margin-top:4px;"><span class="pill" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10.5px;font-weight:700;">⏳ For PO Acceptance</span></div>`;
+    return `<span class="pill" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; font-weight:700;">Done w/ concern</span>${closureHtml}`;
   }
   if (status === 'Ongoing') {
     return `<span class="pill p-Ongoing">Ongoing</span>`;
@@ -6814,13 +6976,19 @@ async function syncToCloud(showToast = false, replace = false, targetJob = null)
       if (jobsToPush.length > 0) {
         const cleanJobs = jobsToPush.map(j => {
           const meta = getReceivingMeta(j);
+          const accMeta = getAcceptanceMeta(j);
           const repObj = {
             ...parseRepairActivity(j),
             receivingHandling: meta.handling,
             thirdPartyVendor: meta.vendor,
             receivingComment: meta.comment,
             receivedSignature: meta.receivedSignature || '',
-            requestPhoto: getJobRequestPhoto(j) || ''
+            requestPhoto: getJobRequestPhoto(j) || '',
+            deptAccepted: accMeta.acceptedBy,
+            deptAcceptedAt: accMeta.acceptedAt,
+            deptAcceptanceRemarks: accMeta.remarks,
+            deptAcceptedSignature: accMeta.signature || '',
+            deptAcceptedStatus: accMeta.isClosed ? 'Accepted' : ''
           };
           return {
             id: String(j.id),
@@ -7308,6 +7476,9 @@ function renderDepartmentDashboard() {
     return (b.jobNo || '').localeCompare(a.jobNo || '');
   });
 
+  const forAcceptanceCnt = activeOwn.filter(j => (j.status === 'Done' || j.status === 'Done with concern') && !getAcceptanceMeta(j).isClosed).length;
+  const closedCnt = activeOwn.filter(j => getAcceptanceMeta(j).isClosed).length;
+
   summary.hidden = false;
   $('deptChart').innerHTML = pieCard(dept, own);
   $('deptChart').hidden = false;
@@ -7316,8 +7487,34 @@ function renderDepartmentDashboard() {
   $('deptPending').textContent = activeOwn.filter(j => j.status === 'Pending').length;
   $('deptOngoing').textContent = activeOwn.filter(j => j.status === 'Ongoing').length;
   $('deptDone').textContent = activeOwn.filter(j => j.status === 'Done' || j.status === 'Done with concern').length;
+  if ($('deptForAcceptance')) $('deptForAcceptance').textContent = forAcceptanceCnt;
+  if ($('deptClosed')) $('deptClosed').textContent = closedCnt;
 
-  $('departmentJobsBody').innerHTML = activeOwn.map(j => `
+  $('departmentJobsBody').innerHTML = activeOwn.map(j => {
+    const accMeta = getAcceptanceMeta(j);
+    const isRepairDone = j.status === 'Done' || j.status === 'Done with concern';
+    const accSigUrl = accMeta.acceptedBy ? resolveSignatureDataUrl(accMeta.acceptedBy, accMeta.signature) : '';
+    const acceptedCellHtml = accMeta.isClosed
+      ? `<span class="pill" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;font-size:11px;font-weight:800;">🔒 Closed</span>
+         <div style="font-weight:700; color:#0f172a; margin-top:4px; font-size:12.5px;">👤 ${esc(accMeta.acceptedBy)}</div>
+         <div class="small" style="color:#64748b;">📅 ${esc(accMeta.acceptedAt || '--')}</div>
+         ${accSigUrl ? `<img class="table-sig-thumb" src="${accSigUrl}" alt="Accepted By Signature">` : ''}
+         ${accMeta.remarks ? `<div class="small" style="color:#047857; margin-top:3px; max-width:210px; word-break:break-word;">💬 ${esc(accMeta.remarks)}</div>` : ''}`
+      : (isRepairDone
+          ? `<span class="pill" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:11px;font-weight:700;">⏳ For Process Owner Acceptance</span>`
+          : `<span class="small" style="color:#94a3b8; font-style:italic;">Awaiting repair completion</span>`);
+    const deptActionBtns = (isRepairDone && !accMeta.isClosed)
+      ? `<div style="display:flex; flex-direction:column; gap:5px; align-items:center;">
+           <button class="success sm" onclick="openAcceptModal('${j.id}')" style="font-weight:800; white-space:nowrap;"><span>✅</span> Accept &amp; Close</button>
+           <button class="secondary sm" onclick="openSlipModal('${j.id}')" style="white-space:nowrap;"><span>📄</span> Slip (PDF)</button>
+         </div>`
+      : (accMeta.isClosed
+          ? `<div style="display:flex; flex-direction:column; gap:5px; align-items:center;">
+               <button class="secondary sm" onclick="openSlipModal('${j.id}')" style="white-space:nowrap;"><span>📄</span> Slip (PDF)</button>
+               <button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700; white-space:nowrap;"><span>🔒</span> Accepted</button>
+             </div>`
+          : `<button class="secondary sm" onclick="openSlipModal('${j.id}')"><span>📄</span> Slip (PDF)</button>`);
+    return `
     <tr>
       <td><b style="color: #1e3a8a;">${esc(j.jobNo)}</b>${newlyArrivedIds.has(j.id || j.jobNo) ? '<span class="pill-new-tag">✨ Bago</span>' : ''}</td>
       <td>${esc(j.requester)}</td>
@@ -7333,13 +7530,11 @@ function renderDepartmentDashboard() {
       <td>${esc(j.receivedAt) || '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}${getReceivingMeta(j).handling !== 'In-House' ? renderHandlingBadge(j, false) : ''}</td>
       <td><span class="pill ${getPriorityClass(j.priority)}" title="${esc(j.priority || '')}">${esc(formatPriorityBadge(j.priority))}</span></td>
       <td>${renderStatusBadge(j)}</td>
-      <td class="no-print" style="text-align: center;">
-        <button class="secondary sm" onclick="openSlipModal('${j.id}')">
-          <span>📄</span> Slip (PDF)
-        </button>
-      </td>
+      <td style="min-width: 170px;">${acceptedCellHtml}</td>
+      <td class="no-print" style="text-align: center;">${deptActionBtns}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   $('departmentEmpty').style.display = activeOwn.length ? 'none' : 'block';
   $('departmentEmpty').textContent = 'No active requests submitted by ' + dept + ' yet.';
@@ -7412,10 +7607,19 @@ function render() {
     }
 
     const meta = getReceivingMeta(j);
+    const accMeta = getAcceptanceMeta(j);
+    const isRepairDone = j.status === 'Done' || j.status === 'Done with concern';
+    const statusMatch = status === 'Overdue'
+      ? isJobOverdue(j)
+      : status === 'For Acceptance'
+        ? (isRepairDone && !accMeta.isClosed)
+        : status === 'Closed'
+          ? accMeta.isClosed
+          : (!status || j.status === status);
     return (!dept || j.department === dept) &&
-           (status === 'Overdue' ? isJobOverdue(j) : (!status || j.status === status)) &&
+           statusMatch &&
            pMatch &&
-           (!q || [j.jobNo, j.department, j.requester, j.area, j.equipment, j.details, j.problemCauses, j.receivedBy, j.actionTaken, j.priority, meta.handling, meta.vendor, meta.comment, j.deletedBy, j.deletionReason].join(' ').toLowerCase().includes(q));
+           (!q || [j.jobNo, j.department, j.requester, j.area, j.equipment, j.details, j.problemCauses, j.receivedBy, j.actionTaken, j.priority, meta.handling, meta.vendor, meta.comment, accMeta.acceptedBy, accMeta.remarks, j.deletedBy, j.deletionReason].join(' ').toLowerCase().includes(q));
   };
 
   const filtered = jobs.filter(matchesFilter);
@@ -7465,6 +7669,11 @@ function render() {
         <button class="secondary sm" onclick="openRepairModal('${j.id}')" title="Update Repair Work" style="color:#b45309; border-color:#fde68a; background:#fffbeb; font-weight:700;">
           <span>🛠️</span> Repair
         </button>
+        ${(j.status === 'Done' || j.status === 'Done with concern')
+          ? (getAcceptanceMeta(j).isClosed
+              ? `<button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;"><span>🔒</span> Accepted</button>`
+              : `<button class="success sm" onclick="openAcceptModal('${j.id}')" title="Process Owner Acceptance & Request Closure" style="font-weight:700;"><span>✅</span> Accept</button>`)
+          : ''}
         <button class="danger sm" onclick="deleteJob('${j.id}')" title="Mark as Deleted (Recorded in Audit Trail)">
           <span>🗑️</span>
         </button>
@@ -7598,6 +7807,11 @@ function render() {
               <option value="For 3rd Party Fabrication" ${j.status==='For 3rd Party Fabrication'?'selected':''}>⚙️ For 3rd Party Fabrication</option>
               <option value="Rework" ${j.status==='Rework'?'selected':''}>🔄 Rework</option>
             </select>
+            ${(j.status === 'Done' || j.status === 'Done with concern')
+              ? (getAcceptanceMeta(j).isClosed
+                  ? `<div style="margin-top:4px;"><span class="pill" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;font-size:10px;font-weight:800;">🔒 Closed • ${esc(getAcceptanceMeta(j).acceptedBy)}</span></div>`
+                  : `<div style="margin-top:4px;"><span class="pill" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10px;font-weight:700;">⏳ For PO Acceptance</span></div>`)
+              : ''}
           </td>
           <td style="min-width: 250px; max-width: 400px; word-break: break-word; line-height: 1.4;">
             ${j.actionTaken ? `<div style="font-weight: 600; color: #047857; font-size: 13px;">✓ ${esc(j.actionTaken)}</div>` : '<span style="color:#94a3b8; font-style: italic; font-size: 12.5px;">Wala pang naitatalang work done</span>'}
@@ -7611,6 +7825,11 @@ function render() {
             <button class="primary sm" onclick="openRepairModal('${j.id}')" style="background:#059669; color:white; border-color:#059669; font-weight:700;" title="Maglagay ng Status, Action Taken, Materials, Remarks, at Log of Tools / PPEs / Sanitation Handover">
               <span>🛠️</span> Repair Activity
             </button>
+            ${(j.status === 'Done' || j.status === 'Done with concern')
+              ? (getAcceptanceMeta(j).isClosed
+                  ? `<button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;"><span>🔒</span> Accepted</button>`
+                  : `<button class="success sm" onclick="openAcceptModal('${j.id}')" title="Process Owner Acceptance & Request Closure" style="font-weight:700;"><span>✅</span> Accept</button>`)
+              : ''}
             <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print/Download Slip">
               <span>📄</span> Slip
             </button>
@@ -8046,7 +8265,7 @@ window.editJob = (id, targetTab = 'repair') => {
 
       if ($('mCrewPerformed')) $('mCrewPerformed').value = rep.crewPerformed || j.assignedCrew || j.receivedBy || '';
       if ($('mLeaderVerified')) $('mLeaderVerified').value = rep.leaderVerified || '';
-      if ($('mDeptAccepted')) $('mDeptAccepted').value = rep.deptAccepted || j.requester || '';
+      if ($('mDeptAccepted')) $('mDeptAccepted').value = getAcceptanceMeta(j).acceptedBy || '';
     }
   } catch (err) {
     console.warn('[MHC] Error populating repair activity in modal:', err);
@@ -8194,7 +8413,11 @@ $('updateForm').addEventListener('submit', async e => {
   const repairPersonnelVal = performedVal || assignedVal || '';
   if ($('repairAssignedCrew') || $('mCrewPerformed')) j.assignedCrew = repairPersonnelVal;
 
-  // Save repair activity details (including receiving handling/vendor/signature/photo metadata for zero-DDL Supabase sync)
+  // Save repair activity details (including receiving handling/vendor/signature/photo/acceptance metadata for zero-DDL Supabase sync)
+  const existingAccMeta = getAcceptanceMeta(j);
+  const modalDeptAccepted = $('mDeptAccepted') ? $('mDeptAccepted').value.trim() : existingAccMeta.acceptedBy;
+  const preservedAccBy = modalDeptAccepted || existingAccMeta.acceptedBy || '';
+  const preservedAccStatus = (existingAccMeta.isClosed && preservedAccBy) ? 'Accepted' : '';
   if ($('mRepairStatus')) {
     j.repairActivity = {
       ...parseRepairActivity(j),
@@ -8223,7 +8446,11 @@ $('updateForm').addEventListener('submit', async e => {
       sanitizedParts: $('mSanitizedParts') ? $('mSanitizedParts').value.trim() : '',
       crewPerformed: repairPersonnelVal || j.assignedCrew || '',
       leaderVerified: $('mLeaderVerified') ? $('mLeaderVerified').value.trim() : '',
-      deptAccepted: $('mDeptAccepted') ? $('mDeptAccepted').value.trim() : ''
+      deptAccepted: preservedAccBy,
+      deptAcceptedAt: preservedAccBy ? existingAccMeta.acceptedAt : '',
+      deptAcceptanceRemarks: preservedAccBy ? existingAccMeta.remarks : '',
+      deptAcceptedSignature: preservedAccBy ? existingAccMeta.signature : '',
+      deptAcceptedStatus: preservedAccStatus
     };
   } else {
     j.repairActivity = {
@@ -8232,9 +8459,19 @@ $('updateForm').addEventListener('submit', async e => {
       thirdPartyVendor: vendorVal,
       receivingComment: commentVal,
       receivedSignature: resolvedRecSig,
-      requestPhoto: existingRequestPhoto
+      requestPhoto: existingRequestPhoto,
+      deptAccepted: existingAccMeta.acceptedBy,
+      deptAcceptedAt: existingAccMeta.acceptedAt,
+      deptAcceptanceRemarks: existingAccMeta.remarks,
+      deptAcceptedSignature: existingAccMeta.signature,
+      deptAcceptedStatus: existingAccMeta.isClosed ? 'Accepted' : ''
     };
   }
+  j.deptAccepted = j.repairActivity.deptAccepted;
+  j.deptAcceptedAt = j.repairActivity.deptAcceptedAt;
+  j.deptAcceptanceRemarks = j.repairActivity.deptAcceptanceRemarks;
+  j.deptAcceptedSignature = j.repairActivity.deptAcceptedSignature;
+  j.deptAcceptedStatus = j.repairActivity.deptAcceptedStatus;
 
   await syncToCloud(true, false, j);
   closeModal();
@@ -8244,6 +8481,187 @@ $('updateForm').addEventListener('submit', async e => {
   }
   toast('Job Order ' + j.jobNo + ' updated successfully!');
 });
+
+// =========================================================================
+// PROCESS OWNER ACCEPTANCE & REQUEST CLOSURE MODAL (#acceptModal)
+// =========================================================================
+function updateAcceptSigPreview() {
+  const nameInput = $('acceptPersonName');
+  const wrap = $('acceptSigPreviewWrap');
+  const img = $('acceptSigPreviewImg');
+  const hint = $('acceptSigPreviewHint');
+  if (!nameInput || !wrap || !img || !hint) return;
+  const val = nameInput.value.trim();
+  if (!val) {
+    wrap.style.display = 'none';
+    img.removeAttribute('src');
+    hint.textContent = '';
+    return;
+  }
+  const matched = findSignatureByName(val);
+  if (matched && matched.dataUrl) {
+    img.src = matched.dataUrl;
+    wrap.style.display = 'block';
+    hint.textContent = '✓ Registered signature found — auto-paste sa PDF slip.';
+  } else {
+    wrap.style.display = 'none';
+    img.removeAttribute('src');
+    hint.textContent = 'Walang naka-register na pirma para sa pangalang ito (pwede pa ring i-accept).';
+  }
+}
+
+window.openAcceptModal = function(id) {
+  const j = jobs.find(x => x && (String(x.id) === String(id) || String(x.jobNo) === String(id) || x.id == id));
+  if (!j) return;
+  const rep = parseRepairActivity(j);
+  const accMeta = getAcceptanceMeta(j);
+  const repairedBy = getRepairPersonnel(j, true);
+
+  if ($('acceptJobId')) $('acceptJobId').value = j.id;
+  if ($('acceptModalJobNo')) $('acceptModalJobNo').textContent = j.jobNo || 'MHC-JO-000';
+
+  // 4-Stage Chain of Custody
+  if ($('acceptInfoRequester')) $('acceptInfoRequester').textContent = j.requester || '--';
+  if ($('acceptInfoRequestedAt')) $('acceptInfoRequestedAt').textContent = j.requestedAt || '--';
+  if ($('acceptInfoReceived')) $('acceptInfoReceived').textContent = j.receivedBy || 'Not yet received';
+  if ($('acceptInfoReceivedAt')) $('acceptInfoReceivedAt').textContent = j.receivedAt || '--';
+  if ($('acceptInfoRepaired')) $('acceptInfoRepaired').textContent = repairedBy || 'Not yet assigned';
+  if ($('acceptInfoCompletedAt')) $('acceptInfoCompletedAt').textContent = rep.dateCompleted || j.completedAt || '--';
+  if ($('acceptInfoAcceptedStatus')) {
+    $('acceptInfoAcceptedStatus').textContent = accMeta.isClosed ? ('🔒 ' + accMeta.acceptedBy) : 'Current Step';
+  }
+  if ($('acceptInfoAcceptedAt')) {
+    $('acceptInfoAcceptedAt').textContent = accMeta.isClosed ? (accMeta.acceptedAt || 'Closed') : 'Process Owner';
+  }
+
+  // Repair Summary
+  if ($('acceptSumDept')) $('acceptSumDept').textContent = j.department || '--';
+  if ($('acceptSumStatus')) $('acceptSumStatus').textContent = getDisplayJobStatus(j);
+  if ($('acceptSumAreaEquip')) $('acceptSumAreaEquip').textContent = [j.area, j.equipment].filter(Boolean).join(' • ') || '--';
+  if ($('acceptSumMaterials')) $('acceptSumMaterials').textContent = j.materialsUsed || 'None recorded';
+  if ($('acceptSumDetails')) $('acceptSumDetails').textContent = j.details || '--';
+  if ($('acceptSumAction')) $('acceptSumAction').textContent = j.actionTaken || rep.repairDetails || 'Pending engineering action details';
+
+  // Sanitation Handover fields
+  const cleanVal = rep.cleanedSanitized === 'No' ? 'No' : 'Yes';
+  const cleanRadio = document.querySelector(`input[name="acceptCleanedSanitized"][value="${cleanVal}"]`);
+  if (cleanRadio) cleanRadio.checked = true;
+  if ($('acceptChemLeader')) $('acceptChemLeader').checked = !!rep.chemLeader;
+  if ($('acceptChemTechno')) $('acceptChemTechno').checked = !!rep.chemTechno;
+  if ($('acceptChemAllFresh')) $('acceptChemAllFresh').checked = !!rep.chemAllFresh;
+  if ($('acceptChemSodium')) $('acceptChemSodium').checked = !!rep.chemSodium;
+  if ($('acceptSanitizedParts')) $('acceptSanitizedParts').value = rep.sanitizedParts || '';
+
+  // Acceptance sign-off fields
+  if ($('acceptPersonName')) $('acceptPersonName').value = accMeta.acceptedBy || '';
+  if ($('acceptDateTime')) $('acceptDateTime').value = accMeta.acceptedAt || dateTimeNow();
+  if ($('acceptRemarks')) $('acceptRemarks').value = accMeta.remarks || '';
+  if ($('btnConfirmAccept')) {
+    $('btnConfirmAccept').innerHTML = accMeta.isClosed
+      ? '💾 Update Acceptance'
+      : '✅ Accept Repair &amp; Close Request';
+  }
+  if ($('btnReopenAcceptance')) {
+    $('btnReopenAcceptance').style.display = accMeta.isClosed ? 'inline-flex' : 'none';
+  }
+
+  updateAcceptSigPreview();
+  if ($('acceptModal')) $('acceptModal').classList.add('show');
+};
+
+function closeAcceptModal() {
+  if ($('acceptModal')) $('acceptModal').classList.remove('show');
+}
+if ($('closeAcceptModal')) $('closeAcceptModal').addEventListener('click', closeAcceptModal);
+if ($('btnCancelAcceptModal')) $('btnCancelAcceptModal').addEventListener('click', closeAcceptModal);
+if ($('acceptModal')) $('acceptModal').addEventListener('click', e => { if (e.target === $('acceptModal')) closeAcceptModal(); });
+if ($('acceptPersonName')) $('acceptPersonName').addEventListener('input', updateAcceptSigPreview);
+
+if ($('acceptForm')) {
+  $('acceptForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = $('acceptJobId') ? $('acceptJobId').value : '';
+    const j = jobs.find(x => x && (String(x.id) === String(id) || String(x.jobNo) === String(id) || x.id == id));
+    if (!j) return;
+
+    const acceptedBy = $('acceptPersonName') ? $('acceptPersonName').value.trim() : '';
+    if (!acceptedBy) {
+      toast('Pakilagay ang pangalan ng Process Owner / nag-accept.');
+      return;
+    }
+
+    const acceptedAt = ($('acceptDateTime') && $('acceptDateTime').value.trim()) || dateTimeNow();
+    const remarks = $('acceptRemarks') ? $('acceptRemarks').value.trim() : '';
+    const existingAccMeta = getAcceptanceMeta(j);
+    const sigUrl = resolveSignatureDataUrl(
+      acceptedBy,
+      normalizeSignatureName(acceptedBy) === normalizeSignatureName(existingAccMeta.acceptedBy) ? existingAccMeta.signature : ''
+    );
+
+    const cleanedVal = document.querySelector('input[name="acceptCleanedSanitized"]:checked')?.value || 'Yes';
+    const rep = parseRepairActivity(j);
+    const updatedRep = {
+      ...rep,
+      cleanedSanitized: cleanedVal,
+      chemLeader: $('acceptChemLeader') ? $('acceptChemLeader').checked : false,
+      chemTechno: $('acceptChemTechno') ? $('acceptChemTechno').checked : false,
+      chemAllFresh: $('acceptChemAllFresh') ? $('acceptChemAllFresh').checked : false,
+      chemSodium: $('acceptChemSodium') ? $('acceptChemSodium').checked : false,
+      sanitizedParts: $('acceptSanitizedParts') ? $('acceptSanitizedParts').value.trim() : '',
+      deptAccepted: acceptedBy,
+      deptAcceptedAt: acceptedAt,
+      deptAcceptanceRemarks: remarks,
+      deptAcceptedSignature: sigUrl || '',
+      deptAcceptedStatus: 'Accepted'
+    };
+
+    j.repairActivity = updatedRep;
+    j.deptAccepted = acceptedBy;
+    j.deptAcceptedAt = acceptedAt;
+    j.deptAcceptanceRemarks = remarks;
+    j.deptAcceptedSignature = sigUrl || '';
+    j.deptAcceptedStatus = 'Accepted';
+
+    await syncToCloud(true, false, j);
+    closeAcceptModal();
+    render();
+    if ($('departmentDashboard') && !$('departmentDashboard').hidden) renderDepartmentDashboard();
+    if (typeof renderLiveTv === 'function') renderLiveTv();
+    toast(`🔒 Job Order ${j.jobNo} accepted by ${acceptedBy} and officially CLOSED!`);
+  });
+}
+
+if ($('btnReopenAcceptance')) {
+  $('btnReopenAcceptance').addEventListener('click', async () => {
+    const id = $('acceptJobId') ? $('acceptJobId').value : '';
+    const j = jobs.find(x => x && (String(x.id) === String(id) || String(x.jobNo) === String(id) || x.id == id));
+    if (!j) return;
+    if (!confirm(`I-reopen / tanggalin ang Process Owner Acceptance ng ${j.jobNo}?`)) return;
+
+    const rep = parseRepairActivity(j);
+    const updatedRep = {
+      ...rep,
+      deptAccepted: '',
+      deptAcceptedAt: '',
+      deptAcceptanceRemarks: '',
+      deptAcceptedSignature: '',
+      deptAcceptedStatus: ''
+    };
+    j.repairActivity = updatedRep;
+    j.deptAccepted = '';
+    j.deptAcceptedAt = '';
+    j.deptAcceptanceRemarks = '';
+    j.deptAcceptedSignature = '';
+    j.deptAcceptedStatus = '';
+
+    await syncToCloud(true, false, j);
+    closeAcceptModal();
+    render();
+    if ($('departmentDashboard') && !$('departmentDashboard').hidden) renderDepartmentDashboard();
+    if (typeof renderLiveTv === 'function') renderLiveTv();
+    toast(`↺ Reopened ${j.jobNo} — muling bukas para sa Process Owner Acceptance.`);
+  });
+}
 
 function getRepairPersonnel(j, fallbackToReceiver = false) {
   if (!j) return '';
@@ -8465,17 +8883,43 @@ function populateSlipModalWithJob(j) {
     }
   }
 
-  // Signatures & Repair Personnel
+  // Signatures & Repair Personnel / Process Owner Acceptance
   const performedByName = getRepairPersonnel(j, false);
   const crewName = getRepairPersonnel(j, true);
   const leaderName = rep.leaderVerified || (j.receivedBy ? (j.receivedBy + ' / In-Charge') : '');
-  const deptName = rep.deptAccepted || j.requester || '';
+  const accMeta = getAcceptanceMeta(j);
+  const deptName = accMeta.acceptedBy || '';
+  const isRepairDone = j.status === 'Done' || j.status === 'Done with concern';
 
   if ($('slipPerformedBy')) $('slipPerformedBy').textContent = performedByName || 'Not yet assigned';
   if ($('slipRepairPerformedBy')) $('slipRepairPerformedBy').textContent = performedByName || '________________';
   if ($('slipCrewPerformed')) $('slipCrewPerformed').textContent = crewName || '____________________';
   if ($('slipLeaderVerified')) $('slipLeaderVerified').textContent = leaderName || '____________________';
   if ($('slipDeptAccepted')) $('slipDeptAccepted').textContent = deptName || '____________________';
+  if ($('slipDeptAcceptedAt')) $('slipDeptAcceptedAt').textContent = accMeta.acceptedAt || '________________';
+
+  if ($('slipClosureStatusBadge')) {
+    const badge = $('slipClosureStatusBadge');
+    if (accMeta.isClosed) {
+      badge.textContent = '🔒 CLOSED (Accepted by Process Owner)';
+      badge.style.background = '#d1fae5';
+      badge.style.color = '#065f46';
+      badge.style.borderColor = '#6ee7b7';
+    } else if (isRepairDone) {
+      badge.textContent = '⏳ FOR PROCESS OWNER ACCEPTANCE';
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+      badge.style.borderColor = '#fcd34d';
+    } else {
+      badge.textContent = 'OPEN';
+      badge.style.background = '#f1f5f9';
+      badge.style.color = '#475569';
+      badge.style.borderColor = '#cbd5e1';
+    }
+  }
+  if ($('slipAcceptanceName')) $('slipAcceptanceName').textContent = accMeta.acceptedBy || 'Pending acceptance';
+  if ($('slipAcceptanceDate')) $('slipAcceptanceDate').textContent = accMeta.acceptedAt || '--';
+  if ($('slipAcceptanceRemarks')) $('slipAcceptanceRemarks').textContent = accMeta.remarks || '--';
 
   const setSlipSigImg = (wrapId, imgId, personName, fallbackSnap = '') => {
     const wrap = $(wrapId);
@@ -8492,7 +8936,7 @@ function populateSlipModalWithJob(j) {
   };
   setSlipSigImg('slipCrewPerformedSigWrap', 'slipCrewPerformedSigImg', crewName, crewName === j.receivedBy ? slipRecMeta.receivedSignature : '');
   setSlipSigImg('slipLeaderVerifiedSigWrap', 'slipLeaderVerifiedSigImg', leaderName, normalizeSignatureName(leaderName) === normalizeSignatureName(j.receivedBy) ? slipRecMeta.receivedSignature : '');
-  setSlipSigImg('slipDeptAcceptedSigWrap', 'slipDeptAcceptedSigImg', deptName);
+  setSlipSigImg('slipDeptAcceptedSigWrap', 'slipDeptAcceptedSigImg', deptName, accMeta.signature);
 
   $('slipPrintTimestamp').textContent = 'Generated: ' + new Date().toLocaleString('en-US', {
     month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
@@ -8532,7 +8976,11 @@ function openSampleSlipPreview() {
     actionTaken: 'Inspected and verified operational condition.',
     materialsUsed: 'Standard lubricants',
     remarks: 'Sample Preview',
-    status: 'Done'
+    status: 'Done',
+    deptAccepted: 'Dept. Process Owner',
+    deptAcceptedAt: dateTimeNow(),
+    deptAcceptedStatus: 'Accepted',
+    deptAcceptanceRemarks: 'Verified operational and sanitized.'
   });
 }
 
@@ -8555,7 +9003,8 @@ $('btnDownloadSlipPdf').addEventListener('click', () => {
   const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
   const safeDoc = String(curDoc.documentCode || 'MNF042').replace(/[^a-zA-Z0-9-_]/g, '_');
   const safeRev = String(curDoc.revisionNo || '05').replace(/[^a-zA-Z0-9-_]/g, '_');
-  const safeStatus = getDisplayJobStatus(currentSlipJob).replace(/[^a-zA-Z0-9-_]+/g, '_').replace(/^_+|_+$/g, '') || 'Pending';
+  const baseStatus = getDisplayJobStatus(currentSlipJob).replace(/[^a-zA-Z0-9-_]+/g, '_').replace(/^_+|_+$/g, '') || 'Pending';
+  const safeStatus = getAcceptanceMeta(currentSlipJob).isClosed ? `${baseStatus}_Closed` : baseStatus;
   const element = $('printSlipContent');
   const filename = `MHC_${safeDoc}_Rev${safeRev}_${currentSlipJob.jobNo.replace(/[^a-zA-Z0-9-_]/g, '_')}_${safeStatus}.pdf`;
 
@@ -8583,12 +9032,13 @@ $('btnDownloadSlipPdf').addEventListener('click', () => {
 
 // Export CSV
 $('exportCsv').addEventListener('click', () => {
-  const cols = ['jobNo', 'status', 'repairStatus', 'scheduleStatus', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'performedBy', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'dateCompleted', 'priority', 'actionTaken', 'materialsUsed', 'remarks', 'hasRequestPhoto', 'deletedBy', 'deletedAt', 'deletionReason'];
-  const headers = ['Job Order No', 'Status', 'Repair Status', 'Schedule Status', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Personnel Who Performed Repair', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Date Completed', 'Priority', 'Action Taken', 'Materials Used', 'Remarks', 'Has Request Photo', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
+  const cols = ['jobNo', 'status', 'repairStatus', 'scheduleStatus', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'performedBy', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'dateCompleted', 'closureStatus', 'acceptedBy', 'acceptedAt', 'acceptanceRemarks', 'priority', 'actionTaken', 'materialsUsed', 'remarks', 'hasRequestPhoto', 'deletedBy', 'deletedAt', 'deletionReason'];
+  const headers = ['Job Order No', 'Status', 'Repair Status', 'Schedule Status', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Personnel Who Performed Repair', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Date Completed', 'Closure Status', 'Accepted By (Process Owner)', 'Date Accepted', 'Acceptance Remarks', 'Priority', 'Action Taken', 'Materials Used', 'Remarks', 'Has Request Photo', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
   const csv = '\uFEFF' + [
     headers.join(','),
     ...jobs.map(j => {
       const meta = getReceivingMeta(j);
+      const accMeta = getAcceptanceMeta(j);
       const rep = parseRepairActivity(j);
       const displayStatus = getDisplayJobStatus(j);
       const rowObj = {
@@ -8597,6 +9047,10 @@ $('exportCsv').addEventListener('click', () => {
         repairStatus: rep.repairStatus || displayStatus,
         scheduleStatus: getScheduleStatusLabel(j),
         dateCompleted: rep.dateCompleted || j.completedAt || '',
+        closureStatus: getClosureStatusLabel(j),
+        acceptedBy: accMeta.acceptedBy,
+        acceptedAt: accMeta.acceptedAt,
+        acceptanceRemarks: accMeta.remarks,
         hasRequestPhoto: getJobRequestPhoto(j) ? 'Yes' : 'No',
         performedBy: getRepairPersonnel(j, false),
         receivingHandling: meta.handling,
@@ -9038,8 +9492,11 @@ function tvJobCardHtml(j, showPrioBadge) {
   const detailsTxt = String(j.details || '').length > 180 ? String(j.details || '').slice(0, 177) + '...' : String(j.details || '');
   const rep = parseRepairActivity(j);
   const recMeta = getReceivingMeta(j);
+  const accMeta = getAcceptanceMeta(j);
+  const isRepairDone = j.status === 'Done' || j.status === 'Done with concern';
   const receivedByTxt = String(j.receivedBy || '').trim();
   const repairedByTxt = String(rep.crewPerformed || j.assignedCrew || '').trim();
+  const acceptedByTxt = accMeta.isClosed ? accMeta.acceptedBy : '';
   return `<div class="tv-card c-p${rank}${ov ? ' is-overdue' : ''}">
     <div class="tv-card-top">
       <span class="tv-jobno">${esc(j.jobNo || '--')}</span>
@@ -9047,6 +9504,7 @@ function tvJobCardHtml(j, showPrioBadge) {
     </div>
     <div class="tv-badges">
       <span class="tv-pill ${stClass}">${esc(j.status || 'Pending')}</span>
+      ${isRepairDone ? (accMeta.isClosed ? `<span class="tv-pill" style="background:rgba(16,185,129,0.22);color:#a7f3d0;">🔒 CLOSED</span>` : `<span class="tv-pill" style="background:rgba(245,158,11,0.22);color:#fde68a;">⏳ FOR PO ACCEPTANCE</span>`) : ''}
       ${recMeta.handling !== 'In-House' && recMeta.handling !== j.status ? `<span class="tv-pill ${recMeta.handling === 'For 3rd Party Repair' ? 'st-3rdRepair' : 'st-3rdFab'}">${recMeta.handling === 'For 3rd Party Repair' ? '🏢 3rd Party Repair' : '⚙️ 3rd Party Fab.'}</span>` : ''}
       ${recMeta.vendor ? `<span class="tv-pill" style="background:rgba(99,102,241,0.22);color:#c7d2fe;">🏭 ${esc(recMeta.vendor)}</span>` : ''}
       ${showPrioBadge && rank < 4 ? `<span class="tv-pill pr-${rank}">${prioLbl}</span>` : ''}
@@ -9064,6 +9522,10 @@ function tvJobCardHtml(j, showPrioBadge) {
         <span class="tv-crew-lbl">🛠️ Repaired by</span>
         <span class="tv-crew-val${repairedByTxt ? '' : ' muted'}">${repairedByTxt ? esc(repairedByTxt) : 'Not yet assigned'}</span>
       </div>
+      ${isRepairDone ? `<div class="tv-crew-item">
+        <span class="tv-crew-lbl">✅ Accepted by</span>
+        <span class="tv-crew-val${acceptedByTxt ? '' : ' muted'}">${acceptedByTxt ? esc(acceptedByTxt) : 'Pending PO acceptance'}</span>
+      </div>` : ''}
     </div>
     <div class="tv-meta">
       <span>👤 ${esc(j.requester || '--')}</span>
