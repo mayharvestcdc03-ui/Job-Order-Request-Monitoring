@@ -4428,9 +4428,15 @@ footer {
             <div class="val" id="slipThirdPartyVendor">N/A (In-House)</div>
           </div>
         </div>
-        <div class="slip-cell">
-          <label>Engineering Acceptance Comment / Initial Assessment</label>
-          <div class="val" id="slipReceivingComment" style="min-height: 28px; white-space: pre-line;">None recorded</div>
+        <div class="slip-grid-2">
+          <div class="slip-cell">
+            <label>Personnel Who Performed Repair (E&amp;M Technician / Crew)</label>
+            <div class="val" id="slipPerformedBy" style="font-weight: 700; color: #1e3a8a;">Not yet assigned</div>
+          </div>
+          <div class="slip-cell">
+            <label>Engineering Acceptance Comment / Initial Assessment</label>
+            <div class="val" id="slipReceivingComment" style="min-height: 28px; white-space: pre-line;">None recorded</div>
+          </div>
         </div>
         <div class="slip-cell">
           <label>Action Taken / Corrective Maintenance Done</label>
@@ -4531,8 +4537,9 @@ footer {
                 </div>
               </div>
             </div>
-            <div style="font-size: 10px; font-weight: 700; margin-top: 4px; border-top: 1px dotted #cbd5e1; padding-top: 3px;">
-              Date completed: <span id="slipRepairDateCompleted" style="font-weight: 800; color: #1e3a8a;">________________</span>
+            <div style="font-size: 10px; font-weight: 700; margin-top: 4px; border-top: 1px dotted #cbd5e1; padding-top: 3px; line-height: 1.45;">
+              <div>Performed by: <span id="slipRepairPerformedBy" style="font-weight: 800; color: #1e3a8a;">________________</span></div>
+              <div>Date completed: <span id="slipRepairDateCompleted" style="font-weight: 800; color: #1e3a8a;">________________</span></div>
             </div>
           </div>
 
@@ -8124,6 +8131,15 @@ if ($('status') && $('mRepairStatus')) {
   });
 }
 
+if ($('repairAssignedCrew') && $('mCrewPerformed')) {
+  $('repairAssignedCrew').addEventListener('input', () => {
+    $('mCrewPerformed').value = $('repairAssignedCrew').value;
+  });
+  $('mCrewPerformed').addEventListener('input', () => {
+    $('repairAssignedCrew').value = $('mCrewPerformed').value;
+  });
+}
+
 $('updateForm').addEventListener('submit', async e => {
   e.preventDefault();
   const editVal = $('editId').value;
@@ -8173,7 +8189,10 @@ $('updateForm').addEventListener('submit', async e => {
   j.actionTaken = $('actionTaken').value.trim();
   j.materialsUsed = $('materialsUsed').value.trim();
   j.remarks = $('remarks').value.trim();
-  if ($('repairAssignedCrew')) j.assignedCrew = $('repairAssignedCrew').value.trim();
+  const assignedVal = $('repairAssignedCrew') ? $('repairAssignedCrew').value.trim() : '';
+  const performedVal = $('mCrewPerformed') ? $('mCrewPerformed').value.trim() : '';
+  const repairPersonnelVal = performedVal || assignedVal || '';
+  if ($('repairAssignedCrew') || $('mCrewPerformed')) j.assignedCrew = repairPersonnelVal;
 
   // Save repair activity details (including receiving handling/vendor/signature/photo metadata for zero-DDL Supabase sync)
   if ($('mRepairStatus')) {
@@ -8202,7 +8221,7 @@ $('updateForm').addEventListener('submit', async e => {
       chemAllFresh: $('mChemAllFresh') ? $('mChemAllFresh').checked : false,
       chemSodium: ($('mChemSodium') || $('mChemSodiumHypo')) ? ($('mChemSodium') || $('mChemSodiumHypo')).checked : false,
       sanitizedParts: $('mSanitizedParts') ? $('mSanitizedParts').value.trim() : '',
-      crewPerformed: ($('repairAssignedCrew') ? $('repairAssignedCrew').value.trim() : '') || ($('mCrewPerformed') ? $('mCrewPerformed').value.trim() : '') || j.assignedCrew || '',
+      crewPerformed: repairPersonnelVal || j.assignedCrew || '',
       leaderVerified: $('mLeaderVerified') ? $('mLeaderVerified').value.trim() : '',
       deptAccepted: $('mDeptAccepted') ? $('mDeptAccepted').value.trim() : ''
     };
@@ -8225,6 +8244,17 @@ $('updateForm').addEventListener('submit', async e => {
   }
   toast('Job Order ' + j.jobNo + ' updated successfully!');
 });
+
+function getRepairPersonnel(j, fallbackToReceiver = false) {
+  if (!j) return '';
+  const rep = parseRepairActivity(j);
+  const crew = String(rep.crewPerformed || j.assignedCrew || '').trim();
+  if (crew) return crew;
+  if (fallbackToReceiver || j.status === 'Done' || j.status === 'Done with concern') {
+    return String(j.receivedBy || '').trim();
+  }
+  return '';
+}
 
 // Helper: populate the Official Job Order Report Slip modal from any Job Order object
 function populateSlipModalWithJob(j) {
@@ -8435,11 +8465,14 @@ function populateSlipModalWithJob(j) {
     }
   }
 
-  // Signatures
-  const crewName = rep.crewPerformed || j.assignedCrew || j.receivedBy || '';
+  // Signatures & Repair Personnel
+  const performedByName = getRepairPersonnel(j, false);
+  const crewName = getRepairPersonnel(j, true);
   const leaderName = rep.leaderVerified || (j.receivedBy ? (j.receivedBy + ' / In-Charge') : '');
   const deptName = rep.deptAccepted || j.requester || '';
 
+  if ($('slipPerformedBy')) $('slipPerformedBy').textContent = performedByName || 'Not yet assigned';
+  if ($('slipRepairPerformedBy')) $('slipRepairPerformedBy').textContent = performedByName || '________________';
   if ($('slipCrewPerformed')) $('slipCrewPerformed').textContent = crewName || '____________________';
   if ($('slipLeaderVerified')) $('slipLeaderVerified').textContent = leaderName || '____________________';
   if ($('slipDeptAccepted')) $('slipDeptAccepted').textContent = deptName || '____________________';
@@ -8495,6 +8528,7 @@ function openSampleSlipPreview() {
     requestedAt: dateTimeNow(),
     receivedBy: 'E&M Personnel',
     receivedAt: dateTimeNow(),
+    assignedCrew: 'E&M Technician',
     actionTaken: 'Inspected and verified operational condition.',
     materialsUsed: 'Standard lubricants',
     remarks: 'Sample Preview',
@@ -8549,8 +8583,8 @@ $('btnDownloadSlipPdf').addEventListener('click', () => {
 
 // Export CSV
 $('exportCsv').addEventListener('click', () => {
-  const cols = ['jobNo', 'status', 'repairStatus', 'scheduleStatus', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'dateCompleted', 'priority', 'actionTaken', 'materialsUsed', 'remarks', 'hasRequestPhoto', 'deletedBy', 'deletedAt', 'deletionReason'];
-  const headers = ['Job Order No', 'Status', 'Repair Status', 'Schedule Status', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Date Completed', 'Priority', 'Action Taken', 'Materials Used', 'Remarks', 'Has Request Photo', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
+  const cols = ['jobNo', 'status', 'repairStatus', 'scheduleStatus', 'department', 'requester', 'area', 'equipment', 'details', 'problemCauses', 'requestedAt', 'receivedBy', 'receivedAt', 'performedBy', 'receivingHandling', 'thirdPartyVendor', 'receivingComment', 'targetDate', 'dateCompleted', 'priority', 'actionTaken', 'materialsUsed', 'remarks', 'hasRequestPhoto', 'deletedBy', 'deletedAt', 'deletionReason'];
+  const headers = ['Job Order No', 'Status', 'Repair Status', 'Schedule Status', 'Department', 'Requested By', 'Area', 'Equipment', 'Details of Request', 'Nature / Cause of Problem', 'Date Requested', 'Received By', 'Date Received', 'Personnel Who Performed Repair', 'Execution / Handling', '3rd Party Vendor', 'Receiving Comment', 'Target Date', 'Date Completed', 'Priority', 'Action Taken', 'Materials Used', 'Remarks', 'Has Request Photo', 'Deleted By', 'Date Deleted', 'Deletion Reason'];
   const csv = '\uFEFF' + [
     headers.join(','),
     ...jobs.map(j => {
@@ -8564,6 +8598,7 @@ $('exportCsv').addEventListener('click', () => {
         scheduleStatus: getScheduleStatusLabel(j),
         dateCompleted: rep.dateCompleted || j.completedAt || '',
         hasRequestPhoto: getJobRequestPhoto(j) ? 'Yes' : 'No',
+        performedBy: getRepairPersonnel(j, false),
         receivingHandling: meta.handling,
         thirdPartyVendor: meta.vendor,
         receivingComment: meta.comment
