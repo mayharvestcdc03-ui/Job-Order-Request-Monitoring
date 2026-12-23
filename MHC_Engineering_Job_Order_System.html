@@ -6,6 +6,7 @@
 <title>MHC Engineering Job Order Request & Monitoring System</title>
 <link rel="icon" type="image/png" href="assets/mhc-logo.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -1166,6 +1167,266 @@ tr:last-child td {
   color: #64748b;
 }
 
+/* Scope global table styles out of Official Job Order Slips */
+#printSlipContent table,
+.pdf-slip-export table {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#printSlipContent th,
+.pdf-slip-export th {
+  position: static !important;
+}
+#printSlipContent .slip-tools-table th,
+#printSlipContent .slip-tools-table td {
+  padding: 3px 6px !important;
+}
+
+/* Fixed A4 Portrait PDF Export Container (prevents clipping & mobile collapse) */
+.pdf-slip-export {
+  width: 820px !important;
+  max-width: 820px !important;
+  margin: 0 !important;
+  padding: 12px 15px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 2px solid #0f172a !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+  line-height: 1.3 !important;
+}
+.pdf-slip-export .slip-official-header {
+  grid-template-columns: 1.12fr 1.08fr 1.5fr !important;
+  margin-bottom: 6px !important;
+}
+.pdf-slip-export .slip-oh-brand {
+  padding: 7px 10px !important;
+}
+.pdf-slip-export .slip-oh-logo {
+  height: 48px !important;
+}
+.pdf-slip-export .slip-oh-company {
+  font-size: 15px !important;
+}
+.pdf-slip-export .slip-oh-title {
+  padding: 7px 10px !important;
+}
+.pdf-slip-export .slip-oh-title h1 {
+  font-size: 17.5px !important;
+}
+.pdf-slip-export .slip-oh-doc-table td {
+  padding: 2.5px 6px !important;
+  font-size: 10px !important;
+}
+.pdf-slip-export .slip-oh-note {
+  font-size: 9px !important;
+  line-height: 1.3 !important;
+  margin-bottom: 6px !important;
+  padding: 2px !important;
+}
+.pdf-slip-export .slip-meta-bar {
+  grid-template-columns: 1.35fr 1fr 1.65fr 0.85fr !important;
+  gap: 8px !important;
+  padding: 7px 10px !important;
+  margin-bottom: 8px !important;
+}
+.pdf-slip-export .slip-meta-item label {
+  font-size: 9px !important;
+  margin-bottom: 2px !important;
+}
+.pdf-slip-export .slip-meta-item div {
+  font-size: 12px !important;
+}
+.pdf-slip-export .slip-meta-item .pill {
+  font-size: 9.5px !important;
+  padding: 3px 6px !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+.pdf-slip-export .slip-grid-2 {
+  grid-template-columns: 1fr 1fr !important;
+}
+.pdf-slip-export .slip-grid-3 {
+  grid-template-columns: 1fr 1fr 1fr !important;
+}
+.pdf-slip-export .slip-sec {
+  margin-bottom: 7px !important;
+  border-radius: 3px !important;
+}
+.pdf-slip-export .slip-sec-title {
+  padding: 4px 10px !important;
+  font-size: 10.5px !important;
+}
+.pdf-slip-export .slip-cell {
+  padding: 5px 9px !important;
+  font-size: 11px !important;
+}
+.pdf-slip-export .slip-cell label {
+  font-size: 9.5px !important;
+  margin-bottom: 1px !important;
+}
+.pdf-slip-export .slip-cell .val {
+  font-size: 11px !important;
+  min-height: 15px !important;
+  line-height: 1.32 !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+.pdf-slip-export .slip-details-val {
+  min-height: 26px !important;
+}
+.pdf-slip-export .slip-tools-table th,
+.pdf-slip-export .slip-tools-table td {
+  padding: 2.5px 6px !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+.pdf-slip-export .slip-photo-img {
+  max-height: 125px !important;
+  max-width: 240px !important;
+}
+.pdf-slip-export .slip-rec-sig-img {
+  max-height: 28px !important;
+  max-width: 120px !important;
+}
+.pdf-slip-export .slip-sig-img {
+  max-height: 32px !important;
+  max-width: 130px !important;
+}
+.pdf-slip-export .slip-footer-note {
+  margin-top: 6px !important;
+  font-size: 9.5px !important;
+}
+
+/* Per-Area PDF Export Modal & Department Action Strip */
+.dept-pdf-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+}
+.dept-pdf-bar-left {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1;
+  min-width: 220px;
+}
+.dept-pdf-bar-left label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #166534;
+  margin-bottom: 4px;
+  display: block;
+}
+.dept-pdf-bar-left select {
+  min-width: 220px;
+  max-width: 340px;
+}
+.pdf-format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+@media(max-width: 600px) {
+  .pdf-format-grid { grid-template-columns: 1fr; }
+}
+.pdf-format-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pdf-format-card:hover {
+  border-color: #059669;
+  background: #f0fdf4;
+}
+.pdf-format-card input[type="radio"] {
+  width: auto;
+  margin-top: 3px;
+  accent-color: #059669;
+  cursor: pointer;
+}
+.pdf-format-card:has(input:checked) {
+  border-color: #059669;
+  background: #ecfdf5;
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+}
+.pdf-format-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.pdf-format-desc {
+  font-size: 11.5px;
+  color: #475569;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.pdf-area-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pdf-area-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid #86efac;
+  color: #166534;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pdf-area-chip span {
+  background: #dcfce7;
+  color: #14532d;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.pdf-progress-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+.pdf-progress-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+.pdf-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #059669, #10b981);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
 footer {
   color: var(--muted);
   font-size: 12.5px;
@@ -1193,6 +1454,10 @@ footer {
 
 /* Print Rules */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
   header, .tabs, .filters, .actions, .no-print, footer, #toast {
     display: none !important;
   }
@@ -3462,6 +3727,9 @@ footer {
       <button class="secondary" id="exportCsv">
         <span>📊</span> Export CSV
       </button>
+      <button type="button" class="success" id="btnOpenAreaPdfExport" title="I-download ang Official PDF Slips per Department o Specific Area (Combined PDF o ZIP)">
+        <span>📦</span> Download PDF Slips (Per Area)
+      </button>
       <button class="secondary" onclick="window.print()">
         <span>🖨️</span> Print Dashboard
       </button>
@@ -3640,6 +3908,21 @@ footer {
     </div>
 
     <div id="deptChart" class="charts" style="max-width: 280px; margin-top: 16px;" hidden></div>
+
+    <div id="deptPdfExportBar" class="dept-pdf-bar no-print" hidden>
+      <div class="dept-pdf-bar-left">
+        <div>
+          <label for="deptAreaFilter">📍 Filter by Specific Area</label>
+          <select id="deptAreaFilter">
+            <option value="">All Areas</option>
+          </select>
+        </div>
+        <div class="small" id="deptAreaFilterCount" style="color:#166534; font-weight:600; padding-bottom:10px;"></div>
+      </div>
+      <button type="button" class="success sm" id="btnDeptAreaPdfExport" title="I-download ang Official PDF Slips ng department na ito per area">
+        <span>📦</span> Download PDF Slips (Per Area)
+      </button>
+    </div>
 
     <div class="table-wrap" style="margin-top: 16px;">
       <table>
@@ -4498,7 +4781,7 @@ footer {
         </div>
         <div class="slip-cell border-b-0">
           <label>Details of Problem / Nature of Work Requested</label>
-          <div class="val" id="slipDetails" style="min-height: 50px; white-space: pre-line;">--</div>
+          <div class="val slip-details-val" id="slipDetails" style="min-height: 50px; white-space: pre-line;">--</div>
         </div>
         <div id="slipPhotoRow" class="slip-cell border-b-0" style="display: none; border-top: 1px solid #cbd5e1;">
           <label>Attached Request Photo (Reference)</label>
@@ -4552,7 +4835,7 @@ footer {
         </div>
         <div class="slip-cell">
           <label>Action Taken / Corrective Maintenance Done</label>
-          <div class="val" id="slipActionTaken" style="min-height: 40px; white-space: pre-line;">Pending engineering execution</div>
+          <div class="val slip-details-val" id="slipActionTaken" style="min-height: 40px; white-space: pre-line;">Pending engineering execution</div>
         </div>
         <div class="slip-grid-2 border-b-0">
           <div class="slip-cell border-b-0">
@@ -4574,7 +4857,7 @@ footer {
         <div style="display: grid; grid-template-columns: 2fr 1.15fr; border-bottom: 1px solid #0f172a;">
           <!-- Tools & Lubricants Table -->
           <div style="border-right: 1px solid #0f172a;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 10.5px; min-width: 100%;">
+            <table class="slip-tools-table" style="width: 100%; border-collapse: collapse; font-size: 10.5px; min-width: 100%;">
               <thead>
                 <tr style="background: #f8fafc; border-bottom: 1px solid #0f172a;">
                   <th style="padding: 4px 6px; font-size: 10px; width: 44%; text-transform: none;">Tools and consumables</th>
@@ -4760,6 +5043,106 @@ footer {
         <span id="slipFooterDocInfo">May Harvest Corporation • Controlled Document MNF042 (Rev. 05 • Eff. 1/26/26)</span>
         <span id="slipPrintTimestamp">Generated: Nov 17, 2026</span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Download Official Job Order PDF Slips (Per Area) -->
+<div class="modal" id="areaPdfExportModal">
+  <div class="modal-box" style="max-width: 680px;">
+    <div class="modal-head">
+      <h3 style="display:flex; align-items:center; gap:8px; color:#065f46; margin:0;">
+        <span>📦</span> Download Official Job Order PDF Slips (Per Area)
+      </h3>
+      <button type="button" class="secondary sm" id="closeAreaPdfExportModal">✕ Close</button>
+    </div>
+
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:11px 14px; margin-bottom:14px; color:#166534; font-size:12.5px; line-height:1.45;">
+      <strong>Maayos at Hindi Putol na A4 Portrait Format:</strong> Bawat Job Order slip ay awtomatikong naka-fit sa isang buong A4 Portrait page — readable, malinaw ang tables at signatures, at hindi napuputol kahit sa mobile o desktop.
+    </div>
+
+    <div class="grid-2" style="gap:12px;">
+      <div>
+        <label for="pdfExportDept">Department</label>
+        <select id="pdfExportDept">
+          <option value="">All Departments</option>
+          <option>Admin</option><option>Admin-IT</option><option>Admin-HR</option><option>BOSH</option><option>Basic-RKD</option><option>Basic-Clean</option><option>Further</option><option>Blast</option><option>Warehouse</option><option>Quality</option><option>Utility</option><option>Canteen</option><option>SMFI</option><option>Others</option>
+        </select>
+        <div id="pdfExportDeptLockNote" class="small" style="display:none; color:#0369a1; font-weight:700; margin-top:4px;"></div>
+      </div>
+
+      <div>
+        <label for="pdfExportArea">Specific Area / Location</label>
+        <select id="pdfExportArea">
+          <option value="">All Areas</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="pdfExportMonth">Month Filter (Optional)</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="month" id="pdfExportMonth" style="flex:1;">
+          <button type="button" class="secondary sm" id="btnClearPdfExportMonth" title="Show all dates" style="white-space:nowrap;">All Dates</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="pdfExportStatus">Status Filter</label>
+        <select id="pdfExportStatus">
+          <option value="active">All Active Job Orders (Exclude Deleted)</option>
+          <option value="open">Pending &amp; Ongoing Only</option>
+          <option value="done">Done &amp; Done with Concern</option>
+          <option value="closed">Closed (Accepted by Process Owner)</option>
+          <option value="overdue">Overdue Only</option>
+          <option value="all_with_deleted">All Records (Include Deleted)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <label style="font-weight:700; color:#1e293b;">Output Format</label>
+      <div class="pdf-format-grid">
+        <label class="pdf-format-card">
+          <input type="radio" name="pdfExportFormat" value="combined" checked>
+          <div>
+            <div class="pdf-format-title">📄 Single Combined PDF (1 Slip per Page)</div>
+            <div class="pdf-format-desc">Isang <code>.pdf</code> file na naka-group per Area/Department. Bawat slip ay buong A4 Portrait page.</div>
+          </div>
+        </label>
+        <label class="pdf-format-card">
+          <input type="radio" name="pdfExportFormat" value="zip">
+          <div>
+            <div class="pdf-format-title">📦 ZIP Archive (Folders per Area)</div>
+            <div class="pdf-format-desc">Hiwalay na PDF file kada Job Order, naka-organize sa <code>&lt;Department&gt;/&lt;Area&gt;/</code> folders.</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div id="pdfExportSummaryBox" style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px;">
+      <div id="pdfExportSummaryText" style="font-size:13px; font-weight:700; color:#0f172a;">0 matching Job Order slip(s)</div>
+      <div id="pdfExportAreaChips" class="pdf-area-chips"></div>
+    </div>
+
+    <div id="pdfExportProgressBox" class="pdf-progress-box" hidden>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong id="pdfExportProgressStatus" style="font-size:12.5px; color:#0f172a;">Preparing PDF slips...</strong>
+        <span id="pdfExportProgressPct" style="font-size:12px; font-weight:800; color:#059669;">0%</span>
+      </div>
+      <div class="pdf-progress-track">
+        <div id="pdfExportProgressBar" class="pdf-progress-fill"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="pdfExportProgressCount" class="small" style="color:#475569;">0 / 0 slips</span>
+        <button type="button" class="danger sm" id="btnCancelAreaPdfExport">✖ Cancel</button>
+      </div>
+    </div>
+
+    <div class="actions" style="justify-content:flex-end; margin-top:16px;">
+      <button type="button" class="secondary" id="btnCancelModalAreaPdfExport">Close</button>
+      <button type="button" class="success" id="btnStartAreaPdfExport">
+        <span>⬇️</span> Generate &amp; Download
+      </button>
     </div>
   </div>
 </div>
@@ -7373,6 +7756,7 @@ function renderCharts() {
 
 // Department Dashboard Render with PIN Gate
 $('departmentView').addEventListener('change', () => {
+  if ($('deptAreaFilter')) $('deptAreaFilter').value = '';
   const dept = $('departmentView').value;
   if (!dept) {
     renderDepartmentDashboard();
@@ -7434,10 +7818,14 @@ function renderDepartmentDashboard() {
   const dept = $('departmentView').value;
   const summary = $('departmentSummary');
   const indicator = $('deptLockStatusIndicator');
+  const pdfBar = $('deptPdfExportBar');
 
   if (!dept) {
     summary.hidden = true;
     $('deptChart').hidden = true;
+    if (pdfBar) pdfBar.hidden = true;
+    if ($('deptAreaFilter')) $('deptAreaFilter').innerHTML = '<option value="">All Areas</option>';
+    if ($('deptAreaFilterCount')) $('deptAreaFilterCount').textContent = '';
     indicator.style.display = 'none';
     $('departmentHint').textContent = 'Please choose a department to view submitted job orders.';
     $('departmentJobsBody').innerHTML = '';
@@ -7451,6 +7839,7 @@ function renderDepartmentDashboard() {
   if (!isUnlocked) {
     summary.hidden = true;
     $('deptChart').hidden = true;
+    if (pdfBar) pdfBar.hidden = true;
     indicator.style.display = 'block';
     indicator.innerHTML = '<span class="dept-locked-badge">🔒 Locked • PIN Required</span>';
     $('departmentHint').textContent = 'Enter the unique 4-digit PIN for ' + dept + ' to view records.';
@@ -7465,8 +7854,40 @@ function renderDepartmentDashboard() {
   indicator.innerHTML = '<span class="dept-unlocked-badge">🔓 Verified & Unlocked</span>';
 
   const own = jobs.filter(j => j.department === dept);
-  const activeOwn = own.filter(j => j.status !== 'Cancelled' && !j.deletedBy);
+  const allActiveOwn = own.filter(j => j.status !== 'Cancelled' && !j.deletedBy);
   const deletedOwn = own.filter(j => j.status === 'Cancelled' || !!j.deletedBy);
+
+  // Populate Department Area Filter dynamically
+  const deptAreaSel = $('deptAreaFilter');
+  let selectedDeptArea = '';
+  if (pdfBar) pdfBar.hidden = false;
+  if (deptAreaSel) {
+    const prevArea = deptAreaSel.value;
+    const areaCounts = new Map();
+    allActiveOwn.forEach(j => {
+      const a = String(j.area || '').trim() || 'Unspecified Area';
+      areaCounts.set(a, (areaCounts.get(a) || 0) + 1);
+    });
+    const sortedAreas = Array.from(areaCounts.keys()).sort((a, b) => a.localeCompare(b));
+    deptAreaSel.innerHTML = `<option value="">All Areas (${allActiveOwn.length})</option>` +
+      sortedAreas.map(a => `<option value="${esc(a)}">${esc(a)} (${areaCounts.get(a)})</option>`).join('');
+    if (prevArea && areaCounts.has(prevArea)) {
+      deptAreaSel.value = prevArea;
+      selectedDeptArea = prevArea;
+    } else {
+      deptAreaSel.value = '';
+    }
+  }
+
+  const activeOwn = selectedDeptArea
+    ? allActiveOwn.filter(j => (String(j.area || '').trim() || 'Unspecified Area') === selectedDeptArea)
+    : allActiveOwn;
+
+  if ($('deptAreaFilterCount')) {
+    $('deptAreaFilterCount').textContent = selectedDeptArea
+      ? `Showing ${activeOwn.length} of ${allActiveOwn.length} active request(s) in "${selectedDeptArea}"`
+      : `Showing all ${allActiveOwn.length} active request(s)`;
+  }
 
   // Sort deleted for this department: newest deleted first
   deletedOwn.sort((a, b) => {
@@ -7476,17 +7897,17 @@ function renderDepartmentDashboard() {
     return (b.jobNo || '').localeCompare(a.jobNo || '');
   });
 
-  const forAcceptanceCnt = activeOwn.filter(j => (j.status === 'Done' || j.status === 'Done with concern') && !getAcceptanceMeta(j).isClosed).length;
-  const closedCnt = activeOwn.filter(j => getAcceptanceMeta(j).isClosed).length;
+  const forAcceptanceCnt = allActiveOwn.filter(j => (j.status === 'Done' || j.status === 'Done with concern') && !getAcceptanceMeta(j).isClosed).length;
+  const closedCnt = allActiveOwn.filter(j => getAcceptanceMeta(j).isClosed).length;
 
   summary.hidden = false;
   $('deptChart').innerHTML = pieCard(dept, own);
   $('deptChart').hidden = false;
-  $('departmentHint').textContent = 'Showing ' + activeOwn.length + ' active request(s) submitted by ' + dept + '.';
-  $('deptTotal').textContent = activeOwn.length;
-  $('deptPending').textContent = activeOwn.filter(j => j.status === 'Pending').length;
-  $('deptOngoing').textContent = activeOwn.filter(j => j.status === 'Ongoing').length;
-  $('deptDone').textContent = activeOwn.filter(j => j.status === 'Done' || j.status === 'Done with concern').length;
+  $('departmentHint').textContent = 'Showing ' + activeOwn.length + ' active request(s) submitted by ' + dept + (selectedDeptArea ? (' — ' + selectedDeptArea) : '') + '.';
+  $('deptTotal').textContent = allActiveOwn.length;
+  $('deptPending').textContent = allActiveOwn.filter(j => j.status === 'Pending').length;
+  $('deptOngoing').textContent = allActiveOwn.filter(j => j.status === 'Ongoing').length;
+  $('deptDone').textContent = allActiveOwn.filter(j => j.status === 'Done' || j.status === 'Done with concern').length;
   if ($('deptForAcceptance')) $('deptForAcceptance').textContent = forAcceptanceCnt;
   if ($('deptClosed')) $('deptClosed').textContent = closedCnt;
 
@@ -8674,134 +9095,168 @@ function getRepairPersonnel(j, fallbackToReceiver = false) {
   return '';
 }
 
-// Helper: populate the Official Job Order Report Slip modal from any Job Order object
-function populateSlipModalWithJob(j) {
-  if (!j) return;
-  currentSlipJob = j;
+// Logo data URL preloader for crisp html2canvas rendering without CORS/missing images
+let _cachedLogoDataUrl = '';
+async function preloadLogoDataUrl() {
+  if (_cachedLogoDataUrl) return _cachedLogoDataUrl;
+  try {
+    const res = await fetch('assets/mhc-logo.png');
+    if (!res.ok) return '';
+    const blob = await res.blob();
+    _cachedLogoDataUrl = await new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    });
+    return _cachedLogoDataUrl;
+  } catch (e) {
+    return '';
+  }
+}
+
+// Helper: populate any Official Job Order Report Slip DOM root from any Job Order object
+function populateSlipFields(rootEl, j, opts = {}) {
+  if (!rootEl || !j) return;
+  const q = id => rootEl.querySelector('#' + id);
+
+  if (opts.logoSrc) {
+    rootEl.querySelectorAll('.slip-oh-logo').forEach(img => {
+      img.src = opts.logoSrc;
+      img.style.display = '';
+    });
+  }
 
   // Always reflect the LATEST Document Control revision on the generated report
   const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
   const effShort = formatDocControlShortDate(curDoc.effectivityDate);
   const revShort = formatDocControlShortDate(curDoc.revisionDate);
 
-  if ($('slipModalTitle')) {
-    $('slipModalTitle').textContent = `Official Job Order Report Preview (Doc Code: ${curDoc.documentCode} • Rev. ${curDoc.revisionNo})`;
-  }
-  if ($('slipDocCode')) $('slipDocCode').textContent = curDoc.documentCode || 'MNF042';
-  if ($('slipEffectivityDate')) $('slipEffectivityDate').textContent = effShort;
-  if ($('slipRevisionDate')) $('slipRevisionDate').textContent = revShort;
-  if ($('slipRevisionNo')) $('slipRevisionNo').textContent = curDoc.revisionNo || '05';
-  if ($('slipHeaderJobNo')) $('slipHeaderJobNo').textContent = j.jobNo || 'MHC-JO-000';
-  if ($('slipFooterDocInfo')) {
-    $('slipFooterDocInfo').textContent = `May Harvest Corporation • Controlled Document ${curDoc.documentCode} (Rev. ${curDoc.revisionNo} • Eff. ${effShort})`;
+  if (q('slipDocCode')) q('slipDocCode').textContent = curDoc.documentCode || 'MNF042';
+  if (q('slipEffectivityDate')) q('slipEffectivityDate').textContent = effShort;
+  if (q('slipRevisionDate')) q('slipRevisionDate').textContent = revShort;
+  if (q('slipRevisionNo')) q('slipRevisionNo').textContent = curDoc.revisionNo || '05';
+  if (q('slipHeaderJobNo')) q('slipHeaderJobNo').textContent = j.jobNo || 'MHC-JO-000';
+  if (q('slipFooterDocInfo')) {
+    q('slipFooterDocInfo').textContent = `May Harvest Corporation • Controlled Document ${curDoc.documentCode} (Rev. ${curDoc.revisionNo} • Eff. ${effShort})`;
   }
 
   // Extract Date & Shift (DS: 6:00 AM - 5:59 PM, NS: 6:00 PM - 5:59 AM)
   const reqDateObj = parseDateSafe(j.requestedAt);
-  if ($('slipHeaderDate')) {
+  if (q('slipHeaderDate')) {
     if (reqDateObj) {
       const mm = String(reqDateObj.getMonth() + 1).padStart(2, '0');
       const dd = String(reqDateObj.getDate()).padStart(2, '0');
       const yyyy = reqDateObj.getFullYear();
-      $('slipHeaderDate').textContent = `${mm}/${dd}/${yyyy}`;
+      q('slipHeaderDate').textContent = `${mm}/${dd}/${yyyy}`;
     } else {
-      $('slipHeaderDate').textContent = '____/____/______';
+      q('slipHeaderDate').textContent = '____/____/______';
     }
   }
-  if ($('slipShiftDS') && $('slipShiftNS')) {
+  if (q('slipShiftDS') && q('slipShiftNS')) {
     if (reqDateObj) {
       const hr = reqDateObj.getHours();
       const isDayShift = hr >= 6 && hr < 18;
-      $('slipShiftDS').textContent = isDayShift ? '✓' : ' ';
-      $('slipShiftNS').textContent = isDayShift ? ' ' : '✓';
+      q('slipShiftDS').textContent = isDayShift ? '✓' : ' ';
+      q('slipShiftNS').textContent = isDayShift ? ' ' : '✓';
     } else {
-      $('slipShiftDS').textContent = ' ';
-      $('slipShiftNS').textContent = ' ';
+      q('slipShiftDS').textContent = ' ';
+      q('slipShiftNS').textContent = ' ';
     }
   }
 
-  $('slipJobNo').textContent = j.jobNo;
-  $('slipDateReq').textContent = j.requestedAt || '--';
+  if (q('slipJobNo')) q('slipJobNo').textContent = j.jobNo;
+  if (q('slipDateReq')) q('slipDateReq').textContent = j.requestedAt || '--';
 
-  const pb = $('slipPriorityBadge');
+  const pb = q('slipPriorityBadge');
   const prioVal = matchPriorityValue(j.priority);
-  pb.className = 'pill ' + getPriorityClass(prioVal);
-  pb.textContent = prioVal;
+  if (pb) {
+    pb.className = 'pill ' + getPriorityClass(prioVal);
+    pb.textContent = prioVal;
+  }
 
   const displayStatus = getDisplayJobStatus(j);
   const statusPillCls = 'pill ' + getStatusPillClass(displayStatus);
   const overdueDays = isJobOverdue(j) ? getDaysOverdue(j) : 0;
 
-  const sb = $('slipStatusBadge');
-  sb.className = statusPillCls;
-  sb.textContent = displayStatus;
-
-  if ($('slipHeaderStatus')) {
-    $('slipHeaderStatus').className = statusPillCls;
-    $('slipHeaderStatus').textContent = displayStatus;
+  const sb = q('slipStatusBadge');
+  if (sb) {
+    sb.className = statusPillCls;
+    sb.textContent = displayStatus;
   }
-  if ($('slipOverdueNote')) {
+
+  if (q('slipHeaderStatus')) {
+    q('slipHeaderStatus').className = statusPillCls;
+    q('slipHeaderStatus').textContent = displayStatus;
+  }
+  if (q('slipOverdueNote')) {
     if (overdueDays > 0) {
-      $('slipOverdueNote').textContent = `⚠️ Overdue (${overdueDays}d)`;
-      $('slipOverdueNote').style.display = 'block';
+      q('slipOverdueNote').textContent = `⚠️ Overdue (${overdueDays}d)`;
+      q('slipOverdueNote').style.display = 'block';
     } else {
-      $('slipOverdueNote').textContent = '';
-      $('slipOverdueNote').style.display = 'none';
+      q('slipOverdueNote').textContent = '';
+      q('slipOverdueNote').style.display = 'none';
     }
   }
-  if ($('slipSectionBStatus')) {
-    $('slipSectionBStatus').textContent = displayStatus + (overdueDays > 0 ? ` (Overdue ${overdueDays}d)` : '');
+  if (q('slipSectionBStatus')) {
+    q('slipSectionBStatus').textContent = displayStatus + (overdueDays > 0 ? ` (Overdue ${overdueDays}d)` : '');
   }
 
-  $('slipDept').textContent = j.department || '--';
-  $('slipRequester').textContent = j.requester || '--';
-  $('slipArea').textContent = j.area || '--';
-  $('slipEquipment').textContent = j.equipment || 'General Facility / Utility';
-  $('slipDetails').textContent = j.details || '--';
-  if ($('slipCauses')) {
-    $('slipCauses').textContent = j.problemCauses || 'None specified / General concern';
+  if (q('slipDept')) q('slipDept').textContent = j.department || '--';
+  if (q('slipRequester')) q('slipRequester').textContent = j.requester || '--';
+  if (q('slipArea')) q('slipArea').textContent = j.area || '--';
+  if (q('slipEquipment')) q('slipEquipment').textContent = j.equipment || 'General Facility / Utility';
+  if (q('slipDetails')) q('slipDetails').textContent = j.details || '--';
+  if (q('slipCauses')) {
+    q('slipCauses').textContent = j.problemCauses || 'None specified / General concern';
   }
   const slipPhoto = getJobRequestPhoto(j);
-  if ($('slipPhotoRow') && $('slipPhotoImg')) {
+  if (q('slipPhotoRow') && q('slipPhotoImg')) {
     if (slipPhoto) {
-      $('slipPhotoImg').src = slipPhoto;
-      $('slipPhotoImg').onclick = () => openPhotoViewer(j.id);
-      $('slipPhotoRow').style.display = 'block';
+      q('slipPhotoImg').src = slipPhoto;
+      if (!opts.forPdf) {
+        q('slipPhotoImg').onclick = () => openPhotoViewer(j.id);
+      } else {
+        q('slipPhotoImg').onclick = null;
+      }
+      q('slipPhotoRow').style.display = 'block';
     } else {
-      $('slipPhotoImg').removeAttribute('src');
-      $('slipPhotoImg').onclick = null;
-      $('slipPhotoRow').style.display = 'none';
+      q('slipPhotoImg').removeAttribute('src');
+      q('slipPhotoImg').onclick = null;
+      q('slipPhotoRow').style.display = 'none';
     }
   }
 
-  $('slipReceivedBy').textContent = j.receivedBy || 'Not yet received';
-  $('slipReceivedAt').textContent = j.receivedAt || 'Pending receipt';
-  $('slipTargetDate').textContent = j.targetDate || 'As scheduled / standard turn-around';
+  if (q('slipReceivedBy')) q('slipReceivedBy').textContent = j.receivedBy || 'Not yet received';
+  if (q('slipReceivedAt')) q('slipReceivedAt').textContent = j.receivedAt || 'Pending receipt';
+  if (q('slipTargetDate')) q('slipTargetDate').textContent = j.targetDate || 'As scheduled / standard turn-around';
   const slipRecMeta = getReceivingMeta(j);
   const slipRecSigUrl = resolveSignatureDataUrl(j.receivedBy, slipRecMeta.receivedSignature);
-  if ($('slipReceivedSigWrap') && $('slipReceivedSigImg')) {
+  if (q('slipReceivedSigWrap') && q('slipReceivedSigImg')) {
     if (slipRecSigUrl && j.receivedBy) {
-      $('slipReceivedSigImg').src = slipRecSigUrl;
-      $('slipReceivedSigWrap').style.display = 'block';
+      q('slipReceivedSigImg').src = slipRecSigUrl;
+      q('slipReceivedSigWrap').style.display = 'block';
     } else {
-      $('slipReceivedSigImg').removeAttribute('src');
-      $('slipReceivedSigWrap').style.display = 'none';
+      q('slipReceivedSigImg').removeAttribute('src');
+      q('slipReceivedSigWrap').style.display = 'none';
     }
   }
-  if ($('slipReceivingHandling')) {
-    $('slipReceivingHandling').textContent = slipRecMeta.handling === 'In-House' ? 'In-House (Engineering)' : slipRecMeta.handling;
+  if (q('slipReceivingHandling')) {
+    q('slipReceivingHandling').textContent = slipRecMeta.handling === 'In-House' ? 'In-House (Engineering)' : slipRecMeta.handling;
   }
-  if ($('slipThirdPartyVendor')) {
-    $('slipThirdPartyVendor').textContent = slipRecMeta.handling === 'In-House'
+  if (q('slipThirdPartyVendor')) {
+    q('slipThirdPartyVendor').textContent = slipRecMeta.handling === 'In-House'
       ? 'N/A (In-House)'
       : (slipRecMeta.vendor || 'Not specified');
   }
-  if ($('slipReceivingComment')) {
-    $('slipReceivingComment').textContent = slipRecMeta.comment || 'None recorded';
+  if (q('slipReceivingComment')) {
+    q('slipReceivingComment').textContent = slipRecMeta.comment || 'None recorded';
   }
-  $('slipActionTaken').textContent = j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : 'Pending engineering execution / assessment.');
-  $('slipMaterials').textContent = j.materialsUsed || 'None recorded';
-  $('slipRemarks').textContent = j.remarks || 'None';
+  if (q('slipActionTaken')) {
+    q('slipActionTaken').textContent = j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : 'Pending engineering execution / assessment.');
+  }
+  if (q('slipMaterials')) q('slipMaterials').textContent = j.materialsUsed || 'None recorded';
+  if (q('slipRemarks')) q('slipRemarks').textContent = j.remarks || 'None';
 
   // Parse repairActivity safely
   let rep = {};
@@ -8814,72 +9269,72 @@ function populateSlipModalWithJob(j) {
   }
 
   // Tools & Materials
-  if ($('slipTool1')) $('slipTool1').textContent = rep.tool1 || (j.materialsUsed ? j.materialsUsed.split(',')[0] || '' : '');
-  if ($('slipTool2')) $('slipTool2').textContent = rep.tool2 || (j.materialsUsed ? j.materialsUsed.split(',')[1] || '' : '');
-  if ($('slipTool3')) $('slipTool3').textContent = rep.tool3 || (j.materialsUsed ? j.materialsUsed.split(',')[2] || '' : '');
+  if (q('slipTool1')) q('slipTool1').textContent = rep.tool1 || (j.materialsUsed ? j.materialsUsed.split(',')[0] || '' : '');
+  if (q('slipTool2')) q('slipTool2').textContent = rep.tool2 || (j.materialsUsed ? j.materialsUsed.split(',')[1] || '' : '');
+  if (q('slipTool3')) q('slipTool3').textContent = rep.tool3 || (j.materialsUsed ? j.materialsUsed.split(',')[2] || '' : '');
 
   // PPE's
-  if ($('slipPpeBonet')) $('slipPpeBonet').textContent = rep.ppeBonet ? '✓' : '';
-  if ($('slipPpeBoots')) $('slipPpeBoots').textContent = rep.ppeBoots ? '✓' : '';
-  if ($('slipPpeMask')) $('slipPpeMask').textContent = rep.ppeMask ? '✓' : '';
-  if ($('slipPpeApron')) $('slipPpeApron').textContent = rep.ppeApron ? '✓' : '';
-  if ($('slipPpeGown')) $('slipPpeGown').textContent = rep.ppeGown ? '✓' : '';
-  if ($('slipPpeGloves')) $('slipPpeGloves').textContent = rep.ppeGloves ? '✓' : '';
+  if (q('slipPpeBonet')) q('slipPpeBonet').textContent = rep.ppeBonet ? '✓' : '';
+  if (q('slipPpeBoots')) q('slipPpeBoots').textContent = rep.ppeBoots ? '✓' : '';
+  if (q('slipPpeMask')) q('slipPpeMask').textContent = rep.ppeMask ? '✓' : '';
+  if (q('slipPpeApron')) q('slipPpeApron').textContent = rep.ppeApron ? '✓' : '';
+  if (q('slipPpeGown')) q('slipPpeGown').textContent = rep.ppeGown ? '✓' : '';
+  if (q('slipPpeGloves')) q('slipPpeGloves').textContent = rep.ppeGloves ? '✓' : '';
 
   // Handwashing
-  if ($('slipHwYes')) $('slipHwYes').textContent = rep.handwashing !== 'N/A' ? '✓' : '';
-  if ($('slipHwNa')) $('slipHwNa').textContent = rep.handwashing === 'N/A' ? '✓' : '';
+  if (q('slipHwYes')) q('slipHwYes').textContent = rep.handwashing !== 'N/A' ? '✓' : '';
+  if (q('slipHwNa')) q('slipHwNa').textContent = rep.handwashing === 'N/A' ? '✓' : '';
 
   // Details of Repair & Status
-  if ($('slipRepairDetailText')) {
-    $('slipRepairDetailText').textContent = rep.repairDetails || j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : '');
+  if (q('slipRepairDetailText')) {
+    q('slipRepairDetailText').textContent = rep.repairDetails || j.actionTaken || (j.status === 'Done' ? 'Work completed and verified operational.' : '');
   }
   const validCheckboxStatuses = ['Done', 'Done with concern', 'Ongoing', 'Pending', 'For pull out', 'For 3rd Party Repair', 'For 3rd Party Fabrication', 'Rework'];
   const rStatus = validCheckboxStatuses.includes(j.status) ? j.status : (rep.repairStatus || '');
-  if ($('slipStDone')) $('slipStDone').textContent = rStatus === 'Done' ? '✓' : '';
-  if ($('slipStConcern')) $('slipStConcern').textContent = rStatus === 'Done with concern' ? '✓' : '';
-  if ($('slipStOngoing')) $('slipStOngoing').textContent = rStatus === 'Ongoing' ? '✓' : '';
-  if ($('slipStPending')) $('slipStPending').textContent = rStatus === 'Pending' ? '✓' : '';
-  if ($('slipStPullout')) $('slipStPullout').textContent = rStatus === 'For pull out' ? '✓' : '';
-  if ($('slipSt3rdRepair')) $('slipSt3rdRepair').textContent = rStatus === 'For 3rd Party Repair' ? '✓' : '';
-  if ($('slipSt3rdFab')) $('slipSt3rdFab').textContent = rStatus === 'For 3rd Party Fabrication' ? '✓' : '';
-  if ($('slipStRework')) $('slipStRework').textContent = rStatus === 'Rework' ? '✓' : '';
-  if ($('slipRepairDateCompleted')) {
-    $('slipRepairDateCompleted').textContent = rep.dateCompleted || j.completedAt || (j.status === 'Done' ? (j.receivedAt || '') : '________________');
+  if (q('slipStDone')) q('slipStDone').textContent = rStatus === 'Done' ? '✓' : '';
+  if (q('slipStConcern')) q('slipStConcern').textContent = rStatus === 'Done with concern' ? '✓' : '';
+  if (q('slipStOngoing')) q('slipStOngoing').textContent = rStatus === 'Ongoing' ? '✓' : '';
+  if (q('slipStPending')) q('slipStPending').textContent = rStatus === 'Pending' ? '✓' : '';
+  if (q('slipStPullout')) q('slipStPullout').textContent = rStatus === 'For pull out' ? '✓' : '';
+  if (q('slipSt3rdRepair')) q('slipSt3rdRepair').textContent = rStatus === 'For 3rd Party Repair' ? '✓' : '';
+  if (q('slipSt3rdFab')) q('slipSt3rdFab').textContent = rStatus === 'For 3rd Party Fabrication' ? '✓' : '';
+  if (q('slipStRework')) q('slipStRework').textContent = rStatus === 'Rework' ? '✓' : '';
+  if (q('slipRepairDateCompleted')) {
+    q('slipRepairDateCompleted').textContent = rep.dateCompleted || j.completedAt || (j.status === 'Done' ? (j.receivedAt || '') : '________________');
   }
 
   // Rework / Follow up
-  if ($('slipReworkDetailText')) $('slipReworkDetailText').textContent = rep.reworkDetails || '';
+  if (q('slipReworkDetailText')) q('slipReworkDetailText').textContent = rep.reworkDetails || '';
   const rwStatus = rep.followUpStatus || '';
-  if ($('slipRwDone')) $('slipRwDone').textContent = rwStatus === 'Done' ? '✓' : '';
-  if ($('slipRwConcern')) $('slipRwConcern').textContent = rwStatus === 'Done with concern' ? '✓' : '';
-  if ($('slipRwPending')) $('slipRwPending').textContent = rwStatus === 'Pending' ? '✓' : '';
-  if ($('slipRwPullout')) $('slipRwPullout').textContent = rwStatus === 'For pull out' ? '✓' : '';
-  if ($('slipRw3rdRepair')) $('slipRw3rdRepair').textContent = rwStatus === 'For 3rd Party Repair' ? '✓' : '';
-  if ($('slipRw3rdFab')) $('slipRw3rdFab').textContent = rwStatus === 'For 3rd Party Fabrication' ? '✓' : '';
-  if ($('slipRwRework')) $('slipRwRework').textContent = rwStatus === 'Rework' ? '✓' : '';
-  if ($('slipFollowUpDate')) $('slipFollowUpDate').textContent = rep.followUpDate || '________________';
-  if ($('slipFollowUpCompleted')) $('slipFollowUpCompleted').textContent = rep.followUpCompleted || '________________';
+  if (q('slipRwDone')) q('slipRwDone').textContent = rwStatus === 'Done' ? '✓' : '';
+  if (q('slipRwConcern')) q('slipRwConcern').textContent = rwStatus === 'Done with concern' ? '✓' : '';
+  if (q('slipRwPending')) q('slipRwPending').textContent = rwStatus === 'Pending' ? '✓' : '';
+  if (q('slipRwPullout')) q('slipRwPullout').textContent = rwStatus === 'For pull out' ? '✓' : '';
+  if (q('slipRw3rdRepair')) q('slipRw3rdRepair').textContent = rwStatus === 'For 3rd Party Repair' ? '✓' : '';
+  if (q('slipRw3rdFab')) q('slipRw3rdFab').textContent = rwStatus === 'For 3rd Party Fabrication' ? '✓' : '';
+  if (q('slipRwRework')) q('slipRwRework').textContent = rwStatus === 'Rework' ? '✓' : '';
+  if (q('slipFollowUpDate')) q('slipFollowUpDate').textContent = rep.followUpDate || '________________';
+  if (q('slipFollowUpCompleted')) q('slipFollowUpCompleted').textContent = rep.followUpCompleted || '________________';
 
   // Sanitation Handover
-  if ($('slipSanitizedYes')) $('slipSanitizedYes').textContent = rep.cleanedSanitized !== 'No' ? '✓' : ' ';
-  if ($('slipSanitizedNo')) $('slipSanitizedNo').textContent = rep.cleanedSanitized === 'No' ? '✓' : ' ';
+  if (q('slipSanitizedYes')) q('slipSanitizedYes').textContent = rep.cleanedSanitized !== 'No' ? '✓' : ' ';
+  if (q('slipSanitizedNo')) q('slipSanitizedNo').textContent = rep.cleanedSanitized === 'No' ? '✓' : ' ';
 
   // Chemicals
-  if ($('slipChemLeader')) $('slipChemLeader').textContent = rep.chemLeader ? '✓' : '';
-  if ($('slipChemTechno')) $('slipChemTechno').textContent = rep.chemTechno ? '✓' : '';
-  if ($('slipChemAllFresh')) $('slipChemAllFresh').textContent = rep.chemAllFresh ? '✓' : '';
-  if ($('slipChemSodium')) $('slipChemSodium').textContent = rep.chemSodium ? '✓' : '';
+  if (q('slipChemLeader')) q('slipChemLeader').textContent = rep.chemLeader ? '✓' : '';
+  if (q('slipChemTechno')) q('slipChemTechno').textContent = rep.chemTechno ? '✓' : '';
+  if (q('slipChemAllFresh')) q('slipChemAllFresh').textContent = rep.chemAllFresh ? '✓' : '';
+  if (q('slipChemSodium')) q('slipChemSodium').textContent = rep.chemSodium ? '✓' : '';
 
   // Cleaned parts
-  if ($('slipCleanPart1')) {
+  if (q('slipCleanPart1')) {
     if (rep.sanitizedParts) {
       const parts = rep.sanitizedParts.split(',');
-      $('slipCleanPart1').textContent = parts[0] || '________________________________';
-      $('slipCleanPart2').textContent = parts[1] || '________________________________';
+      q('slipCleanPart1').textContent = parts[0] || '________________________________';
+      if (q('slipCleanPart2')) q('slipCleanPart2').textContent = parts[1] || '________________________________';
     } else {
-      $('slipCleanPart1').textContent = j.equipment ? (j.equipment + ' contact surfaces') : '________________________________';
-      $('slipCleanPart2').textContent = '________________________________';
+      q('slipCleanPart1').textContent = j.equipment ? (j.equipment + ' contact surfaces') : '________________________________';
+      if (q('slipCleanPart2')) q('slipCleanPart2').textContent = '________________________________';
     }
   }
 
@@ -8891,15 +9346,15 @@ function populateSlipModalWithJob(j) {
   const deptName = accMeta.acceptedBy || '';
   const isRepairDone = j.status === 'Done' || j.status === 'Done with concern';
 
-  if ($('slipPerformedBy')) $('slipPerformedBy').textContent = performedByName || 'Not yet assigned';
-  if ($('slipRepairPerformedBy')) $('slipRepairPerformedBy').textContent = performedByName || '________________';
-  if ($('slipCrewPerformed')) $('slipCrewPerformed').textContent = crewName || '____________________';
-  if ($('slipLeaderVerified')) $('slipLeaderVerified').textContent = leaderName || '____________________';
-  if ($('slipDeptAccepted')) $('slipDeptAccepted').textContent = deptName || '____________________';
-  if ($('slipDeptAcceptedAt')) $('slipDeptAcceptedAt').textContent = accMeta.acceptedAt || '________________';
+  if (q('slipPerformedBy')) q('slipPerformedBy').textContent = performedByName || 'Not yet assigned';
+  if (q('slipRepairPerformedBy')) q('slipRepairPerformedBy').textContent = performedByName || '________________';
+  if (q('slipCrewPerformed')) q('slipCrewPerformed').textContent = crewName || '____________________';
+  if (q('slipLeaderVerified')) q('slipLeaderVerified').textContent = leaderName || '____________________';
+  if (q('slipDeptAccepted')) q('slipDeptAccepted').textContent = deptName || '____________________';
+  if (q('slipDeptAcceptedAt')) q('slipDeptAcceptedAt').textContent = accMeta.acceptedAt || '________________';
 
-  if ($('slipClosureStatusBadge')) {
-    const badge = $('slipClosureStatusBadge');
+  if (q('slipClosureStatusBadge')) {
+    const badge = q('slipClosureStatusBadge');
     if (accMeta.isClosed) {
       badge.textContent = '🔒 CLOSED (Accepted by Process Owner)';
       badge.style.background = '#d1fae5';
@@ -8917,13 +9372,13 @@ function populateSlipModalWithJob(j) {
       badge.style.borderColor = '#cbd5e1';
     }
   }
-  if ($('slipAcceptanceName')) $('slipAcceptanceName').textContent = accMeta.acceptedBy || 'Pending acceptance';
-  if ($('slipAcceptanceDate')) $('slipAcceptanceDate').textContent = accMeta.acceptedAt || '--';
-  if ($('slipAcceptanceRemarks')) $('slipAcceptanceRemarks').textContent = accMeta.remarks || '--';
+  if (q('slipAcceptanceName')) q('slipAcceptanceName').textContent = accMeta.acceptedBy || 'Pending acceptance';
+  if (q('slipAcceptanceDate')) q('slipAcceptanceDate').textContent = accMeta.acceptedAt || '--';
+  if (q('slipAcceptanceRemarks')) q('slipAcceptanceRemarks').textContent = accMeta.remarks || '--';
 
   const setSlipSigImg = (wrapId, imgId, personName, fallbackSnap = '') => {
-    const wrap = $(wrapId);
-    const img = $(imgId);
+    const wrap = q(wrapId);
+    const img = q(imgId);
     if (!wrap || !img) return;
     const url = personName ? resolveSignatureDataUrl(personName, fallbackSnap) : '';
     if (url) {
@@ -8938,11 +9393,173 @@ function populateSlipModalWithJob(j) {
   setSlipSigImg('slipLeaderVerifiedSigWrap', 'slipLeaderVerifiedSigImg', leaderName, normalizeSignatureName(leaderName) === normalizeSignatureName(j.receivedBy) ? slipRecMeta.receivedSignature : '');
   setSlipSigImg('slipDeptAcceptedSigWrap', 'slipDeptAcceptedSigImg', deptName, accMeta.signature);
 
-  $('slipPrintTimestamp').textContent = 'Generated: ' + new Date().toLocaleString('en-US', {
-    month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
-  });
+  if (q('slipPrintTimestamp')) {
+    q('slipPrintTimestamp').textContent = 'Generated: ' + new Date().toLocaleString('en-US', {
+      month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+    });
+  }
+}
 
+function populateSlipModalWithJob(j) {
+  if (!j) return;
+  currentSlipJob = j;
+  const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  if ($('slipModalTitle')) {
+    $('slipModalTitle').textContent = `Official Job Order Report Preview (Doc Code: ${curDoc.documentCode} • Rev. ${curDoc.revisionNo})`;
+  }
+  populateSlipFields($('printSlipContent'), j, { forPdf: false });
   $('slipModal').classList.add('show');
+}
+
+// Filename & date helpers for PDF slip export
+function sanitizePdfSegment(str, fallback = 'Unspecified') {
+  const cleaned = String(str || '')
+    .trim()
+    .replace(/[\\/:*?"<>|\s]+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  if (!cleaned) return fallback;
+  return cleaned.slice(0, 50);
+}
+
+function buildJobSlipFilename(j) {
+  const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
+  const safeDoc = sanitizePdfSegment(curDoc.documentCode || 'MNF042', 'MNF042');
+  const safeRev = sanitizePdfSegment(curDoc.revisionNo || '05', '05');
+  const safeJobNo = sanitizePdfSegment(j && j.jobNo ? j.jobNo : 'MHC-JO', 'MHC-JO');
+  const baseStatus = sanitizePdfSegment(getDisplayJobStatus(j), 'Pending');
+  const safeStatus = getAcceptanceMeta(j).isClosed ? `${baseStatus}_Closed` : baseStatus;
+  return `MHC_${safeDoc}_Rev${safeRev}_${safeJobNo}_${safeStatus}.pdf`;
+}
+
+function getJobRequestedMonth(j) {
+  const d = parseDateSafe(j && j.requestedAt) || (j && j.createdAtMs ? new Date(j.createdAtMs) : null);
+  if (!d || isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function buildOffscreenSlipNode(j, logoSrc) {
+  const src = $('printSlipContent');
+  const clone = src.cloneNode(true);
+  populateSlipFields(clone, j, { forPdf: true, logoSrc });
+  clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  clone.classList.add('pdf-slip-export');
+  return clone;
+}
+
+async function waitForImagesIn(container, timeoutMs = 1500) {
+  const imgs = Array.from(container.querySelectorAll('img')).filter(img => {
+    const src = img.getAttribute('src');
+    return src && src.trim() && img.style.display !== 'none';
+  });
+  if (!imgs.length) return;
+  await Promise.race([
+    Promise.all(imgs.map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise(resolve => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    })),
+    new Promise(resolve => setTimeout(resolve, timeoutMs))
+  ]);
+}
+
+// Render a single Job Order slip into a cleanly fitted A4 Portrait canvas (no clipping)
+async function renderJobOrderSlipFittedCanvas(j, opts = {}) {
+  const logoSrc = await preloadLogoDataUrl();
+  const SLIP_W = 820;
+  const marginMm = 6;
+  const scale = opts.scale || 2;
+  const quality = opts.quality || 0.95;
+  const filename = opts.filename || buildJobSlipFilename(j);
+
+  const host = document.createElement('div');
+  host.style.width = SLIP_W + 'px';
+  host.style.margin = '0';
+  host.style.padding = '0';
+  host.style.background = '#ffffff';
+  host.style.boxSizing = 'border-box';
+  host.appendChild(buildOffscreenSlipNode(j, logoSrc));
+
+  const worker = html2pdf().set({
+    margin: [marginMm, marginMm, marginMm, marginMm],
+    filename: filename,
+    image: { type: 'jpeg', quality: quality },
+    html2canvas: { scale: scale, useCORS: true, logging: false },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: [] }
+  }).from(host);
+
+  try {
+    await worker.toContainer();
+    const ctr = worker.prop.container;
+    ctr.style.left = '0px';
+    ctr.style.right = 'auto';
+    ctr.style.top = '0px';
+    ctr.style.margin = '0px';
+    ctr.style.padding = '0px';
+    ctr.style.width = SLIP_W + 'px';
+    ctr.style.overflow = 'visible';
+
+    await waitForImagesIn(ctr);
+
+    const capW = SLIP_W;
+    const capH = Math.ceil(ctr.scrollHeight || ctr.getBoundingClientRect().height || 1120);
+    worker.opt.html2canvas = {
+      scale: scale,
+      useCORS: true,
+      logging: false,
+      backgroundColor: '#ffffff',
+      x: 0,
+      y: 0,
+      scrollX: 0,
+      scrollY: 0,
+      width: capW,
+      height: capH,
+      windowWidth: capW,
+      windowHeight: capH
+    };
+
+    await worker.toCanvas();
+    const raw = worker.prop.canvas;
+    const ratio = worker.prop.pageSize.inner.ratio;
+    let targetW = raw.width;
+    let targetH = Math.floor(targetW * ratio);
+    if (raw.height > targetH) {
+      targetW = Math.ceil(raw.height / ratio) + 2;
+      targetH = Math.floor(targetW * ratio);
+    }
+
+    const fitCanvas = document.createElement('canvas');
+    fitCanvas.width = targetW;
+    fitCanvas.height = targetH;
+    const fctx = fitCanvas.getContext('2d');
+    fctx.fillStyle = '#ffffff';
+    fctx.fillRect(0, 0, targetW, targetH);
+    const drawX = Math.max(0, Math.floor((targetW - raw.width) / 2));
+    const drawY = 0;
+    fctx.drawImage(raw, drawX, drawY);
+
+    raw.width = 0;
+    raw.height = 0;
+
+    return { fitCanvas, worker, marginMm };
+  } finally {
+    host.innerHTML = '';
+  }
+}
+
+async function generateJobOrderSlipPdfBlob(j, opts = {}) {
+  const { fitCanvas, worker } = await renderJobOrderSlipFittedCanvas(j, opts);
+  try {
+    worker.prop.canvas = fitCanvas;
+    return await worker.toPdf().outputPdf('blob');
+  } finally {
+    fitCanvas.width = 0;
+    fitCanvas.height = 0;
+  }
 }
 
 // Official Job Order Slip Modal & PDF Export
@@ -8996,39 +9613,389 @@ $('btnPrintSlip').addEventListener('click', () => {
   window.print();
 });
 
-// Download PDF using html2pdf
-$('btnDownloadSlipPdf').addEventListener('click', () => {
+// Download Single Slip PDF (non-clipped A4 Portrait)
+$('btnDownloadSlipPdf').addEventListener('click', async () => {
   if (!currentSlipJob) return;
   applyDocControlToUI();
-  const curDoc = docControlState.current || DEFAULT_DOC_CONTROL.current;
-  const safeDoc = String(curDoc.documentCode || 'MNF042').replace(/[^a-zA-Z0-9-_]/g, '_');
-  const safeRev = String(curDoc.revisionNo || '05').replace(/[^a-zA-Z0-9-_]/g, '_');
-  const baseStatus = getDisplayJobStatus(currentSlipJob).replace(/[^a-zA-Z0-9-_]+/g, '_').replace(/^_+|_+$/g, '') || 'Pending';
-  const safeStatus = getAcceptanceMeta(currentSlipJob).isClosed ? `${baseStatus}_Closed` : baseStatus;
-  const element = $('printSlipContent');
-  const filename = `MHC_${safeDoc}_Rev${safeRev}_${currentSlipJob.jobNo.replace(/[^a-zA-Z0-9-_]/g, '_')}_${safeStatus}.pdf`;
+  const filename = buildJobSlipFilename(currentSlipJob);
+  const btn = $('btnDownloadSlipPdf');
+  if (btn) btn.disabled = true;
+  toast('Generating crisp A4 Portrait Job Order PDF...');
 
-  toast('Generating high-resolution Job Order PDF...');
-
-  if (window.html2pdf) {
-    const opt = {
-      margin: [10, 10, 10, 10],
-      filename: filename,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-
-    html2pdf().set(opt).from(element).save().then(() => {
+  try {
+    if (window.html2pdf) {
+      const blob = await generateJobOrderSlipPdfBlob(currentSlipJob, { scale: 2, quality: 0.96, filename });
+      downloadFile(blob, filename);
       toast('Job Order PDF downloaded successfully!');
-    }).catch(err => {
-      console.warn('html2pdf failed, falling back to window.print():', err);
+    } else {
       window.print();
-    });
-  } else {
+    }
+  } catch (err) {
+    console.warn('html2pdf failed, falling back to window.print():', err);
+    toast('Opening print dialog for PDF export...');
     window.print();
+  } finally {
+    if (btn) btn.disabled = false;
   }
 });
+
+// =========================================================================
+// PER-AREA PDF SLIPS EXPORT (COMBINED MULTI-PAGE PDF OR ZIP ARCHIVE)
+// =========================================================================
+let _areaPdfExportRunning = false;
+let _areaPdfExportCancelled = false;
+let _areaPdfLockedDept = '';
+
+function getFilteredJobsForAreaPdfExport(opts = {}) {
+  const deptVal = _areaPdfLockedDept || ($('pdfExportDept') ? $('pdfExportDept').value : '');
+  const areaVal = opts.ignoreArea ? '' : ($('pdfExportArea') ? $('pdfExportArea').value : '');
+  const monthVal = $('pdfExportMonth') ? $('pdfExportMonth').value : '';
+  const statusVal = $('pdfExportStatus') ? $('pdfExportStatus').value : 'active';
+
+  const list = (Array.isArray(jobs) ? jobs : []).filter(j => {
+    if (!j) return false;
+    const isDeleted = j.status === 'Cancelled' || !!j.deletedBy;
+    if (statusVal !== 'all_with_deleted' && isDeleted) return false;
+
+    if (deptVal && j.department !== deptVal) return false;
+
+    if (monthVal) {
+      const jm = getJobRequestedMonth(j);
+      if (jm !== monthVal) return false;
+    }
+
+    if (statusVal === 'open') {
+      if (j.status !== 'Pending' && j.status !== 'Ongoing') return false;
+    } else if (statusVal === 'done') {
+      if (j.status !== 'Done' && j.status !== 'Done with concern') return false;
+    } else if (statusVal === 'closed') {
+      if (!getAcceptanceMeta(j).isClosed) return false;
+    } else if (statusVal === 'overdue') {
+      if (!isJobOverdue(j)) return false;
+    }
+
+    if (areaVal) {
+      const jArea = String(j.area || '').trim() || 'Unspecified Area';
+      if (jArea !== areaVal) return false;
+    }
+
+    return true;
+  });
+
+  list.sort((a, b) => {
+    const dCmp = String(a.department || '').localeCompare(String(b.department || ''));
+    if (dCmp !== 0) return dCmp;
+    const aCmp = (String(a.area || '').trim() || 'Unspecified Area').localeCompare(String(b.area || '').trim() || 'Unspecified Area');
+    if (aCmp !== 0) return aCmp;
+    return String(a.jobNo || '').localeCompare(String(b.jobNo || ''));
+  });
+
+  return list;
+}
+
+function refreshAreaPdfExportOptions(preserveArea = true) {
+  const areaSel = $('pdfExportArea');
+  const prevArea = preserveArea && areaSel ? areaSel.value : '';
+
+  const baseList = getFilteredJobsForAreaPdfExport({ ignoreArea: true });
+  const areaCounts = new Map();
+  baseList.forEach(j => {
+    const a = String(j.area || '').trim() || 'Unspecified Area';
+    areaCounts.set(a, (areaCounts.get(a) || 0) + 1);
+  });
+  const sortedAreas = Array.from(areaCounts.keys()).sort((a, b) => a.localeCompare(b));
+
+  if (areaSel) {
+    areaSel.innerHTML = `<option value="">All Areas (${baseList.length})</option>` +
+      sortedAreas.map(a => `<option value="${esc(a)}">${esc(a)} (${areaCounts.get(a)})</option>`).join('');
+    areaSel.value = (prevArea && areaCounts.has(prevArea)) ? prevArea : '';
+  }
+
+  const matched = getFilteredJobsForAreaPdfExport();
+  const matchedAreaCounts = new Map();
+  matched.forEach(j => {
+    const a = String(j.area || '').trim() || 'Unspecified Area';
+    matchedAreaCounts.set(a, (matchedAreaCounts.get(a) || 0) + 1);
+  });
+
+  const sumText = $('pdfExportSummaryText');
+  if (sumText) {
+    sumText.textContent = matched.length
+      ? `📄 ${matched.length} matching Job Order slip(s) across ${matchedAreaCounts.size} area(s)`
+      : 'Walang matching Job Order slip sa napiling filter.';
+  }
+
+  const chips = $('pdfExportAreaChips');
+  if (chips) {
+    const entries = Array.from(matchedAreaCounts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    chips.innerHTML = entries.map(([a, cnt]) => `<span class="pdf-area-chip">${esc(a)} <span>${cnt}</span></span>`).join('');
+  }
+
+  const startBtn = $('btnStartAreaPdfExport');
+  if (startBtn && !_areaPdfExportRunning) {
+    startBtn.disabled = matched.length === 0;
+  }
+}
+
+function openAreaPdfExportModal(opts = {}) {
+  const modal = $('areaPdfExportModal');
+  if (!modal) return;
+  _areaPdfLockedDept = opts.lockedDept || '';
+
+  const deptSel = $('pdfExportDept');
+  const lockNote = $('pdfExportDeptLockNote');
+  if (deptSel) {
+    if (_areaPdfLockedDept) {
+      deptSel.value = _areaPdfLockedDept;
+      deptSel.disabled = true;
+      if (lockNote) {
+        lockNote.textContent = `🔒 Locked to unlocked department: ${_areaPdfLockedDept}`;
+        lockNote.style.display = 'block';
+      }
+    } else {
+      deptSel.disabled = false;
+      deptSel.value = opts.defaultDept || '';
+      if (lockNote) lockNote.style.display = 'none';
+    }
+  }
+
+  if ($('pdfExportStatus')) $('pdfExportStatus').value = 'active';
+  if ($('pdfExportMonth')) $('pdfExportMonth').value = '';
+  if ($('pdfExportProgressBox')) $('pdfExportProgressBox').hidden = true;
+
+  refreshAreaPdfExportOptions(false);
+  if (opts.defaultArea && $('pdfExportArea')) {
+    const exists = Array.from($('pdfExportArea').options).some(o => o.value === opts.defaultArea);
+    if (exists) {
+      $('pdfExportArea').value = opts.defaultArea;
+      refreshAreaPdfExportOptions(true);
+    }
+  }
+
+  modal.classList.add('show');
+}
+
+function closeAreaPdfExportModal() {
+  if (_areaPdfExportRunning) {
+    if (!confirm('Kasalukuyang gumagawa ng PDF. Gusto mo bang i-cancel ang export?')) return;
+    cancelAreaPdfExport();
+  }
+  const modal = $('areaPdfExportModal');
+  if (modal) modal.classList.remove('show');
+}
+
+function cancelAreaPdfExport() {
+  _areaPdfExportCancelled = true;
+  if ($('pdfExportProgressStatus')) $('pdfExportProgressStatus').textContent = 'Cancelling...';
+}
+
+function updateAreaPdfProgress(done, total, statusText) {
+  const pct = Math.round((done / Math.max(total, 1)) * 100);
+  if ($('pdfExportProgressStatus') && statusText) $('pdfExportProgressStatus').textContent = statusText;
+  if ($('pdfExportProgressBar')) $('pdfExportProgressBar').style.width = pct + '%';
+  if ($('pdfExportProgressCount')) $('pdfExportProgressCount').textContent = `${done} / ${total} slip(s)`;
+  if ($('pdfExportProgressPct')) $('pdfExportProgressPct').textContent = `${pct}%`;
+}
+
+async function startAreaPdfExport() {
+  if (_areaPdfExportRunning) return;
+  const matched = getFilteredJobsForAreaPdfExport();
+  if (!matched.length) {
+    alert('Walang Job Order slip na tugma sa napiling filter.');
+    return;
+  }
+
+  const format = document.querySelector('input[name="pdfExportFormat"]:checked')?.value || 'combined';
+  if (!window.html2pdf) {
+    alert('PDF library (html2pdf) is not loaded. Pakisuri ang internet connection at i-reload ang page.');
+    return;
+  }
+  if (format === 'zip' && !window.JSZip) {
+    alert('ZIP library (JSZip) is not loaded. Pakisuri ang internet connection at i-reload ang page.');
+    return;
+  }
+
+  const deptLabel = _areaPdfLockedDept || ($('pdfExportDept') && $('pdfExportDept').value) || 'All Departments';
+  const areaLabel = ($('pdfExportArea') && $('pdfExportArea').value) || 'All Areas';
+  const monthVal = $('pdfExportMonth') ? $('pdfExportMonth').value : '';
+  const monthLabel = monthVal || 'All Dates';
+  const formatLabel = format === 'zip'
+    ? 'ZIP Archive (<Department>/<Area>/...pdf)'
+    : 'Single Combined PDF (1 Slip per A4 Portrait Page)';
+
+  const ok = confirm(
+    `Kumpirmahin ang Pag-download ng Job Order PDF Slips:\n\n` +
+    `• Department: ${deptLabel}\n` +
+    `• Area: ${areaLabel}\n` +
+    `• Month: ${monthLabel}\n` +
+    `• Total Slips: ${matched.length}\n` +
+    `• Format: ${formatLabel}\n\n` +
+    `I-click ang OK para simulan ang pag-generate at pag-download.`
+  );
+  if (!ok) return;
+
+  _areaPdfExportRunning = true;
+  _areaPdfExportCancelled = false;
+
+  const startBtn = $('btnStartAreaPdfExport');
+  const closeBtn = $('btnCancelModalAreaPdfExport');
+  const topCloseBtn = $('closeAreaPdfExportModal');
+  if (startBtn) startBtn.disabled = true;
+  if (closeBtn) closeBtn.disabled = true;
+  if (topCloseBtn) topCloseBtn.disabled = true;
+  if ($('pdfExportProgressBox')) $('pdfExportProgressBox').hidden = false;
+
+  const deptFileSeg = deptLabel === 'All Departments' ? 'All_Depts' : sanitizePdfSegment(deptLabel, 'Dept');
+  const areaFileSeg = areaLabel === 'All Areas' ? 'All_Areas' : sanitizePdfSegment(areaLabel, 'Area');
+  const monthFileSeg = monthVal ? monthVal : 'All_Dates';
+
+  try {
+    applyDocControlToUI();
+    updateAreaPdfProgress(0, matched.length, 'Preparing logo and A4 slip renderer...');
+    await preloadLogoDataUrl();
+
+    if (format === 'combined') {
+      let pdf = null;
+      let innerW = 198;
+      let innerH = 285;
+      let marginMm = 6;
+
+      for (let i = 0; i < matched.length; i++) {
+        if (_areaPdfExportCancelled) break;
+        const job = matched[i];
+        const jArea = String(job.area || '').trim() || 'Unspecified Area';
+        updateAreaPdfProgress(i, matched.length, `Rendering ${job.jobNo} (${jArea})...`);
+
+        const { fitCanvas, worker, marginMm: mMm } = await renderJobOrderSlipFittedCanvas(job, { scale: 1.75, quality: 0.93 });
+        if (i === 0) {
+          marginMm = mMm;
+          innerW = worker.prop.pageSize.inner.width;
+          innerH = worker.prop.pageSize.inner.height;
+          worker.prop.canvas = fitCanvas;
+          await worker.toPdf();
+          pdf = worker.prop.pdf;
+        } else {
+          const imgData = fitCanvas.toDataURL('image/jpeg', 0.93);
+          pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', marginMm, marginMm, innerW, innerH);
+        }
+        fitCanvas.width = 0;
+        fitCanvas.height = 0;
+
+        updateAreaPdfProgress(i + 1, matched.length, `Added ${job.jobNo} (${jArea})`);
+        await new Promise(r => setTimeout(r, 20));
+      }
+
+      if (_areaPdfExportCancelled) {
+        toast('Per-area PDF export cancelled.');
+        return;
+      }
+
+      const filename = `MHC_Job_Order_Slips_${deptFileSeg}_${areaFileSeg}_${monthFileSeg}.pdf`;
+      updateAreaPdfProgress(matched.length, matched.length, 'Finalizing combined PDF file...');
+      const outBlob = pdf.output('blob');
+      downloadFile(outBlob, filename);
+      toast(`Downloaded ${matched.length} Job Order slip(s) as Combined PDF!`);
+    } else {
+      const zip = new JSZip();
+      const usedPaths = new Set();
+
+      for (let i = 0; i < matched.length; i++) {
+        if (_areaPdfExportCancelled) break;
+        const job = matched[i];
+        const deptFolderName = sanitizePdfSegment(job.department || 'Unspecified_Dept', 'Unspecified_Dept');
+        const areaFolderName = sanitizePdfSegment(String(job.area || '').trim() || 'Unspecified_Area', 'Unspecified_Area');
+        updateAreaPdfProgress(i, matched.length, `Generating ${job.jobNo} (${job.area || 'Unspecified Area'})...`);
+
+        let baseName = buildJobSlipFilename(job);
+        let relPath = `${deptFolderName}/${areaFolderName}/${baseName}`;
+        let dup = 2;
+        while (usedPaths.has(relPath)) {
+          const stem = baseName.replace(/\.pdf$/i, '');
+          const candidate = `${stem}_${dup}.pdf`;
+          relPath = `${deptFolderName}/${areaFolderName}/${candidate}`;
+          if (!usedPaths.has(relPath)) {
+            baseName = candidate;
+            break;
+          }
+          dup++;
+        }
+        usedPaths.add(relPath);
+
+        const pdfBlob = await generateJobOrderSlipPdfBlob(job, { scale: 1.75, quality: 0.92, filename: baseName });
+        zip.folder(deptFolderName).folder(areaFolderName).file(baseName, pdfBlob);
+
+        updateAreaPdfProgress(i + 1, matched.length, `Added ${job.jobNo} to ${areaFolderName}/`);
+        await new Promise(r => setTimeout(r, 20));
+      }
+
+      if (_areaPdfExportCancelled) {
+        toast('Per-area PDF ZIP export cancelled.');
+        return;
+      }
+
+      updateAreaPdfProgress(matched.length, matched.length, `Packaging ${matched.length} PDF(s) into ZIP archive...`);
+      const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+      const zipFilename = `MHC_Job_Order_Slips_${deptFileSeg}_${areaFileSeg}_${monthFileSeg}.zip`;
+      downloadFile(zipBlob, zipFilename);
+      toast(`Downloaded ${matched.length} Job Order PDF slip(s) as ZIP!`);
+    }
+  } catch (err) {
+    console.error('[MHC] Per-Area PDF export failed:', err);
+    alert('May error sa pag-generate ng PDF slips: ' + (err && err.message ? err.message : err));
+  } finally {
+    _areaPdfExportRunning = false;
+    _areaPdfExportCancelled = false;
+    if (startBtn) startBtn.disabled = getFilteredJobsForAreaPdfExport().length === 0;
+    if (closeBtn) closeBtn.disabled = false;
+    if (topCloseBtn) topCloseBtn.disabled = false;
+    if ($('pdfExportProgressBox')) $('pdfExportProgressBox').hidden = true;
+  }
+}
+
+if ($('btnOpenAreaPdfExport')) {
+  $('btnOpenAreaPdfExport').addEventListener('click', () => {
+    openAreaPdfExportModal({ defaultDept: $('filterDept') ? $('filterDept').value : '' });
+  });
+}
+if ($('btnDeptAreaPdfExport')) {
+  $('btnDeptAreaPdfExport').addEventListener('click', () => {
+    const dept = $('departmentView') ? $('departmentView').value : '';
+    if (!dept) {
+      alert('Pumili muna ng Department.');
+      return;
+    }
+    const isUnlocked = unlockedDepartments.has(dept) || (currentSessionUser && currentSessionUser.username === 'engr.admin');
+    if (!isUnlocked) {
+      promptDepartmentPin(dept);
+      return;
+    }
+    openAreaPdfExportModal({
+      lockedDept: dept,
+      defaultArea: $('deptAreaFilter') ? $('deptAreaFilter').value : ''
+    });
+  });
+}
+if ($('deptAreaFilter')) {
+  $('deptAreaFilter').addEventListener('change', renderDepartmentDashboard);
+}
+if ($('closeAreaPdfExportModal')) $('closeAreaPdfExportModal').addEventListener('click', closeAreaPdfExportModal);
+if ($('btnCancelModalAreaPdfExport')) $('btnCancelModalAreaPdfExport').addEventListener('click', closeAreaPdfExportModal);
+if ($('areaPdfExportModal')) {
+  $('areaPdfExportModal').addEventListener('click', e => { if (e.target === $('areaPdfExportModal')) closeAreaPdfExportModal(); });
+}
+if ($('pdfExportDept')) $('pdfExportDept').addEventListener('change', () => refreshAreaPdfExportOptions(false));
+if ($('pdfExportArea')) $('pdfExportArea').addEventListener('change', () => refreshAreaPdfExportOptions(true));
+if ($('pdfExportMonth')) $('pdfExportMonth').addEventListener('change', () => refreshAreaPdfExportOptions(true));
+if ($('pdfExportStatus')) $('pdfExportStatus').addEventListener('change', () => refreshAreaPdfExportOptions(true));
+if ($('btnClearPdfExportMonth')) {
+  $('btnClearPdfExportMonth').addEventListener('click', () => {
+    if ($('pdfExportMonth')) $('pdfExportMonth').value = '';
+    refreshAreaPdfExportOptions(true);
+  });
+}
+if ($('btnStartAreaPdfExport')) $('btnStartAreaPdfExport').addEventListener('click', startAreaPdfExport);
+if ($('btnCancelAreaPdfExport')) $('btnCancelAreaPdfExport').addEventListener('click', cancelAreaPdfExport);
 
 // Export CSV
 $('exportCsv').addEventListener('click', () => {
