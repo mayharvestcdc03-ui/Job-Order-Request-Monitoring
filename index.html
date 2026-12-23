@@ -2674,6 +2674,67 @@ footer {
   border-radius: 6px;
   padding: 3px 8px;
 }
+#signatureRegistryModal {
+  z-index: 1060;
+}
+.sig-dir-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.sig-dir-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sig-dir-pill:hover {
+  background: #e2e8f0;
+}
+.sig-dir-pill.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+.sig-dir-pill.po.active {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+.sig-dir-pill.eng.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.sig-cat-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.sig-cat-po {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+.sig-cat-eng {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+.sig-cat-both {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
 .table-sig-thumb {
   max-height: 28px;
   max-width: 110px;
@@ -4000,8 +4061,15 @@ footer {
 
   <!-- Tab 3: Department Dashboard -->
   <section id="departmentDashboard" class="panel" hidden>
-    <h2>Department Job Order Dashboard</h2>
-    <p class="sub">Filter by originating department to review real-time progress, assigned technicians, and download official PDF Job Order slips.</p>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:4px;">
+      <div>
+        <h2 style="margin-bottom:4px;">Department Job Order Dashboard</h2>
+        <p class="sub" style="margin-bottom:0;">Filter by originating department to review real-time progress, assigned technicians, and download official PDF Job Order slips.</p>
+      </div>
+      <button type="button" class="secondary sm no-print" id="btnDeptOpenSignatureRegistry" style="border-color:#059669; color:#065f46; background:#ecfdf5; font-weight:700; white-space:nowrap;" title="I-register ang pirma ng Accepted By / Process Owner personnel para auto-paste kapag nag-accept">
+        <span>✍️</span> Accepted By Signatures <span class="pill" id="deptSigCountBadge" style="background:#059669; color:#fff; padding:1px 7px; font-size:11px;">0</span>
+      </button>
+    </div>
 
     <div class="grid dept-select-row">
       <div>
@@ -4745,24 +4813,31 @@ footer {
 
       <!-- Process Owner Sign-off & Closure -->
       <div style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
-        <div style="font-weight:800; color:#065f46; font-size:13px; margin-bottom:10px;">🔒 Process Owner Sign-Off &amp; Closure</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-weight:800; color:#065f46; font-size:13px;">🔒 Process Owner Sign-Off &amp; Closure</div>
+          <button type="button" class="secondary sm" id="btnQuickOpenAcceptSigRegistry" style="border-color:#059669; color:#065f46; background:#ffffff; font-weight:700;">
+            <span>✍️</span> Register Signature
+          </button>
+        </div>
         <div class="grid grid-2" style="gap:10px; margin-bottom:10px;">
           <div>
-            <label for="acceptPersonName" style="font-weight:700; color:#065f46;">Accepted By — Process Owner / Dept. Team Leader *</label>
-            <input id="acceptPersonName" list="registeredPersonnelDatalist" required placeholder="Buong pangalan ng nag-accept">
-            <div id="acceptSigPreviewHint" class="small" style="color:#047857; margin-top:4px;"></div>
-            <div id="acceptSigPreviewWrap" style="display:none; margin-top:6px; background:#fff; border:1px solid #a7f3d0; border-radius:6px; padding:6px 10px; text-align:center;">
-              <img id="acceptSigPreviewImg" style="max-height:42px; max-width:180px; object-fit:contain;" alt="Process Owner Signature Preview">
-            </div>
+            <label for="acceptPersonSelect" style="font-weight:700; color:#065f46;">Accepted By — Process Owner / Dept. Team Leader *</label>
+            <select id="acceptPersonSelect" style="margin-bottom:6px; background:#ffffff;">
+              <option value="">-- Quick-select Registered Accepted By (Auto-paste Signature) --</option>
+            </select>
+            <input id="acceptPersonName" list="registeredPersonnelDatalist" required placeholder="O i-type ang buong pangalan ng nag-accept">
           </div>
           <div>
             <label for="acceptDateTime" style="font-weight:700; color:#065f46;">Date &amp; Time Accepted</label>
-            <input id="acceptDateTime" placeholder="Auto-stamped on accept">
+            <input id="acceptDateTime" placeholder="Auto-stamped on accept" style="background:#ffffff;">
           </div>
+        </div>
+        <div id="acceptSigPreviewBox" class="sig-autopaste-box" style="margin-bottom:10px;">
+          <span>✍️ Pumili o mag-type ng registered name para awtomatikong mag-paste ang pirma sa Acceptance &amp; PDF Slip.</span>
         </div>
         <div>
           <label for="acceptRemarks" style="font-weight:700; color:#065f46;">Acceptance Remarks / Verification Notes (Optional)</label>
-          <textarea id="acceptRemarks" style="min-height:62px;" placeholder="e.g. Tested and running smoothly, area cleaned and cleared for production..."></textarea>
+          <textarea id="acceptRemarks" style="min-height:62px; background:#ffffff;" placeholder="e.g. Tested and running smoothly, area cleaned and cleared for production..."></textarea>
         </div>
       </div>
 
@@ -5339,19 +5414,36 @@ footer {
     </div>
 
     <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px 14px; margin-bottom:14px; color:#0369a1; font-size:13px; line-height:1.45;">
-      <strong>Auto-Paste Signature:</strong> I-register ang pangalan at pirma ng Engineering personnel (draw o upload image). Kapag sila ang tumanggap o nakalagay sa Job Order, awtomatikong magpi-paste ang pirma nila sa Receiving, Receiving Desk, at Official PDF Slip.
+      <strong>Auto-Paste Signature:</strong> I-register ang pangalan at pirma ng <strong>Engineering &amp; Maintenance personnel</strong> (Received / Repaired / Verified By) at ng <strong>Process Owner / Accepted By personnel</strong> (PLI / Dept. Team Leader) — draw o upload image. Awtomatikong magpi-paste ang pirma nila sa Receiving, Process Owner Acceptance, at Official <code>MNF042</code> PDF Slip.
     </div>
 
     <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:16px;">
       <input type="hidden" id="sigEditId">
-      <div class="grid grid-2" style="margin-bottom: 12px;">
+      <div class="grid grid-2" style="margin-bottom: 10px;">
         <div>
           <label for="sigPersonName">Personnel Full Name *</label>
-          <input id="sigPersonName" placeholder="e.g. Engr. Juan Dela Cruz">
+          <input id="sigPersonName" placeholder="e.g. Juan Dela Cruz">
         </div>
         <div>
           <label for="sigPersonRole">Position / Role (Optional)</label>
-          <input id="sigPersonRole" placeholder="e.g. Maintenance Technician / E&M Head">
+          <input id="sigPersonRole" placeholder="e.g. PLI / Dept. Team Leader / Maintenance Tech">
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-bottom: 12px;">
+        <div>
+          <label for="sigPersonCategory">Signatory Category *</label>
+          <select id="sigPersonCategory">
+            <option value="engineering">🛠️ Engineering &amp; Maintenance (Received / Repaired / Verified By)</option>
+            <option value="process_owner">✅ Accepted By / Process Owner (PLI / Dept. Team Leader)</option>
+            <option value="both">⭐ Both (E&amp;M &amp; Process Owner)</option>
+          </select>
+        </div>
+        <div>
+          <label for="sigPersonDept">Department (Optional — Recommended for Accepted By)</label>
+          <select id="sigPersonDept">
+            <option value="">All / Not Specified</option>
+            <option>Admin</option><option>Admin-IT</option><option>Admin-HR</option><option>BOSH</option><option>Basic-RKD</option><option>Basic-Clean</option><option>Further</option><option>Blast</option><option>Warehouse</option><option>Quality</option><option>Utility</option><option>Canteen</option><option>SMFI</option><option>Others</option>
+          </select>
         </div>
       </div>
 
@@ -5402,9 +5494,14 @@ footer {
     </div>
 
     <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <h4 style="margin:0; font-size:14px; color:#0f172a;">📋 Registered Signatures Directory</h4>
         <span class="pill" id="sigListCountText" style="background:#e0f2fe; color:#0369a1;">0 Registered</span>
+      </div>
+      <div class="sig-dir-filters" id="sigDirFilterBar">
+        <button type="button" class="sig-dir-pill active" id="sigFilterAll" data-sig-filter="all">All (0)</button>
+        <button type="button" class="sig-dir-pill eng" id="sigFilterEng" data-sig-filter="engineering">🛠️ Engineering (0)</button>
+        <button type="button" class="sig-dir-pill po" id="sigFilterPo" data-sig-filter="process_owner">✅ Accepted By / Process Owner (0)</button>
       </div>
       <div id="registeredSignaturesList" class="sig-cards-grid"></div>
     </div>
@@ -6223,13 +6320,23 @@ function findSignatureByName(name) {
   return list.find(s => s && normalizeSignatureName(s.name) === norm) || null;
 }
 
+function isProcessOwnerSig(s) {
+  if (!s) return false;
+  return s.category === 'process_owner' || s.category === 'both';
+}
+
+function isEngineeringSig(s) {
+  if (!s) return false;
+  return !s.category || s.category === 'engineering' || s.category === 'both';
+}
+
 function resolveSignatureDataUrl(name, snapshotDataUrl = '') {
-  if (snapshotDataUrl && String(snapshotDataUrl).startsWith('data:image/')) {
-    return String(snapshotDataUrl);
-  }
   const found = findSignatureByName(name);
   if (found && found.dataUrl && String(found.dataUrl).startsWith('data:image/')) {
     return String(found.dataUrl);
+  }
+  if (snapshotDataUrl && String(snapshotDataUrl).startsWith('data:image/')) {
+    return String(snapshotDataUrl);
   }
   return '';
 }
@@ -6238,12 +6345,15 @@ function normalizeSignatureRegistryPayload(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const arr = Array.isArray(raw.signatures) ? raw.signatures : (Array.isArray(raw) ? raw : null);
   if (!arr) return null;
+  const validCats = ['engineering', 'process_owner', 'both'];
   const cleaned = arr
     .filter(item => item && item.name && item.dataUrl && String(item.dataUrl).startsWith('data:image/'))
     .map(item => ({
       id: String(item.id || ('sig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6))),
       name: String(item.name).trim(),
       role: String(item.role || '').trim(),
+      category: validCats.includes(item.category) ? item.category : 'engineering',
+      department: String(item.department || '').trim(),
       dataUrl: String(item.dataUrl),
       updatedAt: String(item.updatedAt || new Date().toISOString())
     }));
@@ -9039,28 +9149,94 @@ $('updateForm').addEventListener('submit', async e => {
 // =========================================================================
 // PROCESS OWNER ACCEPTANCE & REQUEST CLOSURE MODAL (#acceptModal)
 // =========================================================================
-function updateAcceptSigPreview() {
+let currentAcceptJobDept = '';
+let currentAcceptExistingSig = '';
+
+function populateAcceptPersonSelect(targetDept = '', currentVal = '') {
+  const sel = $('acceptPersonSelect');
+  if (!sel) return;
+  const list = Array.isArray(signatureRegistryState.signatures)
+    ? [...signatureRegistryState.signatures].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
+    : [];
+  const deptNorm = String(targetDept || '').trim().toLowerCase();
+
+  const deptPo = list.filter(s => isProcessOwnerSig(s) && deptNorm && String(s.department || '').trim().toLowerCase() === deptNorm);
+  const otherPo = list.filter(s => isProcessOwnerSig(s) && !deptPo.includes(s));
+  const otherEng = list.filter(s => !isProcessOwnerSig(s));
+
+  const optHtml = s => {
+    const meta = [s.role, s.department].filter(Boolean).join(' • ');
+    return `<option value="${esc(s.name)}">✍️ ${esc(s.name)}${meta ? ' (' + esc(meta) + ')' : ''}</option>`;
+  };
+
+  let html = '<option value="">-- Quick-select Registered Accepted By (Auto-paste Signature) --</option>';
+  if (deptPo.length) {
+    html += `<optgroup label="✅ Accepted By — ${esc(targetDept)}">${deptPo.map(optHtml).join('')}</optgroup>`;
+  }
+  if (otherPo.length) {
+    html += `<optgroup label="✅ Other Process Owners / Accepted By">${otherPo.map(optHtml).join('')}</optgroup>`;
+  }
+  if (otherEng.length) {
+    html += `<optgroup label="🛠️ Other Registered Signatories (E&M)">${otherEng.map(optHtml).join('')}</optgroup>`;
+  }
+  sel.innerHTML = html;
+
+  const matched = findSignatureByName(currentVal);
+  sel.value = matched ? matched.name : '';
+}
+
+function updateAcceptSigPreview(existingSnapshot = currentAcceptExistingSig) {
   const nameInput = $('acceptPersonName');
-  const wrap = $('acceptSigPreviewWrap');
-  const img = $('acceptSigPreviewImg');
-  const hint = $('acceptSigPreviewHint');
-  if (!nameInput || !wrap || !img || !hint) return;
+  const box = $('acceptSigPreviewBox');
+  if (!nameInput || !box) return;
   const val = nameInput.value.trim();
+
+  if ($('acceptPersonSelect')) {
+    const matchedSel = findSignatureByName(val);
+    $('acceptPersonSelect').value = matchedSel ? matchedSel.name : '';
+  }
+
   if (!val) {
-    wrap.style.display = 'none';
-    img.removeAttribute('src');
-    hint.textContent = '';
+    box.className = 'sig-autopaste-box';
+    box.innerHTML = '<span>✍️ Pumili o mag-type ng registered name para awtomatikong mag-paste ang pirma sa Acceptance &amp; PDF Slip.</span>';
     return;
   }
-  const matched = findSignatureByName(val);
-  if (matched && matched.dataUrl) {
-    img.src = matched.dataUrl;
-    wrap.style.display = 'block';
-    hint.textContent = '✓ Registered signature found — auto-paste sa PDF slip.';
+
+  const registered = findSignatureByName(val);
+  const sigUrl = registered ? registered.dataUrl : (existingSnapshot && String(existingSnapshot).startsWith('data:image/') ? existingSnapshot : '');
+  if (sigUrl) {
+    const subParts = [];
+    if (registered) {
+      subParts.push(esc(registered.name));
+      if (registered.role) subParts.push(esc(registered.role));
+      if (registered.department) subParts.push(esc(registered.department));
+    } else {
+      subParts.push(esc(val) + ' (Saved on record)');
+    }
+    box.className = 'sig-autopaste-box matched';
+    box.innerHTML = `
+      <div>
+        <strong>✓ Signature Auto-Pasted</strong>
+        <div class="small" style="color:#15803d;">${subParts.join(' • ')}</div>
+      </div>
+      <img class="sig-autopaste-img" src="${sigUrl}" alt="Process Owner Signature Preview">
+    `;
   } else {
-    wrap.style.display = 'none';
-    img.removeAttribute('src');
-    hint.textContent = 'Walang naka-register na pirma para sa pangalang ito (pwede pa ring i-accept).';
+    box.className = 'sig-autopaste-box unmatched';
+    const safeName = esc(val);
+    box.innerHTML = `
+      <div>
+        <strong>⚠️ Walang registered signature para kay "${safeName}"</strong>
+        <div class="small" style="color:#b45309;">I-register ang pirma ng Accepted By personnel para mag-auto-paste kapag mag-a-accept at sa PDF Slip.</div>
+      </div>
+      <button type="button" class="secondary sm" id="btnRegisterMissingAcceptSigInline" style="border-color:#d97706; color:#b45309; background:#ffffff; font-weight:700;">✍️ Register Now</button>
+    `;
+    const btn = $('btnRegisterMissingAcceptSigInline');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        openSignatureRegistryModal(val, { category: 'process_owner', department: currentAcceptJobDept });
+      });
+    }
   }
 }
 
@@ -9070,6 +9246,8 @@ window.openAcceptModal = function(id) {
   const rep = parseRepairActivity(j);
   const accMeta = getAcceptanceMeta(j);
   const repairedBy = getRepairPersonnel(j, true);
+  currentAcceptJobDept = j.department || '';
+  currentAcceptExistingSig = accMeta.signature || '';
 
   if ($('acceptJobId')) $('acceptJobId').value = j.id;
   if ($('acceptModalJobNo')) $('acceptModalJobNo').textContent = j.jobNo || 'MHC-JO-000';
@@ -9108,6 +9286,7 @@ window.openAcceptModal = function(id) {
 
   // Acceptance sign-off fields
   if ($('acceptPersonName')) $('acceptPersonName').value = accMeta.acceptedBy || '';
+  populateAcceptPersonSelect(currentAcceptJobDept, accMeta.acceptedBy || '');
   if ($('acceptDateTime')) $('acceptDateTime').value = accMeta.acceptedAt || dateTimeNow();
   if ($('acceptRemarks')) $('acceptRemarks').value = accMeta.remarks || '';
   if ($('btnConfirmAccept')) {
@@ -9119,17 +9298,43 @@ window.openAcceptModal = function(id) {
     $('btnReopenAcceptance').style.display = accMeta.isClosed ? 'inline-flex' : 'none';
   }
 
-  updateAcceptSigPreview();
+  updateAcceptSigPreview(currentAcceptExistingSig);
   if ($('acceptModal')) $('acceptModal').classList.add('show');
 };
 
 function closeAcceptModal() {
   if ($('acceptModal')) $('acceptModal').classList.remove('show');
+  currentAcceptJobDept = '';
+  currentAcceptExistingSig = '';
 }
 if ($('closeAcceptModal')) $('closeAcceptModal').addEventListener('click', closeAcceptModal);
 if ($('btnCancelAcceptModal')) $('btnCancelAcceptModal').addEventListener('click', closeAcceptModal);
 if ($('acceptModal')) $('acceptModal').addEventListener('click', e => { if (e.target === $('acceptModal')) closeAcceptModal(); });
-if ($('acceptPersonName')) $('acceptPersonName').addEventListener('input', updateAcceptSigPreview);
+if ($('acceptPersonName')) {
+  $('acceptPersonName').addEventListener('input', () => {
+    const id = $('acceptJobId') ? $('acceptJobId').value : '';
+    const j = jobs.find(x => x && String(x.id) === String(id));
+    const accMeta = j ? getAcceptanceMeta(j) : { acceptedBy: '', signature: '' };
+    const snap = normalizeSignatureName($('acceptPersonName').value) === normalizeSignatureName(accMeta.acceptedBy) ? accMeta.signature : '';
+    updateAcceptSigPreview(snap);
+  });
+}
+if ($('acceptPersonSelect')) {
+  $('acceptPersonSelect').addEventListener('change', function() {
+    if (this.value && $('acceptPersonName')) {
+      $('acceptPersonName').value = this.value;
+    }
+    updateAcceptSigPreview('');
+  });
+}
+if ($('btnQuickOpenAcceptSigRegistry')) {
+  $('btnQuickOpenAcceptSigRegistry').addEventListener('click', () => {
+    openSignatureRegistryModal($('acceptPersonName') ? $('acceptPersonName').value.trim() : '', {
+      category: 'process_owner',
+      department: currentAcceptJobDept
+    });
+  });
+}
 
 if ($('acceptForm')) {
   $('acceptForm').addEventListener('submit', async e => {
@@ -10909,10 +11114,14 @@ function processUploadedSignatureFile(file, removeWhiteBg) {
   });
 }
 
-function resetSignatureForm(prefillName = '') {
+let sigDirFilter = 'all';
+
+function resetSignatureForm(prefillName = '', opts = {}) {
   if ($('sigEditId')) $('sigEditId').value = '';
   if ($('sigPersonName')) $('sigPersonName').value = prefillName || '';
-  if ($('sigPersonRole')) $('sigPersonRole').value = '';
+  if ($('sigPersonRole')) $('sigPersonRole').value = opts.role || '';
+  if ($('sigPersonCategory')) $('sigPersonCategory').value = opts.category || 'engineering';
+  if ($('sigPersonDept')) $('sigPersonDept').value = opts.department || '';
   if ($('sigUploadInput')) $('sigUploadInput').value = '';
   if ($('sigUploadPreviewImg')) $('sigUploadPreviewImg').removeAttribute('src');
   if ($('sigUploadPreviewWrap')) $('sigUploadPreviewWrap').style.display = 'none';
@@ -10959,38 +11168,83 @@ function updateReceivingSignaturePreview(name, existingSnapshot = '') {
   }
 }
 
+function setSigDirFilter(filter) {
+  sigDirFilter = filter || 'all';
+  document.querySelectorAll('#sigDirFilterBar [data-sig-filter]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.sigFilter === sigDirFilter);
+  });
+  refreshSignatureUI();
+}
+
+function sigCategoryBadgeHtml(s) {
+  const cat = s && s.category ? s.category : 'engineering';
+  if (cat === 'process_owner') return '<span class="sig-cat-badge sig-cat-po">✅ Accepted By / PO</span>';
+  if (cat === 'both') return '<span class="sig-cat-badge sig-cat-both">⭐ E&amp;M &amp; PO</span>';
+  return '<span class="sig-cat-badge sig-cat-eng">🛠️ Engineering</span>';
+}
+
 function refreshSignatureUI() {
   const list = Array.isArray(signatureRegistryState.signatures)
     ? [...signatureRegistryState.signatures].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
     : [];
+  const engCount = list.filter(isEngineeringSig).length;
+  const poCount = list.filter(isProcessOwnerSig).length;
 
   if ($('sigRegistryCountBadge')) $('sigRegistryCountBadge').textContent = list.length;
+  if ($('deptSigCountBadge')) $('deptSigCountBadge').textContent = poCount;
   if ($('sigListCountText')) $('sigListCountText').textContent = `${list.length} Registered`;
+  if ($('sigFilterAll')) $('sigFilterAll').textContent = `All (${list.length})`;
+  if ($('sigFilterEng')) $('sigFilterEng').textContent = `🛠️ Engineering (${engCount})`;
+  if ($('sigFilterPo')) $('sigFilterPo').textContent = `✅ Accepted By / Process Owner (${poCount})`;
+
+  document.querySelectorAll('#sigDirFilterBar [data-sig-filter]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.sigFilter === sigDirFilter);
+  });
 
   if ($('registeredPersonnelDatalist')) {
     $('registeredPersonnelDatalist').innerHTML = list
-      .map(s => `<option value="${esc(s.name)}">${s.role ? esc(s.role) : ''}</option>`)
+      .map(s => `<option value="${esc(s.name)}">${[s.role, s.department].filter(Boolean).map(esc).join(' • ')}</option>`)
       .join('');
   }
 
   if ($('receivedBySelect')) {
     const prevVal = $('receivedBySelect').value || ($('receivedBy') ? $('receivedBy').value : '');
-    $('receivedBySelect').innerHTML = '<option value="">-- Quick-select Registered Personnel (Auto-paste Signature) --</option>' +
-      list.map(s => `<option value="${esc(s.name)}">✍️ ${esc(s.name)}${s.role ? ' (' + esc(s.role) + ')' : ''}</option>`).join('');
+    const engList = list.filter(isEngineeringSig);
+    const otherPo = list.filter(s => !isEngineeringSig(s));
+    let html = '<option value="">-- Quick-select Registered Personnel (Auto-paste Signature) --</option>';
+    if (engList.length) {
+      html += `<optgroup label="🛠️ Engineering &amp; Maintenance">${engList.map(s => `<option value="${esc(s.name)}">✍️ ${esc(s.name)}${s.role ? ' (' + esc(s.role) + ')' : ''}</option>`).join('')}</optgroup>`;
+    }
+    if (otherPo.length) {
+      html += `<optgroup label="✅ Process Owners / Accepted By">${otherPo.map(s => `<option value="${esc(s.name)}">✍️ ${esc(s.name)}${[s.role, s.department].filter(Boolean).length ? ' (' + esc([s.role, s.department].filter(Boolean).join(' • ')) + ')' : ''}</option>`).join('')}</optgroup>`;
+    }
+    $('receivedBySelect').innerHTML = html;
     const matchedPrev = findSignatureByName(prevVal);
     if (matchedPrev) $('receivedBySelect').value = matchedPrev.name;
   }
 
+  if ($('acceptPersonSelect')) {
+    populateAcceptPersonSelect(currentAcceptJobDept, $('acceptPersonName') ? $('acceptPersonName').value : '');
+  }
+
+  const filteredList = sigDirFilter === 'process_owner'
+    ? list.filter(isProcessOwnerSig)
+    : (sigDirFilter === 'engineering' ? list.filter(isEngineeringSig) : list);
+
   const container = $('registeredSignaturesList');
   if (container) {
-    if (!list.length) {
-      container.innerHTML = '<div class="empty" style="grid-column:1/-1; padding:24px;">Wala pang naka-register na pirma. Mag-draw o mag-upload sa itaas para makapagsimula.</div>';
+    if (!filteredList.length) {
+      const emptyMsg = sigDirFilter === 'process_owner'
+        ? 'Wala pang naka-register na pirma para sa Accepted By / Process Owner. Piliin ang "Accepted By / Process Owner" sa itaas at mag-draw o mag-upload ng pirma.'
+        : 'Wala pang naka-register na pirma sa kategoryang ito. Mag-draw o mag-upload sa itaas para makapagsimula.';
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1; padding:24px;">${emptyMsg}</div>`;
     } else {
-      container.innerHTML = list.map(s => `
+      container.innerHTML = filteredList.map(s => `
         <div class="sig-card">
           <div>
             <div style="font-weight:800; font-size:13.5px; color:#0f172a;">${esc(s.name)}</div>
-            <div class="small" style="color:#64748b;">${s.role ? esc(s.role) : 'Engineering / Staff'}</div>
+            <div class="small" style="color:#64748b;">${[s.role, s.department].filter(Boolean).map(esc).join(' • ') || (isProcessOwnerSig(s) ? 'Process Owner / Dept. Team Leader' : 'Engineering / Staff')}</div>
+            ${sigCategoryBadgeHtml(s)}
           </div>
           <div class="sig-card-img-wrap">
             <img class="sig-card-img" src="${s.dataUrl}" alt="${esc(s.name)}">
@@ -11007,14 +11261,21 @@ function refreshSignatureUI() {
   if ($('jobModal') && $('jobModal').classList.contains('show') && $('receivedBy')) {
     updateReceivingSignaturePreview($('receivedBy').value);
   }
+  if ($('acceptModal') && $('acceptModal').classList.contains('show') && $('acceptPersonName')) {
+    updateAcceptSigPreview();
+  }
   if ($('slipModal') && $('slipModal').classList.contains('show') && currentSlipJob) {
     populateSlipModalWithJob(currentSlipJob);
+  }
+  if ($('departmentDashboard') && !$('departmentDashboard').hidden && typeof renderDepartmentDashboard === 'function') {
+    renderDepartmentDashboard();
   }
   render();
 }
 
-window.openSignatureRegistryModal = (prefillName = '') => {
-  resetSignatureForm(prefillName);
+window.openSignatureRegistryModal = (prefillName = '', opts = {}) => {
+  sigDirFilter = opts.category === 'process_owner' ? 'process_owner' : 'all';
+  resetSignatureForm(prefillName, opts);
   refreshSignatureUI();
   if ($('signatureRegistryModal')) $('signatureRegistryModal').classList.add('show');
   setTimeout(() => {
@@ -11034,6 +11295,8 @@ window.editRegisteredSignature = id => {
   if ($('sigEditId')) $('sigEditId').value = sig.id;
   if ($('sigPersonName')) $('sigPersonName').value = sig.name || '';
   if ($('sigPersonRole')) $('sigPersonRole').value = sig.role || '';
+  if ($('sigPersonCategory')) $('sigPersonCategory').value = sig.category || 'engineering';
+  if ($('sigPersonDept')) $('sigPersonDept').value = sig.department || '';
   if ($('btnCancelSigEdit')) $('btnCancelSigEdit').style.display = 'inline-flex';
   if ($('btnSaveSignature')) $('btnSaveSignature').textContent = '💾 Update Signature';
   sigEditingOriginalDataUrl = sig.dataUrl || '';
@@ -11126,10 +11389,21 @@ if ($('btnSigModeDraw')) $('btnSigModeDraw').addEventListener('click', () => set
 if ($('btnSigModeUpload')) $('btnSigModeUpload').addEventListener('click', () => setSignatureMode('upload'));
 if ($('btnClearSigCanvas')) $('btnClearSigCanvas').addEventListener('click', resetSignatureCanvas);
 if ($('btnCancelSigEdit')) $('btnCancelSigEdit').addEventListener('click', () => resetSignatureForm());
-if ($('btnOpenSignatureRegistry')) $('btnOpenSignatureRegistry').addEventListener('click', () => openSignatureRegistryModal());
+if ($('btnOpenSignatureRegistry')) $('btnOpenSignatureRegistry').addEventListener('click', () => openSignatureRegistryModal('', { category: 'engineering' }));
+if ($('btnDeptOpenSignatureRegistry')) {
+  $('btnDeptOpenSignatureRegistry').addEventListener('click', () => {
+    openSignatureRegistryModal('', {
+      category: 'process_owner',
+      department: $('departmentView') ? $('departmentView').value : ''
+    });
+  });
+}
+document.querySelectorAll('#sigDirFilterBar [data-sig-filter]').forEach(btn => {
+  btn.addEventListener('click', () => setSigDirFilter(btn.dataset.sigFilter));
+});
 if ($('btnQuickOpenSigRegistry')) {
   $('btnQuickOpenSigRegistry').addEventListener('click', () => {
-    openSignatureRegistryModal($('receivedBy') ? $('receivedBy').value.trim() : '');
+    openSignatureRegistryModal($('receivedBy') ? $('receivedBy').value.trim() : '', { category: 'engineering' });
   });
 }
 if ($('closeSignatureModal')) $('closeSignatureModal').addEventListener('click', closeSignatureRegistryModal);
@@ -11160,6 +11434,8 @@ if ($('btnSaveSignature')) {
   $('btnSaveSignature').addEventListener('click', async () => {
     const name = ($('sigPersonName') ? $('sigPersonName').value : '').trim();
     const role = ($('sigPersonRole') ? $('sigPersonRole').value : '').trim();
+    const category = ($('sigPersonCategory') ? $('sigPersonCategory').value : 'engineering') || 'engineering';
+    const department = ($('sigPersonDept') ? $('sigPersonDept').value : '').trim();
     const editId = ($('sigEditId') ? $('sigEditId').value : '').trim();
 
     if (!name) {
@@ -11196,6 +11472,8 @@ if ($('btnSaveSignature')) {
       id: existingIdx >= 0 ? list[existingIdx].id : ('sig-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
       name,
       role,
+      category,
+      department,
       dataUrl,
       updatedAt: nowIso
     };
@@ -11217,8 +11495,20 @@ if ($('btnSaveSignature')) {
       }
     }
 
-    resetSignatureForm();
+    const acceptModalOpen = $('acceptModal') && $('acceptModal').classList.contains('show') && $('acceptPersonName');
+    if (acceptModalOpen) {
+      if (!$('acceptPersonName').value.trim() || normalizeSignatureName($('acceptPersonName').value) === norm) {
+        $('acceptPersonName').value = entry.name;
+        populateAcceptPersonSelect(currentAcceptJobDept, entry.name);
+        updateAcceptSigPreview(entry.dataUrl);
+      }
+    }
+
+    resetSignatureForm('', { category, department });
     await syncSignaturesToCloud(true);
+    if (acceptModalOpen && isProcessOwnerSig(entry)) {
+      closeSignatureRegistryModal();
+    }
   });
 }
 
