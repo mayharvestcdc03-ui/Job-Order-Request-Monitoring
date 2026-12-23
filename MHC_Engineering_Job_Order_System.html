@@ -186,16 +186,17 @@ header {
 main {
   max-width: none;
   width: 100%;
-  margin: 18px auto;
-  padding: 0 clamp(12px, 1.5vw, 24px) 60px;
+  margin: 14px auto;
+  padding: 0 clamp(8px, 1vw, 16px) 48px;
 }
 #request.panel {
-  max-width: 1260px;
+  max-width: 1480px;
   margin-left: auto;
   margin-right: auto;
 }
 #engineering.panel,
-#departmentDashboard.panel {
+#departmentDashboard.panel,
+#documentControl.panel {
   max-width: none;
   width: 100%;
 }
@@ -239,7 +240,7 @@ main {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 24px;
+  padding: 18px 20px;
   box-shadow: var(--shadow);
 }
 h2 {
@@ -648,20 +649,23 @@ button.sm {
 
 /* Table */
 .table-wrap {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 70vh;
+  position: relative;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: white;
   box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  scrollbar-gutter: stable;
 }
 table {
   border-collapse: collapse;
   width: 100%;
-  min-width: 1120px;
-  font-size: 12.5px;
+  min-width: 960px;
+  font-size: 12px;
 }
 th, td {
-  padding: 9px 10px;
+  padding: 7px 8px;
   border-bottom: 1px solid #e8edf4;
   text-align: left;
   vertical-align: middle;
@@ -671,17 +675,119 @@ th {
   color: #475569;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  font-size: 11px;
+  letter-spacing: 0.03em;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 4;
 }
 tr:hover td {
   background: #fcfdfe;
 }
 tr:last-child td {
   border-bottom: 0;
+}
+
+/* Synchronized Top Horizontal Scrollbar */
+.table-top-scroll-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding: 4px 10px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+.table-top-scroll-bar.visible {
+  display: flex;
+}
+.table-top-scroll-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.table-top-scroll {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 14px;
+}
+.table-top-scroll-inner {
+  height: 1px;
+}
+.table-top-scroll::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+.table-top-scroll::-webkit-scrollbar-track,
+.table-wrap::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+.table-top-scroll::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 999px;
+  border: 2px solid #e2e8f0;
+}
+.table-top-scroll::-webkit-scrollbar-thumb:hover,
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Compact Action Buttons Cluster */
+.table-actions-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+/* Sticky Right-Side Actions Column (Desktop / Wide View) */
+@media (min-width: 900px) {
+  #engineering .table-wrap th:last-child,
+  #engineering .table-wrap td:last-child,
+  #departmentDashboard .table-wrap th:last-child,
+  #departmentDashboard .table-wrap td:last-child {
+    position: sticky;
+    right: 0;
+    box-shadow: -4px 0 10px rgba(15, 23, 42, 0.06);
+  }
+  #engineering .table-wrap thead th:last-child,
+  #departmentDashboard .table-wrap thead th:last-child {
+    z-index: 6;
+    background: #f8fafc;
+  }
+  #sheetReceivingWrap thead th:last-child {
+    background: #f0f9ff !important;
+  }
+  #deletedJobsSection thead th:last-child,
+  #deptDeletedSection thead th:last-child {
+    background: #fef2f2 !important;
+  }
+  #engineering .table-wrap tbody td:last-child,
+  #departmentDashboard .table-wrap tbody td:last-child {
+    z-index: 2;
+    background: #ffffff;
+  }
+  #engineering .table-wrap tbody tr:hover td:last-child,
+  #departmentDashboard .table-wrap tbody tr:hover td:last-child {
+    background: #fcfdfe;
+  }
+  #engineering .table-wrap tbody tr.repair-row-done td:last-child {
+    background: #f8fafc;
+  }
+  #deletedJobsSection tbody tr td:last-child,
+  #deptDeletedSection tbody tr td:last-child {
+    background: #fff1f2 !important;
+  }
 }
 
 /* Badges / Pills */
@@ -696,6 +802,10 @@ tr:last-child td {
   background: #e2e8f0;
   color: #334155;
   white-space: nowrap;
+}
+.table-wrap .pill {
+  padding: 3px 8px;
+  font-size: 11px;
 }
 .p-Pending { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
 .p-Ongoing { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
@@ -1458,8 +1568,16 @@ footer {
     size: A4 portrait;
     margin: 6mm;
   }
-  header, .tabs, .filters, .actions, .no-print, footer, #toast {
+  header, .tabs, .filters, .actions, .no-print, footer, #toast, .table-top-scroll-bar {
     display: none !important;
+  }
+  .table-wrap {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  th, td {
+    position: static !important;
+    box-shadow: none !important;
   }
   body {
     background: white;
@@ -2579,15 +2697,16 @@ footer {
 
 /* Quick Status Dropdown in Tables */
 .quick-status-select {
-  padding: 5px 8px;
-  font-size: 12px;
+  padding: 4px 7px;
+  font-size: 11.5px;
   font-weight: 700;
   border-radius: 6px;
   border: 1.5px solid #cbd5e1;
   background: #ffffff;
   cursor: pointer;
   width: auto;
-  min-width: 135px;
+  min-width: 120px;
+  max-width: 148px;
   transition: all 0.15s ease;
 }
 .quick-status-select:focus {
@@ -3808,10 +3927,10 @@ footer {
             <th>Originating Department</th>
             <th>Requested By</th>
             <th>Date Submitted</th>
-            <th style="min-width: 300px; width: 30%;">Details & Probable Nature/Cause</th>
+            <th style="min-width: 210px; width: 26%;">Details & Probable Nature/Cause</th>
             <th>Receiving Status (Tumanggap)</th>
             <th>Priority Level (Requested)</th>
-            <th style="min-width: 200px;">Engineering Acceptance Comment</th>
+            <th style="min-width: 150px;">Engineering Acceptance Comment</th>
             <th class="no-print" style="text-align: center;">Actions</th>
           </tr>
         </thead>
@@ -3829,7 +3948,7 @@ footer {
             <th>Department</th>
             <th>Requested By</th>
             <th>Area / Equipment</th>
-            <th style="min-width: 340px; width: 28%;">Details of Request</th>
+            <th style="min-width: 210px; width: 25%;">Details of Request</th>
             <th>Date Requested</th>
             <th>Received By & Date</th>
             <th>Priority</th>
@@ -3864,7 +3983,7 @@ footer {
               <th>Department</th>
               <th>Requested By</th>
               <th>Area / Equipment</th>
-              <th style="min-width: 320px; width: 26%;">Details of Request</th>
+              <th style="min-width: 200px; width: 24%;">Details of Request</th>
               <th>Date Requested</th>
               <th style="color: #b91c1c;">Deleted By & Date</th>
               <th style="color: #b91c1c;">Reason</th>
@@ -3931,7 +4050,7 @@ footer {
             <th>Job Order No.</th>
             <th>Requested By</th>
             <th>Area / Equipment</th>
-            <th style="min-width: 340px; width: 30%;">Details of Request</th>
+            <th style="min-width: 210px; width: 26%;">Details of Request</th>
             <th>Date Requested</th>
             <th>Date Received</th>
             <th>Priority</th>
@@ -3959,7 +4078,7 @@ footer {
               <th>Job Order No.</th>
               <th>Requested By</th>
               <th>Area / Equipment</th>
-              <th style="min-width: 320px; width: 28%;">Details of Request</th>
+              <th style="min-width: 200px; width: 24%;">Details of Request</th>
               <th>Date Requested</th>
               <th style="color: #b91c1c;">Deleted By & Date</th>
               <th style="color: #b91c1c;">Reason</th>
@@ -7441,6 +7560,7 @@ function switchTab(tabName) {
     populateDccFormDefaults();
     renderDocumentControl();
   }
+  if (typeof scheduleSyncTableTopScrollbars === 'function') scheduleSyncTableTopScrollbars();
 }
 
 // Tab Click Interceptor with Role Verification
@@ -7940,7 +8060,7 @@ function renderDepartmentDashboard() {
       <td><b style="color: #1e3a8a;">${esc(j.jobNo)}</b>${newlyArrivedIds.has(j.id || j.jobNo) ? '<span class="pill-new-tag">✨ Bago</span>' : ''}</td>
       <td>${esc(j.requester)}</td>
       <td><b>${esc(j.area)}</b>${j.equipment ? '<br><span class="small">🏷️ ' + esc(j.equipment) + '</span>' : ''}</td>
-      <td style="min-width: 340px; max-width: 520px; word-break: break-word; line-height: 1.45;">
+      <td style="min-width: 210px; max-width: 440px; word-break: break-word; line-height: 1.4;">
         <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
         ${j.problemCauses ? `<div style="margin-top: 6px; font-size: 11.5px; line-height: 1.35; color: #334155; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
           <b style="color: #0369a1;">⚙️ Cause/Nature:</b> ${esc(j.problemCauses)}
@@ -7951,7 +8071,7 @@ function renderDepartmentDashboard() {
       <td>${esc(j.receivedAt) || '<span class="small" style="color: #94a3b8;">Pending Receipt</span>'}${getReceivingMeta(j).handling !== 'In-House' ? renderHandlingBadge(j, false) : ''}</td>
       <td><span class="pill ${getPriorityClass(j.priority)}" title="${esc(j.priority || '')}">${esc(formatPriorityBadge(j.priority))}</span></td>
       <td>${renderStatusBadge(j)}</td>
-      <td style="min-width: 170px;">${acceptedCellHtml}</td>
+      <td style="min-width: 145px;">${acceptedCellHtml}</td>
       <td class="no-print" style="text-align: center;">${deptActionBtns}</td>
     </tr>
   `;
@@ -7970,7 +8090,7 @@ function renderDepartmentDashboard() {
           <td><b style="color: #991b1b;">${esc(j.jobNo)}</b></td>
           <td>${esc(j.requester)}</td>
           <td><b>${esc(j.area)}</b>${j.equipment ? '<br><span class="small">🏷️ ' + esc(j.equipment) + '</span>' : ''}</td>
-          <td style="min-width: 320px; max-width: 480px; word-break: break-word; line-height: 1.45;">
+          <td style="min-width: 200px; max-width: 400px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 6px; font-size: 11.5px; line-height: 1.35; color: #334155; background: #fee2e2; padding: 4px 8px; border-radius: 6px; border: 1px solid #fecaca;">
               <b style="color: #991b1b;">⚙️ Cause/Nature:</b> ${esc(j.problemCauses)}
@@ -7984,9 +8104,11 @@ function renderDepartmentDashboard() {
           <td style="color: #991b1b; font-size: 13px;">${j.deletionReason ? esc(j.deletionReason) : '<span style="color:#94a3b8;font-style:italic;">None</span>'}</td>
           <td><span class="pill status-cancelled" style="background:#fee2e2; color:#b91c1c; font-weight:700;">🚫 Deleted</span></td>
           <td class="no-print" style="text-align: center;">
-            <button class="secondary sm" onclick="openSlipModal('${j.id}')">
-              <span>📄</span> Slip
-            </button>
+            <div class="table-actions-wrap">
+              <button class="secondary sm" onclick="openSlipModal('${j.id}')">
+                <span>📄</span> Slip
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -7994,6 +8116,7 @@ function renderDepartmentDashboard() {
       $('deptDeletedSection').style.display = 'none';
     }
   }
+  if (typeof scheduleSyncTableTopScrollbars === 'function') scheduleSyncTableTopScrollbars();
 }
 
 // Main Engineering Dashboard Render
@@ -8065,7 +8188,7 @@ function render() {
         <b>${esc(j.area)}</b>
         ${j.equipment ? '<br><span class="small" style="color:#0284c7;">🏷️ ' + esc(j.equipment) + '</span>' : ''}
       </td>
-      <td style="min-width: 340px; max-width: 520px; word-break: break-word; line-height: 1.45;">
+      <td style="min-width: 210px; max-width: 420px; word-break: break-word; line-height: 1.4;">
         <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
         ${j.problemCauses ? `<div style="margin-top: 6px; font-size: 11.5px; line-height: 1.35; color: #334155; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; border: 1px solid #e2e8f0;">
           <b style="color: #0369a1;">⚙️ Cause/Nature:</b> ${esc(j.problemCauses)}
@@ -8080,24 +8203,26 @@ function render() {
       </td>
       <td><span class="pill ${getPriorityClass(j.priority)}" title="${esc(j.priority || '')}">${esc(formatPriorityBadge(j.priority))}</span></td>
       <td>${renderStatusBadge(j)}</td>
-      <td class="no-print" style="white-space: nowrap; text-align: center;">
-        <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print or Download PDF Slip">
-          <span>📄</span> Slip
-        </button>
-        <button class="secondary sm" onclick="openReceivingModal('${j.id}')" title="Receiving & Acceptance">
-          <span>📥</span> Receive
-        </button>
-        <button class="secondary sm" onclick="openRepairModal('${j.id}')" title="Update Repair Work" style="color:#b45309; border-color:#fde68a; background:#fffbeb; font-weight:700;">
-          <span>🛠️</span> Repair
-        </button>
-        ${(j.status === 'Done' || j.status === 'Done with concern')
-          ? (getAcceptanceMeta(j).isClosed
-              ? `<button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;"><span>🔒</span> Accepted</button>`
-              : `<button class="success sm" onclick="openAcceptModal('${j.id}')" title="Process Owner Acceptance & Request Closure" style="font-weight:700;"><span>✅</span> Accept</button>`)
-          : ''}
-        <button class="danger sm" onclick="deleteJob('${j.id}')" title="Mark as Deleted (Recorded in Audit Trail)">
-          <span>🗑️</span>
-        </button>
+      <td class="no-print" style="text-align: center;">
+        <div class="table-actions-wrap">
+          <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print or Download PDF Slip">
+            <span>📄</span> Slip
+          </button>
+          <button class="secondary sm" onclick="openReceivingModal('${j.id}')" title="Receiving & Acceptance">
+            <span>📥</span> Receive
+          </button>
+          <button class="secondary sm" onclick="openRepairModal('${j.id}')" title="Update Repair Work" style="color:#b45309; border-color:#fde68a; background:#fffbeb; font-weight:700;">
+            <span>🛠️</span> Repair
+          </button>
+          ${(j.status === 'Done' || j.status === 'Done with concern')
+            ? (getAcceptanceMeta(j).isClosed
+                ? `<button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;"><span>🔒</span> Accepted</button>`
+                : `<button class="success sm" onclick="openAcceptModal('${j.id}')" title="Process Owner Acceptance & Request Closure" style="font-weight:700;"><span>✅</span> Accept</button>`)
+            : ''}
+          <button class="danger sm" onclick="deleteJob('${j.id}')" title="Mark as Deleted (Recorded in Audit Trail)">
+            <span>🗑️</span>
+          </button>
+        </div>
       </td>
     </tr>
   `).join('');
@@ -8208,7 +8333,7 @@ function render() {
             ${j.equipment ? '<b>🏷️ ' + esc(j.equipment) + '</b><br>' : ''}
             <span class="small" style="color: #64748b;">Target: <b>${esc(j.targetDate || 'None')}</b></span>
           </td>
-          <td style="min-width: 230px; max-width: 360px; word-break: break-word; line-height: 1.4;">
+          <td style="min-width: 185px; max-width: 340px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 4px; font-size: 11px; color: #0369a1; background: #f0f9ff; padding: 3px 6px; border-radius: 4px;">⚙️ ${esc(j.problemCauses)}</div>` : ''}
             ${renderTablePhotoChip(j)}
@@ -8234,7 +8359,7 @@ function render() {
                   : `<div style="margin-top:4px;"><span class="pill" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10px;font-weight:700;">⏳ For PO Acceptance</span></div>`)
               : ''}
           </td>
-          <td style="min-width: 250px; max-width: 400px; word-break: break-word; line-height: 1.4;">
+          <td style="min-width: 190px; max-width: 360px; word-break: break-word; line-height: 1.4;">
             ${j.actionTaken ? `<div style="font-weight: 600; color: #047857; font-size: 13px;">✓ ${esc(j.actionTaken)}</div>` : '<span style="color:#94a3b8; font-style: italic; font-size: 12.5px;">Wala pang naitatalang work done</span>'}
             ${j.materialsUsed ? `<div class="small" style="color: #475569; margin-top: 3px;">📦 <b>Parts:</b> ${esc(j.materialsUsed)}</div>` : ''}
             ${j.remarks ? `<div class="small" style="color: #64748b; margin-top: 2px;">💬 <i>${esc(j.remarks)}</i></div>` : ''}
@@ -8242,18 +8367,20 @@ function render() {
           <td style="white-space: nowrap;">
             ${cleanBadge}
           </td>
-          <td class="no-print" style="white-space: nowrap; text-align: center;">
-            <button class="primary sm" onclick="openRepairModal('${j.id}')" style="background:#059669; color:white; border-color:#059669; font-weight:700;" title="Maglagay ng Status, Action Taken, Materials, Remarks, at Log of Tools / PPEs / Sanitation Handover">
-              <span>🛠️</span> Repair Activity
-            </button>
-            ${(j.status === 'Done' || j.status === 'Done with concern')
-              ? (getAcceptanceMeta(j).isClosed
-                  ? `<button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;"><span>🔒</span> Accepted</button>`
-                  : `<button class="success sm" onclick="openAcceptModal('${j.id}')" title="Process Owner Acceptance & Request Closure" style="font-weight:700;"><span>✅</span> Accept</button>`)
-              : ''}
-            <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print/Download Slip">
-              <span>📄</span> Slip
-            </button>
+          <td class="no-print" style="text-align: center;">
+            <div class="table-actions-wrap">
+              <button class="primary sm" onclick="openRepairModal('${j.id}')" style="background:#059669; color:white; border-color:#059669; font-weight:700;" title="Maglagay ng Status, Action Taken, Materials, Remarks, at Log of Tools / PPEs / Sanitation Handover">
+                <span>🛠️</span> Repair Activity
+              </button>
+              ${(j.status === 'Done' || j.status === 'Done with concern')
+                ? (getAcceptanceMeta(j).isClosed
+                    ? `<button class="secondary sm" onclick="openAcceptModal('${j.id}')" title="View or edit Process Owner Acceptance" style="color:#065f46; border-color:#6ee7b7; background:#ecfdf5; font-weight:700;"><span>🔒</span> Accepted</button>`
+                    : `<button class="success sm" onclick="openAcceptModal('${j.id}')" title="Process Owner Acceptance & Request Closure" style="font-weight:700;"><span>✅</span> Accept</button>`)
+                : ''}
+              <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print/Download Slip">
+                <span>📄</span> Slip
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -8293,10 +8420,10 @@ function render() {
                   <th>Job Order No.</th>
                   <th>Department / Area</th>
                   <th>Equipment / Target</th>
-                  <th style="min-width: 230px; width: 22%;">Problem & Nature</th>
+                  <th style="min-width: 185px; width: 21%;">Problem & Nature</th>
                   <th>Assigned Tech / Crew</th>
-                  <th style="min-width: 150px;">Status</th>
-                  <th style="min-width: 250px; width: 24%;">Action Taken / Materials / Remarks</th>
+                  <th style="min-width: 135px;">Status</th>
+                  <th style="min-width: 190px; width: 22%;">Action Taken / Materials / Remarks</th>
                   <th>Sanitation</th>
                   <th class="no-print" style="text-align: center;">Update Repair</th>
                 </tr>
@@ -8328,7 +8455,7 @@ function render() {
           <td><span class="pill" style="font-weight: 700;">${esc(j.department)}</span></td>
           <td><b>${esc(j.requester)}</b><div class="small" style="color:#64748b;">📍 ${esc(j.area)}</div></td>
           <td style="white-space: nowrap;">${esc(j.requestedAt)}</td>
-          <td style="min-width: 300px; max-width: 480px; word-break: break-word; line-height: 1.4;">
+          <td style="min-width: 210px; max-width: 420px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 4px; font-size: 11px; color: #991b1b; background: #fee2e2; padding: 3px 6px; border-radius: 4px; border: 1px solid #fecaca;">⚙️ ${esc(j.problemCauses)}</div>` : ''}
             ${renderTablePhotoChip(j)}
@@ -8340,16 +8467,18 @@ function render() {
           <td>
             ${isPrioAssigned ? `<span class="pill ${getPriorityClass(j.priority)}">${esc(formatPriorityBadge(j.priority))}</span>` : `<span class="pill" style="background:#fef3c7; color:#b45309; font-weight:700; border:1px solid #fde68a;">⚠️ For Prioritization</span>`}
           </td>
-          <td style="min-width: 200px; max-width: 320px; word-break: break-word; font-size: 12.5px;">
+          <td style="min-width: 150px; max-width: 260px; word-break: break-word; font-size: 12px;">
             ${recMeta.comment ? esc(recMeta.comment) : '<span style="color:#94a3b8; font-style: italic;">None recorded</span>'}
           </td>
-          <td class="no-print" style="white-space: nowrap; text-align: center;">
-            <button class="primary sm" onclick="openReceivingModal('${j.id}')" style="background:#0284c7; color:white; border-color:#0284c7; font-weight:700;" title="I-receive ang Job Order">
-              <span>📥</span> Receive
-            </button>
-            <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print/Download Slip">
-              <span>📄</span> Slip
-            </button>
+          <td class="no-print" style="text-align: center;">
+            <div class="table-actions-wrap">
+              <button class="primary sm" onclick="openReceivingModal('${j.id}')" style="background:#0284c7; color:white; border-color:#0284c7; font-weight:700;" title="I-receive ang Job Order">
+                <span>📥</span> Receive
+              </button>
+              <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print/Download Slip">
+                <span>📄</span> Slip
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -8392,7 +8521,7 @@ function render() {
             <b>${esc(j.area)}</b>
             ${j.equipment ? '<br><span class="small" style="color:#0284c7;">🏷️ ' + esc(j.equipment) + '</span>' : ''}
           </td>
-          <td style="min-width: 320px; max-width: 480px; word-break: break-word; line-height: 1.45;">
+          <td style="min-width: 200px; max-width: 400px; word-break: break-word; line-height: 1.4;">
             <div style="font-weight: 500; color: #0f172a;">${esc(j.details)}</div>
             ${j.problemCauses ? `<div style="margin-top: 6px; font-size: 11.5px; line-height: 1.35; color: #334155; background: #fee2e2; padding: 4px 8px; border-radius: 6px; border: 1px solid #fecaca;">
               <b style="color: #991b1b;">⚙️ Cause/Nature:</b> ${esc(j.problemCauses)}
@@ -8410,13 +8539,15 @@ function render() {
           <td>
             <span class="pill status-cancelled" style="background: #fee2e2; color: #b91c1c; font-weight: 700; border: 1px solid #fca5a5;">🚫 Deleted</span>
           </td>
-          <td class="no-print" style="white-space: nowrap; text-align: center;">
-            <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print or Download PDF Slip">
-              <span>📄</span> Slip
-            </button>
-            <button class="secondary sm" onclick="restoreJob('${j.id}')" title="I-restore pabalik sa active list" style="color: #047857; border-color: #a7f3d0; background: #ecfdf5; font-weight: 700;">
-              <span>↩️</span> Restore
-            </button>
+          <td class="no-print" style="text-align: center;">
+            <div class="table-actions-wrap">
+              <button class="secondary sm" onclick="openSlipModal('${j.id}')" title="Print or Download PDF Slip">
+                <span>📄</span> Slip
+              </button>
+              <button class="secondary sm" onclick="restoreJob('${j.id}')" title="I-restore pabalik sa active list" style="color: #047857; border-color: #a7f3d0; background: #ecfdf5; font-weight: 700;">
+                <span>↩️</span> Restore
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -8435,6 +8566,7 @@ function render() {
   if (typeof renderLiveTv === 'function' && $('liveTvOverlay') && !$('liveTvOverlay').hidden) {
     renderLiveTv();
   }
+  if (typeof scheduleSyncTableTopScrollbars === 'function') scheduleSyncTableTopScrollbars();
 }
 
 ['filterDept', 'filterStatus', 'filterPriority', 'searchText'].forEach(id => {
@@ -8463,6 +8595,7 @@ window.switchEngSubSheet = sheetName => {
     }
   }
   localStorage.setItem('mhc_eng_active_sheet', sheetName);
+  if (typeof scheduleSyncTableTopScrollbars === 'function') scheduleSyncTableTopScrollbars();
 };
 
 window.switchModalTab = tabName => {
@@ -11109,6 +11242,80 @@ if ($('receivedBy')) {
 }
 
 // Startup Initialization
+// =========================================================================
+// SYNCHRONIZED TOP HORIZONTAL SCROLLBARS & SHIFT+WHEEL NAVIGATION
+// =========================================================================
+let _syncScrollRafId = null;
+
+function syncTableTopScrollbars() {
+  const wraps = document.querySelectorAll('#engineering .table-wrap, #departmentDashboard .table-wrap, #documentControl .table-wrap');
+  wraps.forEach(wrap => {
+    if (wrap.closest('.modal')) return;
+
+    let bar = wrap.previousElementSibling;
+    if (!bar || !bar.classList.contains('table-top-scroll-bar')) {
+      bar = document.createElement('div');
+      bar.className = 'table-top-scroll-bar no-print';
+      bar.innerHTML = '<span class="table-top-scroll-hint">↔ Scroll table left / right</span><div class="table-top-scroll"><div class="table-top-scroll-inner"></div></div>';
+      wrap.parentNode.insertBefore(bar, wrap);
+    }
+
+    const topScroll = bar.querySelector('.table-top-scroll');
+    const inner = bar.querySelector('.table-top-scroll-inner');
+    if (!topScroll || !inner) return;
+
+    if (wrap.dataset.topScrollBound !== '1') {
+      wrap.dataset.topScrollBound = '1';
+      let syncingFromTop = false;
+      let syncingFromWrap = false;
+
+      topScroll.addEventListener('scroll', () => {
+        if (syncingFromWrap) return;
+        syncingFromTop = true;
+        wrap.scrollLeft = topScroll.scrollLeft;
+        syncingFromTop = false;
+      }, { passive: true });
+
+      wrap.addEventListener('scroll', () => {
+        if (syncingFromTop) return;
+        syncingFromWrap = true;
+        topScroll.scrollLeft = wrap.scrollLeft;
+        syncingFromWrap = false;
+      }, { passive: true });
+
+      // Allow Shift + Mouse Wheel to scroll horizontally on wide tables
+      wrap.addEventListener('wheel', e => {
+        if (!e.shiftKey) return;
+        if (wrap.scrollWidth <= wrap.clientWidth + 2) return;
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (!delta) return;
+        wrap.scrollLeft += delta;
+        e.preventDefault();
+      }, { passive: false });
+    }
+
+    const isVisible = wrap.offsetParent !== null;
+    const hasOverflow = isVisible && (wrap.scrollWidth > wrap.clientWidth + 2);
+    if (hasOverflow) {
+      inner.style.width = wrap.scrollWidth + 'px';
+      bar.classList.add('visible');
+      topScroll.scrollLeft = wrap.scrollLeft;
+    } else {
+      bar.classList.remove('visible');
+    }
+  });
+}
+
+function scheduleSyncTableTopScrollbars() {
+  if (_syncScrollRafId) cancelAnimationFrame(_syncScrollRafId);
+  _syncScrollRafId = requestAnimationFrame(() => {
+    _syncScrollRafId = null;
+    syncTableTopScrollbars();
+  });
+}
+
+window.addEventListener('resize', scheduleSyncTableTopScrollbars);
+
 loadSessionAuth();
 loadDocControlLocal();
 loadSignaturesLocal();
